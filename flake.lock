@@ -473,16 +473,16 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1795966610,
+        "lastModified": 1795969804,
         "narHash": "sha256-L60lDW0ylIC0DZZa8MXOBNsntmFjBjDNI0qUS5JT2tY=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "505d4ec3b58839bef030dcfe3b66fc6f88a819bd",
+        "rev": "43ae07899534a83ed1f4b3fc9dbb5cf61a8d5ef8",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/cozy-use-output",
+        "ref": "refs/heads/master",
         "repo": "flasks",
         "type": "github"
       }
