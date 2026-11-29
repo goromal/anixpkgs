@@ -473,16 +473,16 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1795926993,
+        "lastModified": 1795928719,
         "narHash": "sha256-Q1qMFaXHIaPbFz22cnj+pUj+jkub2Lf7Lfe7su+1xEE=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "659724ac0f9724dce90433339583a407ee4ee9e3",
+        "rev": "925284bbb29945e7945dcecee375d8a11e0320b1",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/fix/fileserver-crop",
+        "ref": "refs/heads/master",
         "repo": "flasks",
         "type": "github"
       }
