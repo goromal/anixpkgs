@@ -473,16 +473,16 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1796001595,
+        "lastModified": 1796022285,
         "narHash": "sha256-KTVaBHxMosrNrPoX6rKDmGg0AY3u0rHupDHyYhDswe8=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "3178bb72ea14e312dbdac14801a6012b02ea494b",
+        "rev": "e708b4235ddb7152104035e83ffb491b9d3cda45",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/fileserver",
+        "ref": "refs/heads/master",
         "repo": "flasks",
         "type": "github"
       }
