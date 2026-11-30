@@ -2,6 +2,7 @@
   buildPythonPackage,
   setuptools,
   flask,
+  pytestCheckHook,
   python,
   pkg-src,
 }:
@@ -19,6 +20,8 @@ buildPythonPackage rec {
     cp templates/main.html $out/${pythonLibDir}/templates/main.html
   '';
   propagatedBuildInputs = [ flask ];
+  nativeCheckInputs = [ pytestCheckHook ];
+  pytestFlags = [ "tests" ];
   meta = {
     description = "Flask UI for sending goromail messages on the ATS machine.";
     longDescription = "Provides a web interface for submitting messages to the goromail postfix maildir queue.";
