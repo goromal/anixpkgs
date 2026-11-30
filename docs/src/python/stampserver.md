@@ -20,6 +20,7 @@ options:
                         Path to JSON file with username, secret_key and
                         password_hash
   --state-dir STATE_DIR
-                        Directory for the persistent edit job queue
+                        Directory for the persistent edit job queue and saved
+                        views
 ```
 
