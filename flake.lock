@@ -19,16 +19,15 @@
     "agent-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1796103070,
+        "lastModified": 1796105930,
         "narHash": "sha256-nw47nkt39hr/oJVA6d65AQ/RJKrZ1mIFgnpny5xDEKo=",
         "owner": "goromal",
         "repo": "agent-skills",
-        "rev": "d8c45c2837849f3227451da8081846de77d9e243",
+        "rev": "5eff479a942cad4742e8b180d091a3b14b623df7",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/wiki-section-search",
         "repo": "agent-skills",
         "type": "github"
       }
