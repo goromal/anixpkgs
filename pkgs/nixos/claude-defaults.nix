@@ -72,6 +72,7 @@
     "mcp__vikunja__vikunja_get_comments"
     "mcp__wiki__wiki_get_page"
     "mcp__wiki__wiki_get_page_md"
+    "mcp__wiki__wiki_get_section"
     "mcp__wiki__wiki_list_pages"
     "mcp__wiki__wiki_search"
     "mcp__notion__notion_list_blocks"
