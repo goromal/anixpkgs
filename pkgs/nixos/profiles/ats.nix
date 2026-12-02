@@ -152,16 +152,11 @@ with import ../dependencies.nix;
           };
         }
         {
-          # Both sources feed Well-Roundedness / "Lifelong learning" for
-          # yesterday. They run one after the other because tacticald keeps
-          # the higher result only for submissions that don't overlap.
           name = "ats-learning-report";
           jobShellScript = pkgs.writeShellScript "ats-learning-report" ''
             PATH=${pkgs.git}/bin:${pkgs.openssh}/bin:$PATH
             rc=0
             tester-report --db-path $HOME/data/tester/tester.db || { >&2 logger -t ats-learning-report "tester report error!"; rc=1; }
-            # Agents record credit in second-brain logs with `tools/sb learned`;
-            # only pushed entries count, so read origin/main, not the shared checkout.
             sb=$HOME/sources/second-brain
             day=$(date -d yesterday +%F)
             if git -C $sb fetch -q origin main \
