@@ -1,19 +1,3 @@
-"""Report Oura ring sleep to the tactical server's "Adequate sleep" question.
-
-Sums the total_sleep_duration of the day's long_sleep periods (naps and
-other short periods are ignored) and submits full credit for >= 7 hours,
-partial credit for >= 6 hours, no credit otherwise, to the "Adequate sleep"
-question of the "Misc. Care" survey. Oura attributes a night's sleep to the day you wake up, matching
-the survey's "Did you sleep >= 7 hours last night?" phrasing.
-
-The tactical server keeps the highest result submitted for a question, so
-re-running is safe: a later run (or a manual "Yes" in the survey form) can
-only raise the day's result, never lower it.
-
-Oura rotates refresh tokens on every use, so the token file must not live
-anywhere that gets overwritten by a sync (e.g. ~/secrets).
-"""
-
 import os
 import sys
 import json
@@ -48,8 +32,6 @@ def _load_client(path):
 
 
 def _save_tokens(path, tokens):
-    """Atomically persist tokens; a lost write would orphan the rotated
-    refresh token and force a re-authorize."""
     path = os.path.expanduser(path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = f"{path}.tmp"
@@ -92,9 +74,6 @@ def _refresh_access_token(client, token_file):
 
 
 def _fetch_sleep_periods(access_token, day):
-    """Fetch every sleep period Oura attributes to `day`. The query window is
-    padded by a day on each side and filtered client-side so the result does
-    not depend on whether the API's end_date bound is inclusive."""
     params = {
         "start_date": (day - datetime.timedelta(days=1)).isoformat(),
         "end_date": (day + datetime.timedelta(days=1)).isoformat(),
@@ -120,8 +99,6 @@ def _fetch_sleep_periods(access_token, day):
 
 
 def _night_sleep_seconds(periods):
-    """Total sleep across the day's long_sleep periods; returns None when
-    there are none (ring not worn or not yet synced)."""
     nights = [p for p in periods if p.get("type") == "long_sleep"]
     if not nights:
         return None

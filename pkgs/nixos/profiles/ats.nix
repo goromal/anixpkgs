@@ -153,9 +153,6 @@ with import ../dependencies.nix;
         }
         {
           name = "ats-oura-sleep-report";
-          # Oura only has last night's sleep once the ring syncs through the
-          # phone app, so report twice; the tactical server keeps the higher
-          # result, making the second run a harmless catch-up.
           jobShellScript = pkgs.writeShellScript "ats-oura-sleep-report" ''
             oura_sleep_report report || { >&2 logger -t ats-oura-sleep-report "oura sleep report error!"; exit 1; }
             logger -t ats-oura-sleep-report "😴 Oura sleep result reported to tactical server"
