@@ -2,8 +2,8 @@
 
 Sums the total_sleep_duration of the day's long_sleep periods (naps and
 other short periods are ignored) and submits full credit for >= 7 hours,
-no credit otherwise, to the "Adequate sleep" question of the "Misc. Care"
-survey. Oura attributes a night's sleep to the day you wake up, matching
+partial credit for >= 6 hours, no credit otherwise, to the "Adequate sleep"
+question of the "Misc. Care" survey. Oura attributes a night's sleep to the day you wake up, matching
 the survey's "Did you sleep >= 7 hours last night?" phrasing.
 
 The tactical server keeps the highest result submitted for a question, so
@@ -28,7 +28,8 @@ from aapis.tactical.v1 import tactical_pb2_grpc, tactical_pb2
 
 SURVEY_NAME = "Misc. Care"
 QUESTION_NAME = "Adequate sleep"
-MIN_SLEEP_SECONDS = 7 * 60 * 60
+FULL_CREDIT_SECONDS = 7 * 60 * 60
+PARTIAL_CREDIT_SECONDS = 6 * 60 * 60
 
 AUTHORIZE_URL = "https://cloud.ouraring.com/oauth/authorize"
 TOKEN_URL = "https://api.ouraring.com/oauth/token"
@@ -128,8 +129,10 @@ def _night_sleep_seconds(periods):
 
 
 def _result_type(sleep_seconds):
-    if sleep_seconds >= MIN_SLEEP_SECONDS:
+    if sleep_seconds >= FULL_CREDIT_SECONDS:
         return tactical_pb2.SurveyQuestionResultType.SURVEY_QUESTION_RESULT_TYPE_FULL_CREDIT
+    if sleep_seconds >= PARTIAL_CREDIT_SECONDS:
+        return tactical_pb2.SurveyQuestionResultType.SURVEY_QUESTION_RESULT_TYPE_PARTIAL_CREDIT
     return tactical_pb2.SurveyQuestionResultType.SURVEY_QUESTION_RESULT_TYPE_NO_CREDIT
 
 

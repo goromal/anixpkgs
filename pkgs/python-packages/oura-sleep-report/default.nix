@@ -24,8 +24,8 @@ callPackage ../pythonPkgFromScript.nix {
   longDescription = ''
     Fetches the night's long_sleep periods (naps excluded) from the Oura v2
     API and submits the "Adequate sleep" question of the tactical server's
-    "Misc. Care" survey: full credit for >= 7 hours of total sleep, no credit
-    otherwise. Oura attributes a night to the day you wake up, which is the
+    "Misc. Care" survey: full credit for >= 7 hours of total sleep, partial
+    credit for >= 6 hours, no credit otherwise. Oura attributes a night to the day you wake up, which is the
     default report date (today). Safe to re-run: the tactical server keeps the
     highest result submitted per question.
 

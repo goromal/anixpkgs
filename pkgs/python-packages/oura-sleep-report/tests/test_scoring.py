@@ -5,6 +5,7 @@ from aapis.tactical.v1 import tactical_pb2
 from oura_sleep_report import cli
 
 FULL = tactical_pb2.SurveyQuestionResultType.SURVEY_QUESTION_RESULT_TYPE_FULL_CREDIT
+PARTIAL = tactical_pb2.SurveyQuestionResultType.SURVEY_QUESTION_RESULT_TYPE_PARTIAL_CREDIT
 NONE = tactical_pb2.SurveyQuestionResultType.SURVEY_QUESTION_RESULT_TYPE_NO_CREDIT
 
 
@@ -13,8 +14,8 @@ def _period(type_, seconds, day="2026-12-01"):
 
 
 def test_naps_do_not_count():
-    periods = [_period("long_sleep", 6 * 3600), _period("late_nap", 2 * 3600)]
-    assert cli._night_sleep_seconds(periods) == 6 * 3600
+    periods = [_period("long_sleep", 5 * 3600), _period("late_nap", 2 * 3600)]
+    assert cli._night_sleep_seconds(periods) == 5 * 3600
     assert cli._result_type(cli._night_sleep_seconds(periods)) == NONE
 
 
@@ -23,9 +24,11 @@ def test_split_night_is_summed():
     assert cli._result_type(cli._night_sleep_seconds(periods)) == FULL
 
 
-def test_threshold_is_inclusive():
+def test_thresholds_are_inclusive():
     assert cli._result_type(7 * 3600) == FULL
-    assert cli._result_type(7 * 3600 - 1) == NONE
+    assert cli._result_type(7 * 3600 - 1) == PARTIAL
+    assert cli._result_type(6 * 3600) == PARTIAL
+    assert cli._result_type(6 * 3600 - 1) == NONE
 
 
 def test_no_night_sleep_is_none():
