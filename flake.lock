@@ -473,16 +473,16 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1796188214,
-        "narHash": "sha256-/SdZPUdoE/6tb221yHPbXY7lKjsmXRWz+f/C8Pv0Ztc=",
+        "lastModified": 1796190107,
+        "narHash": "sha256-0qfNcUT/hyWvHORxo0PY8D+F2DWfHu8ydUO0q0B8qlE=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "d64f239f966d0d3c5da98828817721006a3fc6a3",
+        "rev": "3f63871325e2e1646384a415b512a3feaa555bea",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/oura-sleep-report",
+        "ref": "refs/heads/master",
         "repo": "flasks",
         "type": "github"
       }
