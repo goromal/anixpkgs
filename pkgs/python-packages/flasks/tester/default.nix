@@ -6,6 +6,8 @@
   requests,
   beautifulsoup4,
   wormhole,
+  aapis-py,
+  grpcio,
   python,
   pkg-src,
 }:
@@ -37,6 +39,8 @@ buildPythonPackage rec {
     requests
     beautifulsoup4
     wormhole
+    aapis-py
+    grpcio
   ];
   meta = {
     description = "A self-testing and exam tool with rote, multiple choice, and short answer modes.";
@@ -46,6 +50,11 @@ buildPythonPackage rec {
       checks (fuzzy-graded fill-in-the-blank), multiple choice tests (AI-generated,
       locally graded), and short answer tests (AI-generated and AI-graded).
       Exam definitions and results are stored in a persistent SQLite database.
+
+      Includes the `tester-report` CLI, which gives full credit on the tactical
+      server's "Lifelong learning" survey question for a given local calendar
+      day (yesterday by default) if any exam was completed that day. Days
+      without a completed exam submit nothing. Stateless and safe to re-run.
     '';
     autoGenUsageCmd = "--help";
   };

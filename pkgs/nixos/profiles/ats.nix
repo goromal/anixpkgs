@@ -152,6 +152,40 @@ with import ../dependencies.nix;
           };
         }
         {
+          name = "ats-learning-report";
+          jobShellScript = pkgs.writeShellScript "ats-learning-report" ''
+            PATH=${pkgs.git}/bin:${pkgs.openssh}/bin:$PATH
+            rc=0
+            tester-report --db-path $HOME/data/tester/tester.db || { >&2 logger -t ats-learning-report "tester report error!"; rc=1; }
+            sb=$HOME/sources/second-brain
+            day=$(date -d yesterday +%F)
+            if git -C $sb fetch -q origin main \
+              && credit=$(git -C $sb show origin/main:tools/sb | ${pkgs.python3}/bin/python3 - --root $sb credit $day --ref origin/main); then
+              echo "second-brain learning credit for $day: $credit"
+              case $credit in
+                full) result=SURVEY_QUESTION_RESULT_TYPE_FULL_CREDIT ;;
+                partial) result=SURVEY_QUESTION_RESULT_TYPE_PARTIAL_CREDIT ;;
+                *) result= ;;
+              esac
+              if [ -n "$result" ]; then
+                IFS=- read -r y m d <<< "$day"
+                ${anixpkgs.aapis-grpcurl}/bin/aapis-grpcurl -plaintext -d "{\"result\": {\"year\": $((10#$y)), \"month\": $((10#$m)), \"day\": $((10#$d)), \"survey_name\": \"Well-Roundedness\", \"results\": [{\"question_name\": \"Lifelong learning\", \"result\": \"$result\"}]}}" \
+                  localhost:60060 aapis.tactical.v1.TacticalService/SubmitSurveyResult \
+                  || { >&2 logger -t ats-learning-report "second-brain credit submit error!"; rc=1; }
+              fi
+            else
+              >&2 logger -t ats-learning-report "could not read second-brain learning credit!"
+              rc=1
+            fi
+            [ $rc -eq 0 ] && logger -t ats-learning-report "🎓 Learning activity reported to tactical server"
+            exit $rc
+          '';
+          timerCfg = {
+            OnCalendar = [ "*-*-* 05:00:00" ];
+            Persistent = true;
+          };
+        }
+        {
           name = "ats-oura-sleep-report";
           jobShellScript = pkgs.writeShellScript "ats-oura-sleep-report" ''
             oura_sleep_report report || { >&2 logger -t ats-oura-sleep-report "oura sleep report error!"; exit 1; }
@@ -386,6 +420,7 @@ with import ../dependencies.nix;
         anixpkgs.surveys_report
         anixpkgs.oura_sleep_report
         anixpkgs.disciple
+        anixpkgs.self-tester-app
       ];
     };
     users.users.andrew.hashedPassword = lib.mkForce "$6$Kof8OUytwcMojJXx$vc82QBfFMxCJ96NuEYsrIJ0gJORjgpkeeyO9PzCBgSGqbQePK73sa13oK1FGY1CGd09qbAlsdiXWmO6m9c3K.0";
