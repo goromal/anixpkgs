@@ -152,6 +152,17 @@ with import ../dependencies.nix;
           };
         }
         {
+          name = "ats-tester-report";
+          jobShellScript = pkgs.writeShellScript "ats-tester-report" ''
+            tester-report --db-path $HOME/data/tester/tester.db || { >&2 logger -t ats-tester-report "tester report error!"; exit 1; }
+            logger -t ats-tester-report "🎓 Tester usage reported to tactical server"
+          '';
+          timerCfg = {
+            OnCalendar = [ "*-*-* 05:00:00" ];
+            Persistent = true;
+          };
+        }
+        {
           name = "ats-task-migrator";
           # This job's `logger -t` tag does not match its name; without the
           # override the derived log panel would query a tag nothing emits.
@@ -371,6 +382,7 @@ with import ../dependencies.nix;
         anixpkgs.daily_tactical_server
         anixpkgs.surveys_report
         anixpkgs.disciple
+        anixpkgs.self-tester-app
       ];
     };
     users.users.andrew.hashedPassword = lib.mkForce "$6$Kof8OUytwcMojJXx$vc82QBfFMxCJ96NuEYsrIJ0gJORjgpkeeyO9PzCBgSGqbQePK73sa13oK1FGY1CGd09qbAlsdiXWmO6m9c3K.0";
