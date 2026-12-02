@@ -152,10 +152,38 @@ with import ../dependencies.nix;
           };
         }
         {
-          name = "ats-tester-report";
-          jobShellScript = pkgs.writeShellScript "ats-tester-report" ''
-            tester-report --db-path $HOME/data/tester/tester.db || { >&2 logger -t ats-tester-report "tester report error!"; exit 1; }
-            logger -t ats-tester-report "🎓 Tester usage reported to tactical server"
+          # Both sources feed Well-Roundedness / "Lifelong learning" for
+          # yesterday. They run one after the other because tacticald keeps
+          # the higher result only for submissions that don't overlap.
+          name = "ats-learning-report";
+          jobShellScript = pkgs.writeShellScript "ats-learning-report" ''
+            PATH=${pkgs.git}/bin:${pkgs.openssh}/bin:$PATH
+            rc=0
+            tester-report --db-path $HOME/data/tester/tester.db || { >&2 logger -t ats-learning-report "tester report error!"; rc=1; }
+            # Agents record credit in second-brain logs with `tools/sb learned`;
+            # only pushed entries count, so read origin/main, not the shared checkout.
+            sb=$HOME/sources/second-brain
+            day=$(date -d yesterday +%F)
+            if git -C $sb fetch -q origin main \
+              && credit=$(git -C $sb show origin/main:tools/sb | ${pkgs.python3}/bin/python3 - --root $sb credit $day --ref origin/main); then
+              echo "second-brain learning credit for $day: $credit"
+              case $credit in
+                full) result=SURVEY_QUESTION_RESULT_TYPE_FULL_CREDIT ;;
+                partial) result=SURVEY_QUESTION_RESULT_TYPE_PARTIAL_CREDIT ;;
+                *) result= ;;
+              esac
+              if [ -n "$result" ]; then
+                IFS=- read -r y m d <<< "$day"
+                ${anixpkgs.aapis-grpcurl}/bin/aapis-grpcurl -plaintext -d "{\"result\": {\"year\": $((10#$y)), \"month\": $((10#$m)), \"day\": $((10#$d)), \"survey_name\": \"Well-Roundedness\", \"results\": [{\"question_name\": \"Lifelong learning\", \"result\": \"$result\"}]}}" \
+                  localhost:60060 aapis.tactical.v1.TacticalService/SubmitSurveyResult \
+                  || { >&2 logger -t ats-learning-report "second-brain credit submit error!"; rc=1; }
+              fi
+            else
+              >&2 logger -t ats-learning-report "could not read second-brain learning credit!"
+              rc=1
+            fi
+            [ $rc -eq 0 ] && logger -t ats-learning-report "🎓 Learning activity reported to tactical server"
+            exit $rc
           '';
           timerCfg = {
             OnCalendar = [ "*-*-* 05:00:00" ];
