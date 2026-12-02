@@ -107,6 +107,7 @@ let
               budget_report = addDoc (pySelf.callPackage ./python-packages/budget-report { });
               grafana_dash = addDoc (pySelf.callPackage ./python-packages/grafana-dash { });
               surveys_report = addDoc (pySelf.callPackage ./python-packages/surveys-report { });
+              oura_sleep_report = addDoc (pySelf.callPackage ./python-packages/oura-sleep-report { });
               easy-google-auth = addDoc (
                 pySelf.callPackage ./python-packages/easy-google-auth {
                   pkg-src = flakeInputs.easy-google-auth;
@@ -481,6 +482,7 @@ rec {
   budget_report = final.python313.pkgs.budget_report;
   grafana_dash = final.python313.pkgs.grafana_dash;
   surveys_report = final.python313.pkgs.surveys_report;
+  oura_sleep_report = final.python313.pkgs.oura_sleep_report;
   makepyshell = final.python313.pkgs.makepyshell;
   mavlog-utils = final.python313.pkgs.mavlog-utils;
   indi-harness = final.python313.pkgs.indi-harness;

@@ -683,6 +683,11 @@
                 "docs": false
             },
             {
+                "attr": "oura_sleep_report",
+                "ci": true,
+                "docs": true
+            },
+            {
                 "attr": "md2pdf",
                 "ci": true,
                 "docs": true

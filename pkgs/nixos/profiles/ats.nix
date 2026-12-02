@@ -152,6 +152,23 @@ with import ../dependencies.nix;
           };
         }
         {
+          name = "ats-oura-sleep-report";
+          # Oura only has last night's sleep once the ring syncs through the
+          # phone app, so report twice; the tactical server keeps the higher
+          # result, making the second run a harmless catch-up.
+          jobShellScript = pkgs.writeShellScript "ats-oura-sleep-report" ''
+            oura_sleep_report report || { >&2 logger -t ats-oura-sleep-report "oura sleep report error!"; exit 1; }
+            logger -t ats-oura-sleep-report "😴 Oura sleep result reported to tactical server"
+          '';
+          timerCfg = {
+            OnCalendar = [
+              "*-*-* 10:00:00"
+              "*-*-* 20:00:00"
+            ];
+            Persistent = true;
+          };
+        }
+        {
           name = "ats-task-migrator";
           # This job's `logger -t` tag does not match its name; without the
           # override the derived log panel would query a tag nothing emits.
@@ -370,6 +387,7 @@ with import ../dependencies.nix;
         anixpkgs.providence-tasker
         anixpkgs.daily_tactical_server
         anixpkgs.surveys_report
+        anixpkgs.oura_sleep_report
         anixpkgs.disciple
       ];
     };
