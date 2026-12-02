@@ -23,6 +23,7 @@ Packages written (or glued together) in Bash.
 - [la-quiz](./la-quiz.md)
 - [play](./play.md)
 - [budget_report](./budget_report.md)
+- [oura_sleep_report](./oura_sleep_report.md)
 - [md2pdf](./md2pdf.md)
 - [notabilify](./notabilify.md)
 - [fix-perms](./fix-perms.md)

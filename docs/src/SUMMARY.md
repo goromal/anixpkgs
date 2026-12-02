@@ -94,6 +94,7 @@
   - [la-quiz](./bash/la-quiz.md)
   - [play](./bash/play.md)
   - [budget_report](./bash/budget_report.md)
+  - [oura_sleep_report](./bash/oura_sleep_report.md)
   - [md2pdf](./bash/md2pdf.md)
   - [notabilify](./bash/notabilify.md)
   - [fix-perms](./bash/fix-perms.md)
