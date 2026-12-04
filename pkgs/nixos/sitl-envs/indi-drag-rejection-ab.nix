@@ -13,6 +13,14 @@
 {
   controller ? "custom",
   drag ? false,
+  # Rotor-space INDI (Vikunja #175). Defaults reproduce the torque-space
+  # controller and the unlimited first-order simulator motor.
+  g1Rp ? 500,
+  rotorEn ? 0,
+  rpmKp ? 0,
+  rpmKi ? 0,
+  # Simulator rotor angular-acceleration limit [rad/s^2]; 0 = unlimited.
+  rotorAccelMax ? 0,
 }:
 assert builtins.elem controller [
   "stock"
@@ -89,13 +97,16 @@ pkgs.testers.runNixOSTest {
           "CC_AXIS_MASK 7"
           "RC9_OPTION 109"
           "CC3_OMG_FILT 80"
-          "CC3_G1_RP 500"
+          "CC3_G1_RP ${toString g1Rp}"
           "CC3_G1_YAW 28.8"
           "CC3_OUTER_EN 1"
           "CC3_B_THR_EN 0"
           "CC3_B_ACC_FILT 8"
           "CC3_USE_RPM 1"
           "CC3_G2_YAW 0"
+          "CC3_ROTOR_EN ${toString rotorEn}"
+          "CC3_RPM_KP ${toString rpmKp}"
+          "CC3_RPM_KI ${toString rpmKi}"
         ];
 
         systemd.services.jsonsim-backend = {
@@ -106,7 +117,7 @@ pkgs.testers.runNixOSTest {
             Type = "simple";
             ExecStart = "${indiPy}/bin/python3 -m indi_harness.sitl.jsonsim ${
               if drag then "--drag" else "--no-drag"
-            } --port 9002";
+            } --port 9002 --rotor-accel-max ${toString rotorAccelMax}";
             Restart = "on-failure";
             RestartSec = 2;
           };

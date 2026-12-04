@@ -16,6 +16,18 @@
 # Preserve the original acceptance thresholds; do not loosen them to get green.
 # Run with dependencies.nix local-build=true to test this checkout's lock pins.
 # Run: nix-build pkgs/nixos/sitl-envs/indi-measured-rpm-tracking.nix
+# Rotor-space allocation: add --arg rotorEn 1 --arg g1Rp 343.65 [--arg rpmKp 2 --arg rpmKi 20]
+#   [--arg rotorAccelMax 5000].
+{
+  # Rotor-space INDI (Vikunja #175). Defaults reproduce the torque-space
+  # controller and the unlimited first-order simulator motor.
+  g1Rp ? 500,
+  rotorEn ? 0,
+  rpmKp ? 0,
+  rpmKi ? 0,
+  # Simulator rotor angular-acceleration limit [rad/s^2]; 0 = unlimited.
+  rotorAccelMax ? 0,
+}:
 with import ../dependencies.nix;
 let
   # CC3_OMG_FILT (Hz): hardcoded at the shipped default. measured-RPM feedback (measured actuator
@@ -117,7 +129,7 @@ pkgs.testers.runNixOSTest {
           "CC_AXIS_MASK 7"
           "RC9_OPTION 109"
           "CC3_OMG_FILT ${toString omgFilt}"
-          "CC3_G1_RP 500"
+          "CC3_G1_RP ${toString g1Rp}"
           "CC3_G1_YAW 28.8"
           "CC3_OUTER_EN 1"
           "CC3_B_THR_EN 0"
@@ -127,6 +139,9 @@ pkgs.testers.runNixOSTest {
           # measured actuator state alone closes the roll/pitch buzz.
           "CC3_USE_RPM 1"
           "CC3_G2_YAW 0"
+          "CC3_ROTOR_EN ${toString rotorEn}"
+          "CC3_RPM_KP ${toString rpmKp}"
+          "CC3_RPM_KI ${toString rpmKi}"
         ];
 
         # The custom physics backend, drag OFF (the clean drop-in baseline before
@@ -137,7 +152,7 @@ pkgs.testers.runNixOSTest {
           wantedBy = [ "multi-user.target" ];
           serviceConfig = {
             Type = "simple";
-            ExecStart = "${indiPy}/bin/python3 -m indi_harness.sitl.jsonsim --no-drag --port 9002";
+            ExecStart = "${indiPy}/bin/python3 -m indi_harness.sitl.jsonsim --no-drag --port 9002 --rotor-accel-max ${toString rotorAccelMax}";
             Restart = "on-failure";
             RestartSec = 2;
           };
