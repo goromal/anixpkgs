@@ -64,12 +64,20 @@ let
   tmuxConf = pkgs.writeText "${prefix}-tmux.conf" ''
     set -g mouse on
     set -g history-limit 50000
-    # Smooth one-line scrolling in copy-mode (mirrors agent-ui): a finger-drag in
-    # the companion terminal pages scrollback line by line, not a screen at a time.
+    # Up/Down scroll one line in copy-mode (no cursor-first lag).
     bind -T copy-mode    Up   send-keys -X scroll-up
     bind -T copy-mode    Down send-keys -X scroll-down
     bind -T copy-mode-vi Up   send-keys -X scroll-up
     bind -T copy-mode-vi Down send-keys -X scroll-down
+    # Web-terminal touch scrolling sends Ctrl+wheel mouse events. tmux owns the
+    # copy-mode state: wheel-up enters copy-mode (-e: leave it at the bottom),
+    # each event scrolls one line, and a wheel-down on the live pane is dropped,
+    # so a drag can never reach the agent as arrow-key prompt history.
+    bind -n C-WheelUpPane if -F '#{||:#{pane_in_mode},#{mouse_any_flag}}' { send -M } { copy-mode -e; send -X scroll-up }
+    bind -T copy-mode    C-WheelUpPane   send -X scroll-up
+    bind -T copy-mode    C-WheelDownPane send -X scroll-down-and-cancel
+    bind -T copy-mode-vi C-WheelUpPane   send -X scroll-up
+    bind -T copy-mode-vi C-WheelDownPane send -X scroll-down-and-cancel
   '';
 
   session = pkgs.writeShellApplication {
@@ -172,6 +180,9 @@ let
       if ! tmux -L ${prefix} has-session -t "$1" 2>/dev/null; then
         hold
       fi
+      # Re-apply the current config: a tmux server started by an older system
+      # generation would otherwise keep its stale key bindings.
+      tmux -L ${prefix} source-file ${tmuxConf} 2>/dev/null || true
       tmux -L ${prefix} attach-session -t "$1" || true
       if ! tmux -L ${prefix} has-session -t "$1" 2>/dev/null; then
         hold
