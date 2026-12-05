@@ -473,16 +473,16 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1796442359,
+        "lastModified": 1796443038,
         "narHash": "sha256-tfSU/mgurDb6CvFvnwa2c6f9stSb0lK7jBGDBN0I+UQ=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "fbc186b44142ede1dfdc48e91eea30638cb36cc6",
+        "rev": "feffb9e3236cb159af3bdb6242081b28620480a3",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/smooth-scroll",
+        "ref": "refs/heads/master",
         "repo": "flasks",
         "type": "github"
       }
@@ -490,16 +490,15 @@
     "folio": {
       "flake": false,
       "locked": {
-        "lastModified": 1796442358,
+        "lastModified": 1796443042,
         "narHash": "sha256-vZ+1Le4OfaqEqelOLOHO1hYX8ecAqZ0g8YoSngVM7BM=",
         "owner": "goromal",
         "repo": "folio",
-        "rev": "30339e73e14593cd8d5c4a2e6eb130b03dfd9905",
+        "rev": "1110c0e1599f4c5489762c12ec132214145d0559",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/smooth-scroll",
         "repo": "folio",
         "type": "github"
       }
