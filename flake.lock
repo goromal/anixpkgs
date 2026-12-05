@@ -473,11 +473,11 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1796416826,
-        "narHash": "sha256-goFOL8SHzVQXuwpXFBNp14dDm6b8d8bHEuwW3UdtegY=",
+        "lastModified": 1796442359,
+        "narHash": "sha256-tfSU/mgurDb6CvFvnwa2c6f9stSb0lK7jBGDBN0I+UQ=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "24a1c755b2e99b6a20a8a54559e5b482f7fae1e6",
+        "rev": "fbc186b44142ede1dfdc48e91eea30638cb36cc6",
         "type": "github"
       },
       "original": {
@@ -490,11 +490,11 @@
     "folio": {
       "flake": false,
       "locked": {
-        "lastModified": 1796416828,
-        "narHash": "sha256-cE8gORZvvr1Eaaf0rGQQLNUIEkvg5tgaUr+24vgs9rs=",
+        "lastModified": 1796442358,
+        "narHash": "sha256-vZ+1Le4OfaqEqelOLOHO1hYX8ecAqZ0g8YoSngVM7BM=",
         "owner": "goromal",
         "repo": "folio",
-        "rev": "8dfcb1b3922d3b871389fe1b0500cd44cbb22e93",
+        "rev": "30339e73e14593cd8d5c4a2e6eb130b03dfd9905",
         "type": "github"
       },
       "original": {
