@@ -581,11 +581,11 @@
     "indi-harness": {
       "flake": false,
       "locked": {
-        "lastModified": 1795241374,
-        "narHash": "sha256-1qviEGtVzzZLHBdqrB6b0kqCwrGrsgSzVJv43eP+QIg=",
+        "lastModified": 1796454263,
+        "narHash": "sha256-a+xwLrgCxlmPNEU6gb/woPngco23I4gD78rMP2ZgLos=",
         "owner": "goromal",
         "repo": "indi-harness",
-        "rev": "d680fd3d1b5623d144dcc78cd48b93c4f5246a94",
+        "rev": "02120ec4b28aa27fc31d55876d7368c9f2d15335",
         "type": "github"
       },
       "original": {
