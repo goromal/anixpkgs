@@ -67,17 +67,17 @@
     "ardupilot": {
       "flake": false,
       "locked": {
-        "lastModified": 1796443419,
-        "narHash": "sha256-ByU4UKHuDelFbQiVD8WbsLiKskMxvt13nZ7OxEbcI/k=",
-        "ref": "dev/indi-rotor-allocation",
-        "rev": "ca7984e666b43e3d8fdc3cd150a36e44442f0d86",
-        "revCount": 70914,
+        "lastModified": 1796459853,
+        "narHash": "sha256-YXXBWama9UOIYdeuOjPPz8D+/bj4o14F72Vdopq2qIY=",
+        "ref": "dev/controller",
+        "rev": "2714874550e0668d9d8cdeedd7df971b6dc297eb",
+        "revCount": 70912,
         "submodules": true,
         "type": "git",
         "url": "ssh://git@github.com/goromal/ardupilot"
       },
       "original": {
-        "ref": "dev/indi-rotor-allocation",
+        "ref": "dev/controller",
         "submodules": true,
         "type": "git",
         "url": "ssh://git@github.com/goromal/ardupilot"
@@ -581,16 +581,15 @@
     "indi-harness": {
       "flake": false,
       "locked": {
-        "lastModified": 1796443422,
+        "lastModified": 1796454263,
         "narHash": "sha256-a+xwLrgCxlmPNEU6gb/woPngco23I4gD78rMP2ZgLos=",
         "owner": "goromal",
         "repo": "indi-harness",
-        "rev": "d902ba8b4edd245388f7010a58fa62b84a2b531a",
+        "rev": "02120ec4b28aa27fc31d55876d7368c9f2d15335",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/indi-rotor-allocation",
         "repo": "indi-harness",
         "type": "github"
       }
