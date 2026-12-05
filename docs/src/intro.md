@@ -8,9 +8,11 @@ My open source software is packaged and deployed from a central repository: **an
 
 ![](https://raw.githubusercontent.com/goromal/anixdata/master/data/img/anixpkgs.png "anixpkgs")
 
-**LATEST RELEASE: [v9.28.0](https://github.com/goromal/anixpkgs/tree/v9.28.0)**
+**LATEST RELEASE: [v9.28.1](https://github.com/goromal/anixpkgs/tree/v9.28.1)**
 
 **[Repository](https://github.com/goromal/anixpkgs)**
+
+**[Software Designs](https://andrewtorgesen.com/designs/)**: diagrams and architecture specs (such as msrs service specifications), rendered from the master branch of [goromal/designs](https://github.com/goromal/designs).
 
 This repository of personally maintained Nix derivations, overlays, and machine closures is essentially the centralized mechanism by which I maintain all of the software I write and use for both personal projects and recreation. In other words, I employ [Nix](https://nixos.org) as both a package manager for my software as well as an operating system for all of my computers, Raspberry Pi’s, etc.
 
@@ -47,7 +49,7 @@ The software packaged in `anixpkgs` is buildable both through [Nix flakes](https
 
 ### Accessing the Packages Using Flakes
 
-Here is a `flake.nix` file that will get you a shell with select `anixpkgs` software (version `v9.28.0`) while also giving you access to the public cache to avoid building from source on your machine:
+Here is a `flake.nix` file that will get you a shell with select `anixpkgs` software (version `v9.28.1`) while also giving you access to the public cache to avoid building from source on your machine:
 
 ```nix
 {
@@ -61,7 +63,7 @@ Here is a `flake.nix` file that will get you a shell with select `anixpkgs` soft
     "github-public.cachix.org-1:xofQDaQZRkCqt+4FMyXS5D6RNenGcWwnpAXRXJ2Y5kc="
   ];
   inputs = {
-    nixpkgs.url = "github:goromal/anixpkgs?ref=refs/tags/v9.28.0";
+    nixpkgs.url = "github:goromal/anixpkgs?ref=refs/tags/v9.28.1";
   };
   outputs = { self, nixpkgs }:
     let pkgs = nixpkgs.legacyPackages.x86_64-linux;
@@ -81,12 +83,12 @@ Access the packages with `nix develop`.
 
 ### Accessing the Packages Using shell.nix
 
-Here are some `shell.nix` files to access Python packages (using version `v9.28.0` of the packages):
+Here are some `shell.nix` files to access Python packages (using version `v9.28.1` of the packages):
 
 ```nix
 let
   pkgs = import (builtins.fetchTarball
-    "https://github.com/goromal/anixpkgs/archive/refs/tags/v9.28.0.tar.gz") {};
+    "https://github.com/goromal/anixpkgs/archive/refs/tags/v9.28.1.tar.gz") {};
   python-with-my-packages = pkgs.python311.withPackages (p: with p; [
     numpy
     matplotlib
@@ -102,7 +104,7 @@ or:
 ```nix
 let
   pkgs = import (builtins.fetchTarball
-    "https://github.com/goromal/anixpkgs/archive/refs/tags/v9.28.0.tar.gz") {};
+    "https://github.com/goromal/anixpkgs/archive/refs/tags/v9.28.1.tar.gz") {};
 in pkgs.mkShell {
   buildInputs = [
     pkgs.python311
@@ -126,7 +128,7 @@ And for general software packages:
 ```nix
 let
   pkgs = import (builtins.fetchTarball
-    "https://github.com/goromal/anixpkgs/archive/refs/tags/v9.28.0.tar.gz") {};
+    "https://github.com/goromal/anixpkgs/archive/refs/tags/v9.28.1.tar.gz") {};
 in with pkgs; mkShell {
   buildInputs = [
     pb

@@ -18,10 +18,11 @@ buildPythonPackage rec {
   build-system = [ setuptools ];
   src = "${pkg-src}/agent_ui";
   prePatch = ''
-    # The source symlinks the composer to ../../shared, which is outside src.
+    # The source symlinks the shared JS to ../../shared, which is outside src.
     cp --remove-destination ${pkg-src}/shared/agent_composer.js templates/agent_composer.js
+    cp --remove-destination ${pkg-src}/shared/agent_terminal.js templates/agent_terminal.js
     mkdir -p $out/${pythonLibDir}/templates
-    cp templates/*.html templates/agent_composer.js $out/${pythonLibDir}/templates/
+    cp templates/*.html templates/agent_composer.js templates/agent_terminal.js $out/${pythonLibDir}/templates/
   '';
   propagatedBuildInputs = [
     flask
