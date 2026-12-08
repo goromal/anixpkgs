@@ -86,11 +86,11 @@
     "autopilot-gateway": {
       "flake": false,
       "locked": {
-        "lastModified": 1796688562,
-        "narHash": "sha256-BP7HOG/ZxPCfAgp6uk+XZEFTdASyx+1hiyVt+hlk0LQ=",
+        "lastModified": 1796704490,
+        "narHash": "sha256-TGXqcbKT1ksnEIrEK6lIE4r4wu1QrjcPxYVfj50gtpM=",
         "owner": "goromal",
         "repo": "autopilot-gateway",
-        "rev": "3d572dd14a60e53f64f48647526614a7cb5ae443",
+        "rev": "79fa0556f0f9500a8ce37f13969bf707b63ddbbb",
         "type": "github"
       },
       "original": {
