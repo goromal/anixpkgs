@@ -20,7 +20,7 @@ from indi_harness.sitl import mavflight
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--url", default="tcp:127.0.0.1:5790")
+    ap.add_argument("--url", default=mavflight.GATEWAY_RELAY_URL)
     ap.add_argument("--out", default="/tmp/drag_gate/flown.json")
     a = ap.parse_args()
 

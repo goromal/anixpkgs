@@ -748,24 +748,17 @@ rec {
       pkg-src = flakeInputs.aapis;
     }
   );
-  ardurouter = (prev.callPackage ./cxx-packages/arducopter { }).router;
   arducopter =
     (prev.callPackage ./cxx-packages/arducopter {
       python = python313;
-      microxrceddsgen = final.microxrceddsgen;
     }).copter;
-  microxrceddsgen = prev.callPackage ./cxx-packages/microxrce-dds-gen {
-    pkg-src = flakeInputs.microxrce-dds-gen;
-  };
-  # Built with the nix-ros-overlay jazzy scope so its fastdds matches the rmw
-  # used by the ROS2 environment on drone machines.
-  microxrce-dds-agent = ros-pkgs.rosPackages.jazzy.callPackage ./cxx-packages/microxrce-dds-agent {
-    pkg-src = flakeInputs.microxrce-dds-agent;
-  };
-  # Custom ROS 2 differential-flatness setpoint interface. Built with the
-  # jazzy scope so the generated fastrtps type support is wire-compatible with
-  # the AP_DDS FlatSetpoint message in the arducopter fork.
-  ardupilot-msgs = ros-pkgs.rosPackages.jazzy.callPackage ./nixos/ros/ardupilot_msgs { };
+  # The autopilot gateway's ROS 2 interfaces, in the nix-ros-overlay jazzy
+  # scope so they share the rmw of the ROS 2 environment on drone machines.
+  autopilot-gateway-interfaces =
+    ros-pkgs.rosPackages.jazzy.callPackage ./rust-packages/autopilot-gateway/interfaces.nix
+      {
+        pkg-src = flakeInputs.autopilot-gateway;
+      };
   manif-geom-cpp = addDoc (
     prev.callPackage ./cxx-packages/manif-geom-cpp {
       pkg-src = flakeInputs.manif-geom-cpp;
@@ -849,6 +842,26 @@ rec {
   );
   # msrs depends on cu29, whose MSRV (1.95) is newer than this nixpkgs pin's
   # rustc; build it with unstable's rustPlatform until the pin catches up.
+  # The gateway links ROS 2 (nix-ros-overlay's nixpkgs) and needs cu29's Rust
+  # 1.95+, so it uses ros-pkgs' stdenv with unstable's compiler.
+  autopilot-gateway = addDoc (
+    ros-pkgs.callPackage ./rust-packages/autopilot-gateway {
+      pkg-src = flakeInputs.autopilot-gateway;
+      inherit (unstable) cargo rustc;
+      rosEnv = ros-pkgs.rosPackages.jazzy.buildEnv {
+        paths = with ros-pkgs.rosPackages.jazzy; [
+          ros-core
+          std-msgs
+          geometry-msgs
+          nav-msgs
+          final.autopilot-gateway-interfaces
+        ];
+      };
+      # Generated from the firmware's own message definitions (custom
+      # FLAT_SETPOINT and INDI_CONTROLLER_STATUS included).
+      mavlink-definitions = "${flakeInputs.ardupilot}/modules/mavlink/message_definitions/v1.0";
+    }
+  );
   msrs = addDoc (
     prev.callPackage ./rust-packages/msrs {
       pkg-src = flakeInputs.msrs;

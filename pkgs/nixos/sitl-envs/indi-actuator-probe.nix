@@ -1,4 +1,4 @@
-# Small-flight regression, not the realistic-physics DDS trajectory acceptance gate.
+# Small-flight regression, not the realistic-physics trajectory acceptance gate.
 # Always uses this checkout's remote lock pins, independent of local-build.
 # nix-build pkgs/nixos/sitl-envs/indi-actuator-probe.nix -A flight
 let
@@ -26,7 +26,7 @@ rec {
     pkgs.runCommand "indi-actuator-probe"
       {
         nativeBuildInputs = [ python ];
-        # Include the host test in the build graph as well as the DDS SITL package.
+        # Include the host test in the build graph as well as the SITL package.
         controllerMath = math;
       }
       ''

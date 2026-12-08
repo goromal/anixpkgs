@@ -67,20 +67,37 @@
     "ardupilot": {
       "flake": false,
       "locked": {
-        "lastModified": 1796459853,
-        "narHash": "sha256-YXXBWama9UOIYdeuOjPPz8D+/bj4o14F72Vdopq2qIY=",
-        "ref": "dev/controller",
-        "rev": "2714874550e0668d9d8cdeedd7df971b6dc297eb",
-        "revCount": 70912,
+        "lastModified": 1796544781,
+        "narHash": "sha256-WsZ69NyKs8iA37dhidxKlckI3ZekZqTwKEjTYWcKG3k=",
+        "ref": "dev/autopilot-gateway",
+        "rev": "3a399d973c50a03fd248540a4d6ca800f815b97c",
+        "revCount": 70913,
         "submodules": true,
         "type": "git",
         "url": "ssh://git@github.com/goromal/ardupilot"
       },
       "original": {
-        "ref": "dev/controller",
+        "ref": "dev/autopilot-gateway",
         "submodules": true,
         "type": "git",
         "url": "ssh://git@github.com/goromal/ardupilot"
+      }
+    },
+    "autopilot-gateway": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796688562,
+        "narHash": "sha256-BP7HOG/ZxPCfAgp6uk+XZEFTdASyx+1hiyVt+hlk0LQ=",
+        "owner": "goromal",
+        "repo": "autopilot-gateway",
+        "rev": "3d572dd14a60e53f64f48647526614a7cb5ae443",
+        "type": "github"
+      },
+      "original": {
+        "owner": "goromal",
+        "ref": "refs/heads/dev/autopilot-gateway",
+        "repo": "autopilot-gateway",
+        "type": "github"
       }
     },
     "bit-rs": {
@@ -581,15 +598,16 @@
     "indi-harness": {
       "flake": false,
       "locked": {
-        "lastModified": 1796454263,
-        "narHash": "sha256-a+xwLrgCxlmPNEU6gb/woPngco23I4gD78rMP2ZgLos=",
+        "lastModified": 1796699516,
+        "narHash": "sha256-xa8mvbM6OT87GNnwOtiFk0syORc4ZrKk/+rBAEarVUk=",
         "owner": "goromal",
         "repo": "indi-harness",
-        "rev": "02120ec4b28aa27fc31d55876d7368c9f2d15335",
+        "rev": "e394eda761eacfbd492d54cccd76a11ca1b386e2",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
+        "ref": "refs/heads/dev/autopilot-gateway",
         "repo": "indi-harness",
         "type": "github"
       }
@@ -702,39 +720,6 @@
         "type": "github"
       }
     },
-    "mavlink": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1725498612,
-        "narHash": "sha256-lLGWlDRA46c0CUfSQDqbpACswCaQ4QtDLRsuBnMzTCU=",
-        "owner": "mavlink",
-        "repo": "c_library_v2",
-        "rev": "f9cec4814082af27c2fd27259aed302f52ce9cf7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "mavlink",
-        "repo": "c_library_v2",
-        "rev": "f9cec4814082af27c2fd27259aed302f52ce9cf7",
-        "type": "github"
-      }
-    },
-    "mavlink-router": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1735840064,
-        "narHash": "sha256-jCqguWNaXN1rH4i8uG9htQQRF3V9LKNjAE4F5z6WZlU=",
-        "owner": "mavlink-router",
-        "repo": "mavlink-router",
-        "rev": "51983a46cd1f632a5934a29da2dbe5fd7d5c38d4",
-        "type": "github"
-      },
-      "original": {
-        "owner": "mavlink-router",
-        "repo": "mavlink-router",
-        "type": "github"
-      }
-    },
     "mavlog-utils": {
       "flake": false,
       "locked": {
@@ -781,42 +766,6 @@
         "owner": "goromal",
         "repo": "mfn",
         "type": "github"
-      }
-    },
-    "microxrce-dds-agent": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1710925934,
-        "narHash": "sha256-t2PZurWc8Kbkm3zFyNwHQea4Yj+zHWFXFqZ0E19km54=",
-        "owner": "eProsima",
-        "repo": "Micro-XRCE-DDS-Agent",
-        "rev": "73622810d984349b80bbac0ef55fc0b694d62222",
-        "type": "github"
-      },
-      "original": {
-        "owner": "eProsima",
-        "ref": "refs/tags/v2.4.3",
-        "repo": "Micro-XRCE-DDS-Agent",
-        "type": "github"
-      }
-    },
-    "microxrce-dds-gen": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1756997190,
-        "narHash": "sha256-icVd2sqplkTusJeJ4yT6WI+bQbdc8WDSZpGIGybzjFE=",
-        "ref": "refs/tags/v4.7.1",
-        "rev": "f5b96777802bee3b41c3b2a725eeccc8a79dc3f7",
-        "revCount": 123,
-        "submodules": true,
-        "type": "git",
-        "url": "https://github.com/ardupilot/Micro-XRCE-DDS-Gen"
-      },
-      "original": {
-        "ref": "refs/tags/v4.7.1",
-        "submodules": true,
-        "type": "git",
-        "url": "https://github.com/ardupilot/Micro-XRCE-DDS-Gen"
       }
     },
     "mscpp": {
@@ -1303,6 +1252,7 @@
         "aiart": "aiart",
         "anixdata": "anixdata",
         "ardupilot": "ardupilot",
+        "autopilot-gateway": "autopilot-gateway",
         "bit-rs": "bit-rs",
         "book-notes-sync": "book-notes-sync",
         "bun2nix": "bun2nix",
@@ -1328,13 +1278,9 @@
         "makepyshell": "makepyshell",
         "manif-geom-cpp": "manif-geom-cpp",
         "manif-geom-rs": "manif-geom-rs",
-        "mavlink": "mavlink",
-        "mavlink-router": "mavlink-router",
         "mavlog-utils": "mavlog-utils",
         "mesh-plotter": "mesh-plotter",
         "mfn": "mfn",
-        "microxrce-dds-agent": "microxrce-dds-agent",
-        "microxrce-dds-gen": "microxrce-dds-gen",
         "mscpp": "mscpp",
         "msrs": "msrs",
         "nix-exporter": "nix-exporter",

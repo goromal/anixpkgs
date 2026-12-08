@@ -1,17 +1,11 @@
 {
-  callPackage,
-  meson,
-  ninja,
-  systemd,
   git,
   python,
   stdenv,
   overrideCC,
-  pkg-config,
   gcc13,
   gcc-arm-embedded-13,
   flakeInputs,
-  microxrceddsgen ? null,
 }:
 let
   arduSitlEnv = overrideCC stdenv gcc13;
@@ -41,7 +35,7 @@ let
       ++ extraNativeBuildInputs;
       patchPhase = ''
         git init
-        git add modules/ChibiOS modules/mavlink modules/gtest modules/littlefs modules/Micro-XRCE-DDS-Client modules/Micro-CDR
+        git add modules/ChibiOS modules/mavlink modules/gtest modules/littlefs
         echo ${flakeInputs.ardupilot.rev} > .git/HEAD
         patchShebangs ./waf
         sed -i 's#BINDING_CC="gcc"#BINDING_CC="${gcc13}/bin/gcc"#g' libraries/AP_Scripting/wscript
@@ -58,37 +52,11 @@ let
       inherit installPhase;
     };
 in
-rec {
-  router = stdenv.mkDerivation rec {
-    pname = "mavlink-router";
-    version = "0.0.1";
-    src = flakeInputs.mavlink-router;
-    nativeBuildInputs = [
-      pkg-config
-      meson
-      ninja
-      systemd
-    ];
-    prePatch = ''
-      cp -r ${flakeInputs.mavlink}/* modules/mavlink_c_library_v2/.
-    '';
-    postPatch = ''
-            substituteInPlace src/dedup.h \
-              --replace-fail '#include <memory>' '#include <memory>
-      #include <cstdint>'
-    '';
-    mesonFlags = [
-      "--buildtype=release"
-      "-Dsystemdsystemunitdir=daemon"
-    ];
-  };
+{
   copter = {
     sitl = mkArduCopter {
       arduEnv = arduSitlEnv;
       board = "sitl";
-      # Native ROS2 support via the embedded AP_DDS Micro XRCE-DDS client
-      extraConfigureFlags = "--enable-DDS";
-      extraNativeBuildInputs = [ microxrceddsgen ];
       installPhase = ''
         mkdir -p $out/bin
         mv ./build/sitl/bin/* $out/bin/arducopter

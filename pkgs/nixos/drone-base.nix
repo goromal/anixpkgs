@@ -11,15 +11,28 @@ let
   # Core ROS2 infrastructure: rclcpp/rclpy, an rmw implementation, and the
   # ros2 CLI suite (ros2 topic/service/node/param/run/launch/...)
   rosEnv = ros-pkgs.rosPackages.jazzy.buildEnv {
-    paths = with ros-pkgs.rosPackages.jazzy; [
-      ros-core
-      demo-nodes-cpp
-      demo-nodes-py
-      rosbag2
-      rosbag2-storage-mcap
-      rosbag2-storage-sqlite3
-    ];
+    paths =
+      with ros-pkgs.rosPackages.jazzy;
+      [
+        ros-core
+        demo-nodes-cpp
+        demo-nodes-py
+        rosbag2
+        rosbag2-storage-mcap
+        rosbag2-storage-sqlite3
+      ]
+      ++ [ anixpkgs.autopilot-gateway-interfaces ];
   };
+  # Autopilot parameters the gateway relies on: it is the autopilot's GCS
+  # (system 245) and owns the failsafe heartbeat, whose loss flies the
+  # contingency route (FS_GCS_ENABLE 6); and the DataFlash log is streamed to
+  # it over MAVLink as well as written locally.
+  autopilotParameters = [
+    "MAV_GCS_SYSID 245"
+    "FS_GCS_ENABLE 6"
+    "FS_GCS_TIMEOUT 5"
+    "LOG_BACKEND_TYPE 3"
+  ];
 in
 {
   options.drone.base = {
@@ -53,7 +66,7 @@ in
     };
     fcSerialDevice = lib.mkOption {
       type = lib.types.str;
-      description = "Serial connection (<device>[:<baudrate>]) to an external flight controller, routed by mavlink-router when runAPSITL is false";
+      description = "Serial connection (<device>:<baudrate>) to an external flight controller, used by the autopilot gateway when runAPSITL is false";
       default = "/dev/ttyACM0:115200";
     };
   };
@@ -61,8 +74,7 @@ in
   imports = [
     ../python-packages/orchestrator/module.nix
     ../cxx-packages/arducopter/sitl-module.nix
-    ../cxx-packages/arducopter/router-module.nix
-    ../cxx-packages/microxrce-dds-agent/module.nix
+    ../rust-packages/autopilot-gateway/module.nix
     ../modules/bitd/module.nix
   ];
 
@@ -273,78 +285,58 @@ in
       rootDir = "${cfg.homeRoot}/${cfg.homeUser}/ardusitl";
       user = cfg.homeUser;
       group = "dev";
-      # Native ROS2 interface: the AP_DDS client connects to the local Micro
-      # XRCE-DDS agent over UDP. These match the Ardupilot defaults, but are
-      # pinned here so upstream default changes can't silently break the
-      # ROS2 bridge.
       # Upstream SITL copter defaults (frame class/type, INS calibration, RC
       # ranges): without them a fresh eeprom fails prearm ("Motors: Check
       # frame class and type", "3D Accel calibration needed") and the vehicle
       # can never arm — sim_vehicle.py always launches SITL with this file.
       baseDefaultsFile = "${anixpkgs.arducopter.sitl.src}/Tools/autotest/default_params/copter.parm";
-      parameters = [
-        "DDS_ENABLE 1"
-        "DDS_DOMAIN_ID 0"
-        "DDS_UDP_PORT ${toString service-ports.xrce-dds-agent}"
-      ];
+      parameters = autopilotParameters;
     };
 
-    # Bridges the Ardupilot AP_DDS client into the ROS2 graph. Serial
-    # transport for hardware flight controllers is TODO alongside the first
-    # hardware machine target.
-    services.microxrce-agent = {
+    # The single MAVLink link to the autopilot: commands, flat setpoints,
+    # contingency routes and the failsafe heartbeat for ROS 2 clients, a UDP
+    # relay for ground stations, and the DataFlash log streamed over MAVLink.
+    services.autopilot-gateway = {
       enable = true;
-      package = anixpkgs.microxrce-dds-agent;
-      transportArgs = "udp4 --port ${toString service-ports.xrce-dds-agent}";
+      package = anixpkgs.autopilot-gateway;
       user = cfg.homeUser;
       group = "dev";
+      stateDir = "${cfg.homeRoot}/${cfg.homeUser}/autopilot-gateway";
+      settings = {
+        autopilot_endpoint =
+          if cfg.runAPSITL then
+            "tcp:127.0.0.1:${toString service-ports.mavlink.ap-sitl-tcp}"
+          else
+            "serial:${cfg.fcSerialDevice}";
+        gcs_endpoint = "udp:0.0.0.0:${toString service-ports.mavlink.gateway-gcs-udp}";
+        # The trajectory streamer publishes the contingency routes until a
+        # contingency manager exists.
+        core.route_source = "any";
+      };
     };
 
-    # The AP_DDS client gives up after DDS_MAX_RETRY failed pings, so make
-    # sure the agent is up before the SITL starts.
-    systemd.services.ardusitl = lib.mkIf cfg.runAPSITL {
-      after = [ "microxrce-agent.service" ];
-      wants = [ "microxrce-agent.service" ];
-    };
-
-    # MAVLink routing runs unconditionally: bound to the local SITL instance
-    # when runAPSITL is set, otherwise to the external flight controller serial
-    # connection.
-    services.ardurouter = {
-      enable = true;
-      package = anixpkgs.ardurouter;
-      rootDir = "${cfg.homeRoot}/${cfg.homeUser}/ardurouter";
-      user = cfg.homeUser;
-      group = "dev";
-      interfaceArgs =
-        if cfg.runAPSITL then
-          "--tcp-endpoint 127.0.0.1:${toString service-ports.mavlink.ap-sitl-tcp} --tcp-port ${toString service-ports.mavlink.router-tcp}"
-        else
-          cfg.fcSerialDevice;
-    };
-
-    systemd.services.ardurouter = lib.mkIf cfg.runAPSITL {
+    systemd.services.autopilot-gateway = lib.mkIf cfg.runAPSITL {
       after = [ "ardusitl.service" ];
       wants = [ "ardusitl.service" ];
     };
 
-    # Built-in tests: MAVLink connectivity to Ardupilot through mavlink-router
-    # every 5 s, and ROS2 health as a message arriving from Ardupilot's AP_DDS
-    # client through the Micro XRCE-DDS agent into the ROS2 graph.
+    # Built-in tests: the gateway publishing the autopilot's state into the
+    # ROS 2 graph (which needs a live MAVLink link to the autopilot).
     services.bitd = {
       enable = true;
       user = cfg.homeUser;
       group = "dev";
-      checks = [
-        "ardupilot"
-        "ros2_topics"
-      ];
+      checks = [ "ros2_topics" ];
       plugins.ros2_topics.settings = {
         ros2 = "${rosEnv}/bin/ros2";
         topics = [
           {
-            name = "/ap/time";
-            type = "builtin_interfaces/msg/Time";
+            name = "/autopilot/vehicle_state";
+            type = "autopilot_gateway_interfaces/msg/VehicleState";
+          }
+          {
+            name = "/autopilot/gateway_status";
+            type = "autopilot_gateway_interfaces/msg/GatewayStatus";
           }
         ];
       };
