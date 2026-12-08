@@ -38,4 +38,5 @@
   localLlm = "private local LLM service and CLI";
   aiArt = "aiart agent TUI and 2D/3D art skills (needs gpu and imageGeneration)";
   folio = "Folio book study backend and optional desktop shell";
+  drone = "drone development: interactive SITL (drone-sitl), Foxglove and flight-log pulling (drone-logs)";
 }

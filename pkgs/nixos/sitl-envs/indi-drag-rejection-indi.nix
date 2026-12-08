@@ -189,7 +189,7 @@ pkgs.testers.runNixOSTest {
           machines[0].execute("kill -INT $(cat /tmp/traj.pid) 2>/dev/null || true; sleep 1")
 
       # Export the newest .BIN (outer + inner loop health source of truth).
-      machines[0].succeed("cp $(ls -t /data/drone/autopilot-gateway/dataflash/*.bin | head -1) /tmp/flight/flight.BIN")
+      machines[0].succeed("cp $(ls -t /data/drone/logs/autopilot-gateway/dataflash/*.bin | head -1) /tmp/flight/flight.BIN")
       machines[0].copy_from_vm("/tmp/flight/flight.BIN", "")
       machines[0].copy_from_vm("/tmp/flight/indi_flatness_flown.json", "")
 

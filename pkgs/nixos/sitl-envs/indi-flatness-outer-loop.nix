@@ -128,7 +128,7 @@ pkgs.testers.runNixOSTest {
 
       # Export the DataFlash log the gateway streamed over MAVLink (outer-loop
       # health source of truth; the battery is one arming session, one file).
-      machines[0].succeed("cp $(ls -t /data/drone/autopilot-gateway/dataflash/*.bin | head -1) /tmp/flight/flight.BIN")
+      machines[0].succeed("cp $(ls -t /data/drone/logs/autopilot-gateway/dataflash/*.bin | head -1) /tmp/flight/flight.BIN")
       machines[0].copy_from_vm("/tmp/flight/flight.BIN", "")
 
       # Hard gate (the one comprehensive drone check): all 5 cases flown via the gateway,

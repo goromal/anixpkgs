@@ -736,6 +736,7 @@ rec {
   generate-local-ssl-certs = prev.callPackage ./bash-packages/generate-local-ssl-certs { };
   tor-ephemeral = addDoc (prev.callPackage ./bash-packages/tor-ephemeral { });
   getres = addDoc (prev.callPackage ./bash-packages/getres { });
+  drone-sitl = addDoc (prev.callPackage ./bash-packages/drone-sitl { });
   aptest = addDoc (
     prev.callPackage ./bash-packages/aptest {
       python = python313;
@@ -854,6 +855,7 @@ rec {
           std-msgs
           geometry-msgs
           nav-msgs
+          tf2-msgs
           final.autopilot-gateway-interfaces
         ];
       };
@@ -862,6 +864,7 @@ rec {
       mavlink-definitions = "${flakeInputs.ardupilot}/modules/mavlink/message_definitions/v1.0";
     }
   );
+  drone-logs = addDoc (prev.callPackage ./python-packages/drone-logs { });
   msrs = addDoc (
     prev.callPackage ./rust-packages/msrs {
       pkg-src = flakeInputs.msrs;

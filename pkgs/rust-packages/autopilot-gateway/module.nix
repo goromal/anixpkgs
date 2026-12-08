@@ -11,33 +11,11 @@ let
       log_dir = "${cfg.stateDir}/dataflash";
       link_log_dir = "${cfg.stateDir}/tlog";
       copper_log_dir = "${cfg.stateDir}/copper";
+      session_dir = "${cfg.stateDir}/sessions";
     }
     // cfg.settings
   );
-  # Disable the FastDDS shared-memory transport for the gateway's ROS 2
-  # participant. SHM segments are not accessible across Unix users, which
-  # silently breaks data delivery to ROS 2 nodes running as a different user
-  # than the gateway (discovery still works, so topics appear but carry no
-  # samples). Loopback UDP works for any local client.
-  udpOnlyProfile = pkgs.writeText "autopilot-gateway-udp-only-profile.xml" ''
-    <?xml version="1.0" encoding="UTF-8" ?>
-    <profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
-      <transport_descriptors>
-        <transport_descriptor>
-          <transport_id>udp_only</transport_id>
-          <type>UDPv4</type>
-        </transport_descriptor>
-      </transport_descriptors>
-      <participant profile_name="udp_only_participant" is_default_profile="true">
-        <rtps>
-          <userTransports>
-            <transport_id>udp_only</transport_id>
-          </userTransports>
-          <useBuiltinTransports>false</useBuiltinTransports>
-        </rtps>
-      </participant>
-    </profiles>
-  '';
+  udpOnlyProfile = import ../../nixos/ros/fastdds-udp-only.nix { inherit pkgs; };
 in
 {
   options.services.autopilot-gateway = {
@@ -57,6 +35,12 @@ in
     stateDir = lib.mkOption {
       type = lib.types.str;
       description = "Working directory: DataFlash logs, link logs and the copper decision log";
+    };
+    configFile = lib.mkOption {
+      type = lib.types.path;
+      readOnly = true;
+      default = configFile;
+      description = "The generated configuration file (for log manifests and replay).";
     };
     settings = lib.mkOption {
       type = (pkgs.formats.toml { }).type;

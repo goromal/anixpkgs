@@ -400,7 +400,7 @@ jobs:
           exit 0
         fi
         base="${{ github.event.pull_request.base.sha }}"
-        pattern='^(flake\.(nix|lock)|pkgs/nixos/(dependencies|drone-base)\.nix|pkgs/nixos/profiles/drone-obc-sim\.nix|pkgs/nixos/configurations/drone-obc-sitl\.nix|pkgs/nixos/sitl-envs/|pkgs/cxx-packages/arducopter/|pkgs/rust-packages/autopilot-gateway/|pkgs/modules/bitd/|pkgs/python-packages/(indi-harness|orchestrator)/|\.github/workflows/test\.yml)'
+        pattern='^(flake\.(nix|lock)|pkgs/nixos/(dependencies|drone-base|drone-logs)\.nix|pkgs/nixos/ros/|pkgs/nixos/profiles/drone-obc-sim\.nix|pkgs/nixos/configurations/drone-obc-sitl\.nix|pkgs/nixos/sitl-envs/|pkgs/cxx-packages/arducopter/|pkgs/rust-packages/autopilot-gateway/|pkgs/python-packages/drone-logs/|pkgs/modules/bitd/|pkgs/python-packages/(indi-harness|orchestrator)/|\.github/workflows/test\.yml)'
         matched=$(git diff --name-only "$base"...HEAD | grep -E "$pattern" || true)
         if [ -n "$matched" ]; then
           echo "Drone-relevant changes -> running drone VM jobs:"

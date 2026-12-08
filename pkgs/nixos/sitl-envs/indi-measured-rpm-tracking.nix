@@ -230,7 +230,7 @@ pkgs.testers.runNixOSTest {
           machines[0].execute("kill -INT $(cat /tmp/traj.pid) 2>/dev/null || true; sleep 1")
           # Retain bounded-failure evidence as well as passing artifacts.
           machines[0].execute(
-              "cp $(ls -t /data/drone/autopilot-gateway/dataflash/*.bin | head -1)"
+              "cp $(ls -t /data/drone/logs/autopilot-gateway/dataflash/*.bin | head -1)"
               " /tmp/flight/flight.BIN 2>/dev/null || true;"
               " cp /tmp/runner.log /tmp/traj.log /tmp/flight/ 2>/dev/null || true")
           for artifact in ["flight.BIN", "handover.json", "runner.log", "traj.log"]:

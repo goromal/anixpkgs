@@ -86,11 +86,11 @@
     "autopilot-gateway": {
       "flake": false,
       "locked": {
-        "lastModified": 1796704490,
-        "narHash": "sha256-TGXqcbKT1ksnEIrEK6lIE4r4wu1QrjcPxYVfj50gtpM=",
+        "lastModified": 1796711255,
+        "narHash": "sha256-0mfByoh8AuehEw2lzNcaDbf5gHrA180Jv1yniqR8+NM=",
         "owner": "goromal",
         "repo": "autopilot-gateway",
-        "rev": "79fa0556f0f9500a8ce37f13969bf707b63ddbbb",
+        "rev": "25d2379ec93422e5763439fc70a100f5aaae82b1",
         "type": "github"
       },
       "original": {
@@ -598,11 +598,11 @@
     "indi-harness": {
       "flake": false,
       "locked": {
-        "lastModified": 1796699516,
-        "narHash": "sha256-xa8mvbM6OT87GNnwOtiFk0syORc4ZrKk/+rBAEarVUk=",
+        "lastModified": 1796707892,
+        "narHash": "sha256-W+IDfmLenO6ckBElrqe3VAFiN7mwlD8b/JfxgoTb8bU=",
         "owner": "goromal",
         "repo": "indi-harness",
-        "rev": "e394eda761eacfbd492d54cccd76a11ca1b386e2",
+        "rev": "c8f68dc9414752b5c0db72a0582a66e098270b48",
         "type": "github"
       },
       "original": {

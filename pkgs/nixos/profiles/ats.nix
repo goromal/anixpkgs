@@ -69,6 +69,7 @@ with import ../dependencies.nix;
       plex.enable = true;
       vikunja.enable = true;
       gameStreaming.enable = false;
+      drone.enable = false;
       gpu.enable = false;
       notebooks.enable = false;
       imageGeneration.enable = false;

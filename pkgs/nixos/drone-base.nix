@@ -20,6 +20,7 @@ let
         rosbag2
         rosbag2-storage-mcap
         rosbag2-storage-sqlite3
+        tf2-msgs
       ]
       ++ [ anixpkgs.autopilot-gateway-interfaces ];
   };
@@ -75,6 +76,7 @@ in
     ../python-packages/orchestrator/module.nix
     ../cxx-packages/arducopter/sitl-module.nix
     ../rust-packages/autopilot-gateway/module.nix
+    ./drone-logs.nix
     ../modules/bitd/module.nix
   ];
 
@@ -301,8 +303,9 @@ in
       package = anixpkgs.autopilot-gateway;
       user = cfg.homeUser;
       group = "dev";
-      stateDir = "${cfg.homeRoot}/${cfg.homeUser}/autopilot-gateway";
+      stateDir = "${config.drone.logs.root}/autopilot-gateway";
       settings = {
+        session_dir = config.drone.logs.sessionsDir;
         autopilot_endpoint =
           if cfg.runAPSITL then
             "tcp:127.0.0.1:${toString service-ports.mavlink.ap-sitl-tcp}"
@@ -313,6 +316,19 @@ in
         # contingency manager exists.
         core.route_source = "any";
       };
+    };
+
+    # Every service's logs, selectable per flight session (drone-logs).
+    drone.logs = {
+      sources = {
+        autopilot-gateway = config.services.autopilot-gateway.stateDir;
+      }
+      // lib.optionalAttrs cfg.runAPSITL {
+        # The SITL autopilot's own SD-card log.
+        ardupilot-sitl = "${config.services.ardupilot-sim.rootDir}/logs";
+      };
+      configs."autopilot-gateway.toml" = "${config.services.autopilot-gateway.configFile}";
+      rosbag.rosEnv = rosEnv;
     };
 
     systemd.services.autopilot-gateway = lib.mkIf cfg.runAPSITL {

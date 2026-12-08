@@ -86,6 +86,7 @@ in
       plex.enable = false;
       vikunja.enable = false;
       gameStreaming.enable = false;
+      drone.enable = false;
       gpu.enable = true;
       notebooks.enable = true;
       imageGeneration.enable = true;
