@@ -51,7 +51,13 @@ whole log root is then copied to `<out>/drone-logs.tar.gz`, laid out as
 under "Logs on the drone" below.
 
 It builds the VM from `<anixpkgs>` on `NIX_PATH`, or `~/sources/anixpkgs`, or
-`--anixpkgs DIR`; `local-build` applies as above.
+`--anixpkgs DIR`. By default the VM gets the anixpkgs release that checkout
+pins. Add `--local` to build it from the checkout's own packages instead (for
+unreleased changes); the checkout is not modified:
+
+```sh
+drone-sitl --anixpkgs ~/dev/drone/sources/anixpkgs --local
+```
 
 Ports on your machine while it runs:
 

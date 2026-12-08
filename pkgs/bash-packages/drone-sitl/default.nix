@@ -3,6 +3,9 @@
   color-prints,
   foxglove-studio,
   coreutils,
+  git,
+  gnutar,
+  gnused,
 }:
 let
   pkgname = "drone-sitl";
@@ -24,6 +27,9 @@ in
     Options:
       -a|--anixpkgs DIR   anixpkgs checkout to build the VM from
                           [default: <anixpkgs> on NIX_PATH, else ~/sources/anixpkgs]
+      -l|--local          build the VM from that checkout's own packages (a
+                          copy of its tracked files with local-build = true)
+                          instead of the anixpkgs release it pins
       -c|--cases LIST     cases flown in turn [lemniscate_slow,lemniscate_fast]
       -d|--drag           enable rotor drag in the physics backend
       -n|--no-foxglove    don't open Foxglove
@@ -44,6 +50,12 @@ in
       isBool = false;
       default = "lemniscate_slow,lemniscate_fast";
       flags = "-c|--cases";
+    }
+    {
+      var = "local_build";
+      isBool = true;
+      default = "0";
+      flags = "-l|--local";
     }
     {
       var = "drag";
@@ -73,6 +85,18 @@ in
     if [[ ! -f "$env_file" ]]; then
       ${printErr} "No interactive SITL environment at $env_file (use --anixpkgs)."
       exit 1
+    fi
+    if [[ "$local_build" == "1" ]]; then
+      # Build from a copy of the checkout's tracked files with local-build
+      # on, leaving the checkout itself untouched.
+      src_copy=$(mktemp -d)
+      trap 'rm -rf "$src_copy"' EXIT
+      ${git}/bin/git -C "$anixpkgs_dir" ls-files -z \
+        | (cd "$anixpkgs_dir" && ${gnutar}/bin/tar --null -T - -cf -) \
+        | ${gnutar}/bin/tar -C "$src_copy" -xf -
+      ${gnused}/bin/sed -i 's|local-build = false;|local-build = true;|' "$src_copy/pkgs/nixos/dependencies.nix"
+      env_file="$src_copy/pkgs/nixos/sitl-envs/indi-interactive-flight.nix"
+      ${printYlw} "Building from the packages in $anixpkgs_dir (local build)"
     fi
     if [[ -z "$out_dir" ]]; then
       out_dir="$PWD/drone-sitl-$(${coreutils}/bin/date -u +%Y%m%dT%H%M%SZ)"
