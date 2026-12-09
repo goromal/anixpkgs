@@ -50,3 +50,4 @@ Packages written (or bound) in Python.
 - [aiart](./aiart.md)
 - [wormhole](./wormhole.md)
 - [grafana_dash](./grafana_dash.md)
+- [drone-logs](./drone-logs.md)
