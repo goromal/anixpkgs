@@ -40,27 +40,28 @@ pkgs.testers.runNixOSTest {
       machines[0].execute("timeout 120 ros2 daemon start")
       print("Waiting for Ardupilot SITL...")
       machines[0].wait_for_unit("ardusitl.service")
-      print("Waiting for mavlink-router...")
-      machines[0].wait_for_unit("ardurouter.service")
-      print("Checking that mavlink-router is connected to the SITL...")
+      print("Waiting for the autopilot gateway...")
+      machines[0].wait_for_unit("autopilot-gateway.service")
+      print("Checking that the gateway is connected to the SITL...")
       machines[0].wait_until_succeeds("ss -tn state established '( dport = :5760 )' | grep -q 5760", timeout=120)
-      print("Checking that mavlink-router is listening for GCS connections...")
-      machines[0].wait_until_succeeds("ss -tln '( sport = :5790 )' | grep -q 5790", timeout=60)
-      print("Waiting for the Micro XRCE-DDS agent...")
-      machines[0].wait_for_unit("microxrce-agent.service")
-      print("Checking that Ardupilot's AP_DDS client publishes into the ROS2 graph...")
-      # Timeouts are sized for heavily-loaded CI runners, where the SITL's
-      # simulated clock (and thus AP_DDS session setup) can run much slower
-      # than real time. The per-attempt `timeout` guards keep one wedged
-      # ros2 CLI invocation from eating the whole retry budget.
+      print("Checking that the gateway is listening for ground stations...")
+      machines[0].wait_until_succeeds("ss -uln '( sport = :14550 )' | grep -q 14550", timeout=60)
+      print("Checking that the gateway publishes the autopilot's state into the ROS2 graph...")
+      # Timeouts are sized for heavily-loaded CI runners. The per-attempt
+      # `timeout` guards keep one wedged ros2 CLI invocation from eating the
+      # whole retry budget.
       try:
-          machines[0].wait_until_succeeds("timeout 60 ros2 topic list > /tmp/rostopics 2>/dev/null || true; grep -q '^/ap/' /tmp/rostopics", timeout=600)
-          machines[0].wait_until_succeeds("timeout 60 ros2 topic echo --once /ap/time", timeout=180)
+          machines[0].wait_until_succeeds(
+              "timeout 60 ros2 topic echo --once /autopilot/vehicle_state"
+              " autopilot_gateway_interfaces/msg/VehicleState > /tmp/state 2>/dev/null"
+              " && grep -q 'link_up: true' /tmp/state",
+              timeout=600,
+          )
       except Exception:
           print("=== ardusitl journal ===")
           print(machines[0].execute("journalctl -u ardusitl --no-pager | grep -iv 'Loaded defaults' | tail -40")[1])
-          print("=== microxrce-agent journal ===")
-          print(machines[0].execute("journalctl -u microxrce-agent --no-pager | tail -40")[1])
+          print("=== autopilot-gateway journal ===")
+          print(machines[0].execute("journalctl -u autopilot-gateway --no-pager | tail -40")[1])
           raise
       print("Checking ROS2 CLI...")
       machines[0].succeed("ros2 topic list")

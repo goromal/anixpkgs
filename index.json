@@ -62,27 +62,7 @@
                 "docs": false
             },
             {
-                "attr": "ardurouter",
-                "ci": true,
-                "docs": false
-            },
-            {
                 "attr": "arducopter.sitl",
-                "ci": true,
-                "docs": false
-            },
-            {
-                "attr": "microxrceddsgen",
-                "ci": true,
-                "docs": false
-            },
-            {
-                "attr": "microxrce-dds-agent",
-                "ci": true,
-                "docs": false
-            },
-            {
-                "attr": "ardupilot-msgs",
                 "ci": true,
                 "docs": false
             }
@@ -122,6 +102,11 @@
                 "attr": "rtk",
                 "ci": true,
                 "docs": false
+            },
+            {
+                "attr": "autopilot-gateway",
+                "ci": true,
+                "docs": true
             }
         ],
         "python": [
@@ -539,6 +524,11 @@
                 "attr": "grafana_dash",
                 "ci": true,
                 "docs": true
+            },
+            {
+                "attr": "drone-logs",
+                "ci": true,
+                "docs": true
             }
         ],
         "bash": [
@@ -851,6 +841,11 @@
                 "attr": "tor-ephemeral",
                 "ci": true,
                 "docs": false
+            },
+            {
+                "attr": "drone-sitl",
+                "ci": true,
+                "docs": true
             }
         ],
         "java": [

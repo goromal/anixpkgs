@@ -3,8 +3,9 @@
 # Every cell uses the same firmware, parameters, takeoff and settled-handover
 # check, and flies the same ramped fast-case references on the pysignals JSON
 # backend. controller="custom" engages the measured-RPM INDI outer loop and
-# flies the reference over DDS; controller="stock" never engages and streams the
-# reference as GUIDED targets. drag toggles the backend's linear rotor drag.
+# flies the reference as flat setpoints through the autopilot gateway;
+# controller="stock" never engages and streams the reference as GUIDED targets
+# through the gateway's GCS relay. drag toggles the backend's linear rotor drag.
 # Each run writes cell_score.json; `python3 -m indi_harness.sitl.drag_ab gate`
 # compares repeated runs of the four cells.
 #
@@ -42,11 +43,15 @@ let
       (with ros-pkgs.rosPackages.jazzy; [
         ros-core
         geometry-msgs
+        nav-msgs
       ])
-      ++ [ anixpkgs.ardupilot-msgs ];
+      ++ [ anixpkgs.autopilot-gateway-interfaces ];
   };
   indiPy = anixpkgs.python313.withPackages (ps: [ ps.indi-harness ]);
   indiSitePackages = "${indiPy}/lib/python3.13/site-packages";
+  # Gateway clients run through the ROS python, with the indi_harness env's
+  # site-packages on PYTHONPATH (both are CPython 3.13, ABI-compatible).
+  clientPy = "env PYTHONPATH=${indiSitePackages} ${rosPy}/bin/python3";
 
   # Benign-SITL flatness baselines for the flown cases
   # (indi-harness/baselines/indi_flatness_sitl.json), for the INDI diagnostics.
@@ -95,7 +100,6 @@ pkgs.testers.runNixOSTest {
           "MOT_BAT_VOLT_MAX 0"
           "CC_TYPE 3"
           "CC_AXIS_MASK 7"
-          "RC9_OPTION 109"
           "CC3_OMG_FILT 80"
           "CC3_G1_RP ${toString g1Rp}"
           "CC3_G1_YAW 28.8"
@@ -136,12 +140,8 @@ pkgs.testers.runNixOSTest {
       machines[0].wait_for_unit("jsonsim-backend.service")
       machines[0].wait_until_succeeds("ss -uln '( sport = :9002 )' | grep -q 9002", timeout=60)
       machines[0].wait_for_unit("ardusitl.service")
-      machines[0].wait_for_unit("ardurouter.service")
-      machines[0].wait_for_unit("microxrce-agent.service")
+      machines[0].wait_for_unit("autopilot-gateway.service")
       machines[0].wait_until_succeeds("ss -tn state established '( dport = :5760 )' | grep -q 5760", timeout=120)
-      machines[0].wait_until_succeeds("ss -tln '( sport = :5790 )' | grep -q 5790", timeout=60)
-      machines[0].wait_until_succeeds("timeout 60 ros2 topic list > /tmp/rostopics 2>/dev/null || true; grep -q '^/ap/pose' /tmp/rostopics", timeout=600)
-      machines[0].wait_until_succeeds("timeout 60 ros2 topic list > /tmp/rostopics 2>/dev/null || true; grep -q '^/ap/clock' /tmp/rostopics", timeout=600)
       backend = machines[0].succeed("journalctl -u jsonsim-backend --no-pager | grep 'drag_on=' | tail -1")
       print(backend)
       assert "drag_on=${if drag then "True" else "False"}" in backend, backend
@@ -151,25 +151,23 @@ pkgs.testers.runNixOSTest {
       assert arm_probe_rc == 0, f"arm probe failed to leave SITL disarmed:\n{arm_probe}"
 
       machines[0].execute("mkdir -p /tmp/flight; rm -f /tmp/trajectory_ready")
+      # The trajectory-server runs for the whole flight in both cells: it
+      # publishes the contingency route the gateway needs to allow TAKEOFF and
+      # to keep its failsafe heartbeat while airborne, and (custom cells)
+      # streams each case's flat setpoints under the runner's lease.
       machines[0].execute(
-          "(timeout 600 python3 -m indi_harness.sitl.baseline_outer"
-          " --url tcp:127.0.0.1:5790 --out /tmp/flight --engage-rc 9"
+          "(${clientPy} -m indi_harness.offboard.traj_server --ready-file /tmp/trajectory_ready"
+          " >/tmp/traj.log 2>&1 & echo $! >/tmp/traj.pid)"
+      )
+      machines[0].execute(
+          "(timeout 600 ${clientPy} -m indi_harness.sitl.baseline_outer"
+          " --out /tmp/flight"
           " --cases ${cases}"
           " ${if stock then "--stock" else "--ready-file /tmp/trajectory_ready"}"
           " >/tmp/runner.log 2>&1 &"
           " echo $! >/tmp/runner.pid)"
       )
       try:
-          if not ${if stock then "True" else "False"}:
-              machines[0].wait_until_succeeds(
-                  "test -s /tmp/trajectory_ready || "
-                  "! kill -0 $(cat /tmp/runner.pid) 2>/dev/null", timeout=300)
-              machines[0].succeed("test -s /tmp/trajectory_ready")
-              machines[0].execute(
-                  "(PYTHONPATH=${indiSitePackages} ${rosPy}/bin/python3"
-                  " -m indi_harness.offboard.traj_server --ready-file /tmp/trajectory_ready"
-                  " >/tmp/traj.log 2>&1 & echo $! >/tmp/traj.pid)"
-              )
           machines[0].succeed(
               "PID=$(cat /tmp/runner.pid); for i in $(seq 1 600); do "
               "kill -0 $PID 2>/dev/null || break; sleep 1; done; "
@@ -183,7 +181,7 @@ pkgs.testers.runNixOSTest {
       finally:
           machines[0].execute("kill -INT $(cat /tmp/traj.pid) 2>/dev/null || true; sleep 1")
           machines[0].execute(
-              "cp $(ls -t /data/drone/ardusitl/logs/*.BIN | head -1)"
+              "cp $(ls -t /data/drone/logs/autopilot-gateway/dataflash/*.bin | head -1)"
               " /tmp/flight/flight.BIN 2>/dev/null || true;"
               " cp /tmp/runner.log /tmp/traj.log /tmp/flight/ 2>/dev/null || true")
           for artifact in ["flight.BIN", "handover.json", "runner.log", "traj.log",

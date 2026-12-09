@@ -17,6 +17,19 @@ let
   # indi-harness now propagates pysignals+geometry, so this env carries the
   # jsonsim physics backend and pymavlink for the flight script.
   jsonPy = anixpkgs.python313.withPackages (ps: [ ps.indi-harness ]);
+  # The trajectory-server (rclpy, through the ROS python with the indi_harness
+  # env's site-packages on PYTHONPATH) publishes the contingency route the
+  # gateway needs to keep its failsafe heartbeat while airborne.
+  rosPy = ros-pkgs.rosPackages.jazzy.buildEnv {
+    paths =
+      (with ros-pkgs.rosPackages.jazzy; [
+        ros-core
+        geometry-msgs
+        nav-msgs
+      ])
+      ++ [ anixpkgs.autopilot-gateway-interfaces ];
+  };
+  clientPy = "env PYTHONPATH=${jsonPy}/lib/python3.13/site-packages ${rosPy}/bin/python3";
 in
 pkgs.testers.runNixOSTest {
   name = "indi-drag-rejection";
@@ -79,11 +92,15 @@ pkgs.testers.runNixOSTest {
       machines[0].wait_for_unit("jsonsim-backend.service")
       machines[0].wait_until_succeeds("ss -uln '( sport = :9002 )' | grep -q 9002", timeout=60)
       machines[0].wait_for_unit("ardusitl.service")
-      machines[0].wait_for_unit("ardurouter.service")
-      # SITL established its side of the mavlink link, and the router republishes
-      # it on 5790 for the flight client.
+      machines[0].wait_for_unit("autopilot-gateway.service")
+      # SITL established its side of the mavlink link to the gateway.
       machines[0].wait_until_succeeds("ss -tn state established '( dport = :5760 )' | grep -q 5760", timeout=120)
-      machines[0].wait_until_succeeds("ss -tln '( sport = :5790 )' | grep -q 5790", timeout=60)
+      # Contingency routes for the gateway (no case is ever ready here: this
+      # flight streams GUIDED targets through the GCS relay).
+      machines[0].execute(
+          "(${clientPy} -m indi_harness.offboard.traj_server --ready-file /tmp/no_case"
+          " >/tmp/traj.log 2>&1 &)"
+      )
       # The jsonsim module imports (pysignals+geometry propagated) inside the VM.
       machines[0].succeed("python3 -c 'import indi_harness.sitl.jsonsim.model'")
 
@@ -95,7 +112,7 @@ pkgs.testers.runNixOSTest {
       try:
           print(machines[0].succeed(
               "timeout 900 python3 /etc/indi-drag-rejection-flight.py"
-              " --url tcp:127.0.0.1:5790 --out /tmp/drag_gate/flown.json"))
+              " --out /tmp/drag_gate/flown.json"))
       except Exception:
           print("=== arm/EKF/GPS probe ===")
           print(arm_probe)

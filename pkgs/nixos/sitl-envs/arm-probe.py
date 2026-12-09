@@ -4,7 +4,7 @@ captured by the SITL gates and surfaced on failure. Thin driver over the shared
 indi_harness.sitl.mavflight helpers."""
 from indi_harness.sitl import mavflight
 
-m = mavflight.connect("tcp:127.0.0.1:5790")
+m = mavflight.connect()  # the autopilot gateway's GCS relay
 print(f"probe: heartbeat sys={m.target_system} comp={m.target_component}", flush=True)
 mavflight.request_data_stream(m, rate=4)
 

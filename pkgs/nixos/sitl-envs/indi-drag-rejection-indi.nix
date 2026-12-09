@@ -1,7 +1,7 @@
 # INDI-on-JSON-backend drop-in DIAGNOSTIC (not a green CI gate).
 #
 # Engages the shipped flatness outer loop INDI (CC_TYPE=3, CC3_OUTER_EN=1) on the pysignals
-# JSON backend (--no-drag) over ROS2/DDS and scores tracking + inner-loop buzz
+# JSON backend (--no-drag) through the autopilot gateway and scores tracking + inner-loop buzz
 # against the benign-SITL flatness outer loop baseline. FAILS BY DESIGN on the shipped tune:
 # the backend's real actuator lag re-stresses the angular-acceleration feedback rate loop. It is a documented
 # diagnostic, not wired into CI. Finding writeup + numbers:
@@ -35,18 +35,22 @@ let
       overlays = [ ];
     }
   );
-  # ROS python (rclpy) for the trajectory-server, with the custom ardupilot_msgs
-  # interface package so `from ardupilot_msgs.msg import FlatSetpoint` resolves.
+  # ROS python (rclpy) for the gateway clients (flight runner and
+  # trajectory-server), with the gateway's interface package.
   rosPy = ros-pkgs.rosPackages.jazzy.buildEnv {
     paths =
       (with ros-pkgs.rosPackages.jazzy; [
         ros-core
         geometry-msgs
+        nav-msgs
       ])
-      ++ [ anixpkgs.ardupilot-msgs ];
+      ++ [ anixpkgs.autopilot-gateway-interfaces ];
   };
   indiPy = anixpkgs.python313.withPackages (ps: [ ps.indi-harness ]);
   indiSitePackages = "${indiPy}/lib/python3.13/site-packages";
+  # Gateway clients run through the ROS python, with the indi_harness env's
+  # site-packages on PYTHONPATH (both are CPython 3.13, ABI-compatible).
+  clientPy = "env PYTHONPATH=${indiSitePackages} ${rosPy}/bin/python3";
 
   # Benign-SITL flatness outer loop baseline rows for the two flown cases (from
   # indi-harness/baselines/indi_flatness_sitl.json). Embedded so the env is
@@ -91,13 +95,12 @@ pkgs.testers.runNixOSTest {
           "MOT_THST_HOVER 0.30"
           "MOT_HOVER_LEARN 0"
           # Shipped flatness outer loop INDI config (identical to indi-flatness-outer-loop):
-          # INDI on all axes, RC9 -> CUSTOM_CONTROLLER (109), inner rate loop
+          # INDI on all axes, inner rate loop
           # tuned for angular-accel inversion (OMG_FILT=${toString omgFilt}, G1_RP 500),
           # flatness outer loop enabled, collective left to the stock altitude
           # controller. OMG_FILT is the swept variable (80 shipped vs 160 fix).
           "CC_TYPE 3"
           "CC_AXIS_MASK 7"
-          "RC9_OPTION 109"
           "CC3_OMG_FILT ${toString omgFilt}"
           "CC3_G1_RP 500"
           "CC3_OUTER_EN 1"
@@ -135,15 +138,11 @@ pkgs.testers.runNixOSTest {
       machines[0].wait_for_unit("jsonsim-backend.service")
       machines[0].wait_until_succeeds("ss -uln '( sport = :9002 )' | grep -q 9002", timeout=60)
       machines[0].wait_for_unit("ardusitl.service")
-      machines[0].wait_for_unit("ardurouter.service")
-      machines[0].wait_for_unit("microxrce-agent.service")
+      machines[0].wait_for_unit("autopilot-gateway.service")
       machines[0].wait_until_succeeds("ss -tn state established '( dport = :5760 )' | grep -q 5760", timeout=120)
-      machines[0].wait_until_succeeds("ss -tln '( sport = :5790 )' | grep -q 5790", timeout=60)
       # Capture-then-grep (no pipe): grep -q on a live 'ros2 topic list' pipe
       # closes it on first match -> SIGPIPE -> under pipefail the poll returns
       # 141 even on a match and never succeeds. Write to a file first.
-      machines[0].wait_until_succeeds("timeout 60 ros2 topic list > /tmp/rostopics 2>/dev/null || true; grep -q '^/ap/pose' /tmp/rostopics", timeout=600)
-      machines[0].wait_until_succeeds("timeout 60 ros2 topic list > /tmp/rostopics 2>/dev/null || true; grep -q '^/ap/clock' /tmp/rostopics", timeout=600)
       machines[0].succeed("python3 -c 'import indi_harness.sitl.baseline_outer'")
       # The jsonsim module imports (pysignals+geometry propagated) inside the VM.
       machines[0].succeed("python3 -c 'import indi_harness.sitl.jsonsim.model'")
@@ -152,25 +151,28 @@ pkgs.testers.runNixOSTest {
       arm_probe = machines[0].execute("timeout 180 python3 /etc/arm-probe.py 2>&1")[1]
 
       # Fly the two-case battery (circle_slow + lemniscate_fast) with the
-      # in-firmware INDI outer loop, DDS-driven by traj_server. The runner takes
+      # in-firmware INDI outer loop, driven by traj_server through the gateway.
+      # The runner takes
       # off + engages once, then holds case-by-case writing {case,origin} to
       # /tmp/trajectory_ready; traj_server (battery mode) follows the ready-file and
-      # stops between cases -> DDS-staleness fallback at the case boundary.
+      # stops between cases -> setpoint-staleness fallback at the case boundary.
       machines[0].execute("mkdir -p /tmp/flight; rm -f /tmp/trajectory_ready")
+      # The trajectory-server runs for the whole flight: it publishes the
+      # contingency route the gateway needs to allow TAKEOFF and to keep its
+      # failsafe heartbeat while airborne, and streams each case's flat
+      # setpoints under the runner's lease while the ready-file names one.
       machines[0].execute(
-          "(timeout 600 python3 -m indi_harness.sitl.baseline_outer"
-          " --url tcp:127.0.0.1:5790 --out /tmp/flight --engage-rc 9"
+          "(${clientPy} -m indi_harness.offboard.traj_server --ready-file /tmp/trajectory_ready"
+          " >/tmp/traj.log 2>&1 & echo $! >/tmp/traj.pid)"
+      )
+      machines[0].execute(
+          "(timeout 600 ${clientPy} -m indi_harness.sitl.baseline_outer"
+          " --out /tmp/flight"
           " --ready-file /tmp/trajectory_ready --cases circle_slow,lemniscate_fast"
           " >/tmp/runner.log 2>&1 &"
           " echo $! >/tmp/runner.pid)"
       )
       try:
-          machines[0].wait_for_file("/tmp/trajectory_ready", timeout=300)
-          machines[0].execute(
-              "(PYTHONPATH=${indiSitePackages} ${rosPy}/bin/python3"
-              " -m indi_harness.offboard.traj_server --ready-file /tmp/trajectory_ready"
-              " >/tmp/traj.log 2>&1 & echo $! >/tmp/traj.pid)"
-          )
           machines[0].succeed(
               "PID=$(cat /tmp/runner.pid); for i in $(seq 1 600); do "
               "kill -0 $PID 2>/dev/null || break; sleep 1; done; "
@@ -187,7 +189,7 @@ pkgs.testers.runNixOSTest {
           machines[0].execute("kill -INT $(cat /tmp/traj.pid) 2>/dev/null || true; sleep 1")
 
       # Export the newest .BIN (outer + inner loop health source of truth).
-      machines[0].succeed("cp $(ls -t /data/drone/ardusitl/logs/*.BIN | head -1) /tmp/flight/flight.BIN")
+      machines[0].succeed("cp $(ls -t /data/drone/logs/autopilot-gateway/dataflash/*.bin | head -1) /tmp/flight/flight.BIN")
       machines[0].copy_from_vm("/tmp/flight/flight.BIN", "")
       machines[0].copy_from_vm("/tmp/flight/indi_flatness_flown.json", "")
 

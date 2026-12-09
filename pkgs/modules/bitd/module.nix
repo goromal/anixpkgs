@@ -257,7 +257,9 @@ in
         rateHz = lib.mkDefault 0.2;
         timeoutMs = lib.mkDefault 4500;
         settings = {
-          address = lib.mkDefault "127.0.0.1:${toString ports.mavlink.router-tcp}";
+          # SITL's second serial port: the first belongs to the autopilot
+          # gateway, which serves ground stations over UDP only.
+          address = lib.mkDefault "127.0.0.1:${toString (ports.mavlink.ap-sitl-tcp + 2)}";
           max_seconds = lib.mkDefault 3;
         };
       };

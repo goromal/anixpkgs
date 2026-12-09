@@ -1,5 +1,5 @@
 """Flatness-outer-loop gate scorer: assert the in-firmware INDI outer loop flew
-the full trajectory battery via the DDS flat reference, tracked it, and fell back
+the full trajectory battery via the gateway's flat reference, tracked it, and fell back
 cleanly when the reference went stale. This is the one comprehensive drone gate.
 Quiet on success (one summary line + PASS); any assert failure surfaces the
 summary so a CI failure is self-explaining.
@@ -16,7 +16,7 @@ from indi_harness.sitl.align import flat_tracking_score
 
 BIN, FLOWN = sys.argv[1], sys.argv[2]
 
-# Outer-loop tracking (INDB: DDS reference vs measured position, same tick).
+# Outer-loop tracking (INDB: flat reference vs measured position, same tick).
 h = read_outer_health(BIN)
 s = flat_tracking_score(h)                       # active-window ref-vs-measured
 fb = np.asarray(h["fallback"], int)
@@ -32,7 +32,7 @@ print(f"flatness-outer-loop battery: cases={cases} n={s['n']} "
       f"peak_alt_m={-alt_min:.1f}", flush=True)
 
 # --- hard gate ---------------------------------------------------------------
-# All five battery cases flown via the DDS reference.
+# All five battery cases flown via the flat reference.
 assert len(cases) == 5, f"expected 5 battery cases, flew {len(cases)}: {cases}"
 # Outer loop genuinely engaged across the battery (not stuck in fallback).
 assert s["active_frac"] > 0.4, f"outer loop barely active: {s['active_frac']}"
@@ -45,8 +45,8 @@ assert s["active_frac"] > 0.4, f"outer loop barely active: {s['active_frac']}"
 assert s["rms_m"] < 1.5, f"battery tracking RMS too high: {s['rms_m']:.3f}"
 # No altitude runaway (hover ~9.7 m; the collective-drive bug climbed to ~66 m).
 assert alt_min > -14.0, f"altitude runaway suspected: peak {-alt_min:.1f} m"
-# The DDS reference goes stale between cases (ready-file unlinked) -> the backend
+# The flat reference goes stale between cases (ready-file unlinked) -> the backend
 # must fall back to the stock loop and re-acquire: >=4 transitions over 5 cases.
-assert trans >= 4, f"too few fallback transitions ({trans}); DDS-staleness path unexercised"
+assert trans >= 4, f"too few fallback transitions ({trans}); setpoint-staleness path unexercised"
 
 print("flatness-outer-loop gate PASS", flush=True)

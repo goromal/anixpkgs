@@ -63,14 +63,11 @@
   sunset = 6464;
   rcrsync_ui = 4747;
   mail_ui = 6565;
-  # Micro XRCE-DDS agent UDP port (Ardupilot AP_DDS -> ROS2 bridge; matches
-  # the Ardupilot default DDS_UDP_PORT)
-  xrce-dds-agent = 2019;
   mavlink = {
     # Ardupilot SITL serial0 TCP server (-S -I 0 convention: 5760 + 10 * instance)
     ap-sitl-tcp = 5760;
-    # mavlink-router TCP listen port (moved off the default 5760 to avoid
-    # colliding with a colocated SITL instance)
-    router-tcp = 5790;
+    # Autopilot gateway's ground-station relay (UDP; every recent sender is a
+    # peer).
+    gateway-gcs-udp = 14550;
   };
 }

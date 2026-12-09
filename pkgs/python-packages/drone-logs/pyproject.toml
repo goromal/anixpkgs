@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drone-logs"
+version = "0.1.0"
+description = "Index and pull a drone's flight-session logs"
+requires-python = ">=3.11"
+
+[project.scripts]
+drone-logs = "drone_logs.pull:main"
+drone-logs-index = "drone_logs.index:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

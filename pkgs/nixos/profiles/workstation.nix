@@ -58,6 +58,7 @@
       plex.enable = false;
       vikunja.enable = false;
       gameStreaming.enable = false;
+      drone.enable = false;
       gpu.enable = false;
       notebooks.enable = false;
       imageGeneration.enable = false;
