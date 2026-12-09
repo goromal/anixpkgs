@@ -48,13 +48,13 @@
     aapis.url = "github:goromal/aapis";
     aapis.flake = false;
 
-    autopilot-gateway.url = "github:goromal/autopilot-gateway?ref=refs/heads/dev/autopilot-gateway";
+    autopilot-gateway.url = "github:goromal/autopilot-gateway";
     autopilot-gateway.flake = false;
 
     bit-rs.url = "github:goromal/bit-rs";
     bit-rs.flake = false;
 
-    ardupilot.url = "git+ssh://git@github.com/goromal/ardupilot?ref=dev/autopilot-gateway&submodules=1";
+    ardupilot.url = "git+ssh://git@github.com/goromal/ardupilot?ref=dev/controller&submodules=1";
     ardupilot.flake = false;
 
     book-notes-sync.url = "github:goromal/book-notes-sync";
@@ -96,7 +96,7 @@
     gmail-parser.url = "github:goromal/gmail_parser";
     gmail-parser.flake = false;
 
-    indi-harness.url = "github:goromal/indi-harness?ref=refs/heads/dev/autopilot-gateway";
+    indi-harness.url = "github:goromal/indi-harness";
     indi-harness.flake = false;
 
     jetson-stats.url = "github:rbonghi/jetson_stats";

@@ -67,17 +67,17 @@
     "ardupilot": {
       "flake": false,
       "locked": {
-        "lastModified": 1796544781,
+        "lastModified": 1796788068,
         "narHash": "sha256-WsZ69NyKs8iA37dhidxKlckI3ZekZqTwKEjTYWcKG3k=",
-        "ref": "dev/autopilot-gateway",
-        "rev": "3a399d973c50a03fd248540a4d6ca800f815b97c",
+        "ref": "dev/controller",
+        "rev": "1e1aa4d4e480e9d10cca888c90bdd6bca7db489b",
         "revCount": 70913,
         "submodules": true,
         "type": "git",
         "url": "ssh://git@github.com/goromal/ardupilot"
       },
       "original": {
-        "ref": "dev/autopilot-gateway",
+        "ref": "dev/controller",
         "submodules": true,
         "type": "git",
         "url": "ssh://git@github.com/goromal/ardupilot"
@@ -86,16 +86,15 @@
     "autopilot-gateway": {
       "flake": false,
       "locked": {
-        "lastModified": 1796711255,
+        "lastModified": 1796788076,
         "narHash": "sha256-0mfByoh8AuehEw2lzNcaDbf5gHrA180Jv1yniqR8+NM=",
         "owner": "goromal",
         "repo": "autopilot-gateway",
-        "rev": "25d2379ec93422e5763439fc70a100f5aaae82b1",
+        "rev": "7841a5f6769b4446c8bbb4cea0088fc2581ed57b",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/autopilot-gateway",
         "repo": "autopilot-gateway",
         "type": "github"
       }
@@ -598,16 +597,15 @@
     "indi-harness": {
       "flake": false,
       "locked": {
-        "lastModified": 1796707892,
+        "lastModified": 1796788081,
         "narHash": "sha256-W+IDfmLenO6ckBElrqe3VAFiN7mwlD8b/JfxgoTb8bU=",
         "owner": "goromal",
         "repo": "indi-harness",
-        "rev": "c8f68dc9414752b5c0db72a0582a66e098270b48",
+        "rev": "b88a67dd57ebc02c1f025ceeef4626c7c372b5b0",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/autopilot-gateway",
         "repo": "indi-harness",
         "type": "github"
       }
