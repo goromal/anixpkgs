@@ -68,10 +68,16 @@ Ports on your machine while it runs:
 
 ### Foxglove
 
-The first time, import the layout: in Foxglove, *Layouts → Import from file*,
-then pick `~/data/drone/foxglove/drone-sitl-layout.json`. It is kept with your
-synced data, not in this repository, so edits you save from Foxglove (export
-it back to the same file) follow you across machines. It shows:
+`drone-sitl` opens Foxglove connected to the VM with the layout selected
+(`--layout FILE`, default `~/data/drone/foxglove/drone-sitl-layout.json`).
+Foxglove can't open a layout file at launch, only a layout it has stored, so
+import the file once: *Layouts → Import from file*. It is stored under the
+file's name (`drone-sitl-layout`), and when you are signed in it syncs to your
+other machines. `drone-sitl` finds it by that name and passes its ID to
+Foxglove; until then it prints the import instructions. The file is kept with
+your synced data, not in this repository. To change the layout, edit it in
+Foxglove (it saves to the stored copy) and export it back over the file. The
+layout shows:
 
 - 3D (`map`, ENU): the vehicle (`/autopilot/pose`, with a trail), the
   reference path (`/trajectory/reference_path`) and the current setpoint

@@ -6,13 +6,15 @@
   git,
   gnutar,
   gnused,
+  jq,
 }:
 let
   pkgname = "drone-sitl";
   printErr = "${color-prints}/bin/echo_red";
   printYlw = "${color-prints}/bin/echo_yellow";
   printGrn = "${color-prints}/bin/echo_green";
-  # Foxglove's deep link for a live Foxglove WebSocket connection.
+  # Foxglove's deep link for a live Foxglove WebSocket connection; a layoutId
+  # parameter selects a stored layout.
   foxgloveLink = "foxglove://open?ds=foxglove-websocket&ds.url=ws%3A%2F%2Flocalhost%3A8765";
 in
 (writeArgparseScriptBin pkgname
@@ -33,6 +35,8 @@ in
       -c|--cases LIST     cases flown in turn [lemniscate_slow,lemniscate_fast]
       -d|--drag           enable rotor drag in the physics backend
       -n|--no-foxglove    don't open Foxglove
+      -L|--layout FILE    Foxglove layout to open with
+                          [default: ~/data/drone/foxglove/drone-sitl-layout.json]
       -o|--out DIR        output directory [./drone-sitl-<UTC time>]
 
     Ports on this machine: 8765 (Foxglove WebSocket), 14550/udp (ground
@@ -68,6 +72,12 @@ in
       isBool = true;
       default = "0";
       flags = "-n|--no-foxglove";
+    }
+    {
+      var = "layout_file";
+      isBool = false;
+      default = "";
+      flags = "-L|--layout";
     }
     {
       var = "out_dir";
@@ -122,6 +132,32 @@ in
     }
     trap stop INT TERM
 
+    # Foxglove can only open a layout it has stored (by id), not a file. Find
+    # the stored layout named after the file (an import stores it under the
+    # file's name, in the account's synced store when signed in).
+    layout_arg=""
+    if [[ "$no_foxglove" != "1" ]]; then
+      [[ -n "$layout_file" ]] || layout_file="$HOME/data/drone/foxglove/drone-sitl-layout.json"
+      layout_name=$(basename "$layout_file" .json)
+      layout_id=""
+      for store in "$HOME/.config/Foxglove/studio-datastores" "$HOME/.config/Foxglove Studio/studio-datastores"; do
+        [[ -d "$store" ]] || continue
+        layout_id=$(find "$store" -path "*/layouts-*/*" -type f -print0 2>/dev/null \
+          | xargs -0 -r ${jq}/bin/jq -r --arg n "$layout_name" \
+              'select((.name | rtrimstr("\n")) == $n) | "\(.lastViewedAt // "") \(.id)"' 2>/dev/null \
+          | sort -r | head -n1 | cut -d' ' -f2)
+        [[ -n "$layout_id" ]] && break
+      done
+      if [[ -n "$layout_id" ]]; then
+        layout_arg="&layoutId=$layout_id"
+        ${printGrn} "Foxglove layout: $layout_name"
+      else
+        ${printYlw} "Foxglove has no layout named '$layout_name' yet. Import it once:"
+        ${printYlw} "  Layouts -> Import from file -> $layout_file"
+        ${printYlw} "(when signed in, it syncs to your other machines; drone-sitl then selects it)"
+      fi
+    fi
+
     if [[ "$no_foxglove" != "1" ]]; then
       # Wait for the bridge, then open Foxglove connected to it.
       until grep -q "FOXGLOVE READY" "$out_dir/driver.log" 2>/dev/null; do
@@ -129,7 +165,7 @@ in
         sleep 2
       done
       ${printGrn} "Opening Foxglove on ws://localhost:8765"
-      ${foxglove-studio}/bin/foxglove-studio "${foxgloveLink}" >/dev/null 2>&1 &
+      ${foxglove-studio}/bin/foxglove-studio "${foxgloveLink}$layout_arg" >/dev/null 2>&1 &
     fi
     # wait returns early when a trapped signal arrives; wait again for the
     # driver to finish exporting the logs.
