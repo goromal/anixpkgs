@@ -89,10 +89,41 @@ The job bumps `ANIX_VERSION` accordingly, commits and pushes to `master`, then t
 
 ## SITL
 
-Some commands to spin up SITL environments:
+The drone's mission computer runs as a NixOS VM with ArduPilot SITL inside it. The
+mission computer talks to the autopilot only through the autopilot gateway: MAVLink to
+the autopilot, ROS 2 (`/autopilot/*`) to every other service. The full guide to the SITL
+environments, the interactive flight, Foxglove and flight logs is
+[`pkgs/nixos/sitl-envs/README.md`](pkgs/nixos/sitl-envs/README.md).
+
+### Interactive figure-8 with live visualization
+
+On machines with the `drone` feature (`machines.features.drone.enable`, on for personal
+machines):
 
 ```bash
-# Drone Sim
+drone-sitl                 # figure-8 until Ctrl-C; opens Foxglove connected to the VM
+drone-sitl --anixpkgs ~/dev/drone/sources/anixpkgs --local   # fly an unreleased checkout
+```
+
+It boots the VM on the JSON physics backend, flies the trajectory with the INDI outer loop
+and opens Foxglove on `ws://localhost:8765` with the `drone-sitl-layout` layout. Import
+`~/data/drone/foxglove/drone-sitl-layout.json` once (*Layouts → Import from file*). A
+ground station can attach on UDP 14550. On Ctrl-C the drone's logs are copied out as
+`drone-logs.tar.gz`.
+
+### Flight logs
+
+Every drone service logs under `/data/drone/logs/`, including a ROS 2 bag of all topics. To
+pull one flight session (arming to disarm) from a drone to a personal machine:
+
+```bash
+drone-logs sessions <host>
+drone-logs pull <host>       # latest session, into flights/<session>/
+```
+
+### Drone Sim (interactive test driver)
+
+```bash
 bash scripts/sitl/drone-sim.sh
 ```
 
@@ -117,15 +148,23 @@ ssh-keygen -R "[localhost]:4444"
 
 Do not delete `~/.ssh/known_hosts` instead: that also drops `github.com`, and unattended git-over-SSH jobs (e.g. `launchpad-sync`) then fail with `Host key verification failed` (flagged by the `ssh_known_hosts` bitd check).
 
-The drone closure ships the core ROS2 (jazzy) infrastructure from [nix-ros-overlay](https://github.com/lopsided98/nix-ros-overlay), including the `ros2` CLI tools. To sanity-check pub/sub inside the VM:
+The drone closure ships the core ROS2 (jazzy) infrastructure from [nix-ros-overlay](https://github.com/lopsided98/nix-ros-overlay), including the `ros2` CLI tools and the gateway's interfaces. To check the gateway inside the VM:
 
 ```bash
-ros2 run demo_nodes_cpp talker &
-ros2 topic echo /chatter
+ros2 topic echo /autopilot/vehicle_state   # the autopilot's state, via the gateway
+ros2 topic echo /autopilot/gateway_status
 ```
 
-To run the non-interactive smoke test (boots the VM and verifies the ROS2 CLI and a pub/sub round-trip):
+### Automated SITL tests
+
+The boot smoke test checks that the gateway connects to the SITL autopilot, serves ground
+stations and publishes the vehicle state into the ROS 2 graph:
 
 ```bash
 nix-build pkgs/nixos/sitl-envs/dronesim.nix -A driver && ./result/bin/nixos-test-driver
 ```
+
+The flight tests (`indi-flatness-outer-loop.nix` is the CI flight gate) are listed in the
+SITL README. They build the VM from the anixpkgs release in
+`pkgs/nixos/dependencies.nix`. To test a checkout, set `local-build = true;` there for the
+run (CI does the same) and do not commit it.
