@@ -26,9 +26,14 @@ in
       pkgs.wireplumber
     ];
 
+    # Taken from google-fonts: pkgs.jetbrains-mono rebuilds through gftools here.
     fonts.packages = [
-      pkgs.jetbrains-mono
-      (pkgs.google-fonts.override { fonts = [ "SpaceGrotesk" ]; })
+      (pkgs.google-fonts.override {
+        fonts = [
+          "SpaceGrotesk"
+          "JetBrainsMono"
+        ];
+      })
     ];
   };
 }
