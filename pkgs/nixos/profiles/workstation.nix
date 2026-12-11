@@ -30,6 +30,7 @@
     };
     machines.features = {
       desktop.enable = true;
+      quickshellDesktop.enable = false;
       development.enable = true;
       recreation.enable = false;
       headsetAudio.enable = false;

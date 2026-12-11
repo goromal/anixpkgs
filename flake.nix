@@ -78,6 +78,9 @@
     evil-hangman.url = "github:goromal/evil-hangman";
     evil-hangman.flake = false;
 
+    facet.url = "github:goromal/facet?ref=refs/heads/dev/facet-shell";
+    facet.flake = false;
+
     find_rotational_conventions.url = "git+https://gist.github.com/fb15f44150ca4e0951acaee443f72d3e";
     find_rotational_conventions.flake = false;
 

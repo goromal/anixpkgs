@@ -1,0 +1,57 @@
+{
+  lib,
+  stdenvNoCC,
+  makeWrapper,
+  coreutils,
+  quickshell,
+  hyprland,
+  pkg-src,
+}:
+stdenvNoCC.mkDerivation {
+  pname = "facet";
+  version = "0.1.0";
+  src = pkg-src;
+
+  nativeBuildInputs = [ makeWrapper ];
+
+  dontBuild = true;
+
+  installPhase = ''
+    runHook preInstall
+    mkdir -p $out/share/facet $out/share/wayland-sessions
+    cp -r shell hypr $out/share/facet/
+    install -Dm755 bin/facet $out/bin/facet
+    # A system Hyprland (programs.hyprland) takes precedence over the pinned one.
+    wrapProgram $out/bin/facet \
+      --prefix PATH : ${
+        lib.makeBinPath [
+          coreutils
+          quickshell
+        ]
+      } \
+      --suffix PATH : ${lib.makeBinPath [ hyprland ]}
+    cat > $out/share/wayland-sessions/facet.desktop <<EOF
+    [Desktop Entry]
+    Name=Facet
+    Comment=Hyprland with the facet Quickshell desktop
+    Exec=$out/bin/facet session
+    Type=Application
+    DesktopNames=Hyprland
+    EOF
+    runHook postInstall
+  '';
+
+  passthru.providedSessions = [ "facet" ];
+
+  meta = {
+    description = "Dark, geometric Quickshell desktop running on Hyprland.";
+    longDescription = ''
+      [Repository](https://github.com/goromal/facet)
+
+      Provides the `facet` CLI and a `Facet` login session. Enable it on a machine with
+      `machines.features.quickshellDesktop`. Inside the session, run `facet dev` from a
+      checkout to iterate on the shell with live reload.
+    '';
+    autoGenUsageCmd = "--help";
+  };
+}

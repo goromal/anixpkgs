@@ -3,6 +3,7 @@
 # silently enable it on existing machines.
 {
   desktop = "GNOME desktop, printing and captive-portal browser";
+  quickshellDesktop = "facet Quickshell desktop as an extra Hyprland login session (needs desktop)";
   development = "development tools and editor integration";
   recreation = "recreational packages and emulator device rules";
   headsetAudio = "PipeWire and Bluetooth headset tuning";

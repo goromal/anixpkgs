@@ -225,6 +225,7 @@ in
     ./features/notebooks.nix
     ./features/orchestrator.nix
     ./features/game-streaming.nix
+    ./features/quickshell-desktop.nix
     ./features/drone.nix
     home-manager-nixos-module
     ../modules/agent-common/module.nix

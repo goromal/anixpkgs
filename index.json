@@ -838,6 +838,11 @@
                 "docs": true
             },
             {
+                "attr": "facet",
+                "ci": true,
+                "docs": true
+            },
+            {
                 "attr": "tor-ephemeral",
                 "ci": true,
                 "docs": false

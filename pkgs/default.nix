@@ -733,6 +733,7 @@ rec {
   anix-changelog-compare = addDoc (prev.callPackage ./bash-packages/anix-changelog-compare { });
   flake-update = addDoc (prev.callPackage ./bash-packages/nix-tools/flake-update.nix { });
   rcrsync = addDoc (prev.callPackage ./bash-packages/rcrsync { });
+  facet = addDoc (prev.callPackage ./bash-packages/facet { pkg-src = flakeInputs.facet; });
   generate-local-ssl-certs = prev.callPackage ./bash-packages/generate-local-ssl-certs { };
   tor-ephemeral = addDoc (prev.callPackage ./bash-packages/tor-ephemeral { });
   getres = addDoc (prev.callPackage ./bash-packages/getres { });
