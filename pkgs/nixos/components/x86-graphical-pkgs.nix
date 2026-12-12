@@ -22,6 +22,24 @@ let
     screenResolution = cfg.screenResolution;
     label = version-string;
   };
+  # The Nexus hub UI as a standalone browser web app.
+  nexus-url = "https://192.168.50.194/nexus/";
+  nexus-app = [
+    (pkgs.makeDesktopItem {
+      name = "nexus";
+      desktopName = "Nexus";
+      comment = "Nexus LAN hub";
+      icon = "nexus";
+      exec = "${cfg.browserExec} --app=${nexus-url}";
+      # Chrome's Wayland app id for --app windows, so the dock groups them.
+      startupWMClass = "chrome-192.168.50.194__nexus_-Default";
+      terminal = false;
+      categories = [ "Network" ];
+    })
+    (pkgs.runCommand "nexus-icon" { } ''
+      install -Dm644 ${anixpkgs.pkgData.icons.apps.nexus.data} $out/share/icons/hicolor/512x512/apps/nexus.png
+    '')
+  ];
 in
 {
   dconf.settings = (
@@ -61,6 +79,7 @@ in
               "blender.desktop"
               "homevpn-gui.desktop"
               "folio.desktop"
+              "nexus.desktop"
             ];
             "enabled-extensions" = [ "Vitals@CoreCoding.com" ];
           };
@@ -111,6 +130,9 @@ in
           meld
           libreoffice-qt
           unstable.google-chrome
+        ]
+        ++ nexus-app
+        ++ [
           unstable.inkscape
           unstable.audacity
           blender

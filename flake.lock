@@ -51,15 +51,16 @@
     "anixdata": {
       "flake": false,
       "locked": {
-        "lastModified": 1793454902,
-        "narHash": "sha256-7/YbY8AJ3GjoZiByWTh4oTzaDyziRAt/R5aF78J/89Y=",
+        "lastModified": 1797056686,
+        "narHash": "sha256-GI8gkv+3dyUIyZAfRJMs9w6PRqEN/+TY8q6Xe0x65sU=",
         "owner": "goromal",
         "repo": "anixdata",
-        "rev": "6d4b975ef125b2bc0a98bcb6a4e1ccb0efb007f6",
+        "rev": "3e7b7b84dc326a8a4a10476dc32e4bbf8f6617ed",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
+        "ref": "refs/heads/dev/facet-shell",
         "repo": "anixdata",
         "type": "github"
       }
@@ -341,6 +342,23 @@
       "original": {
         "owner": "goromal",
         "repo": "evil-hangman",
+        "type": "github"
+      }
+    },
+    "facet": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797057167,
+        "narHash": "sha256-Krc66hWcQyQ2gWsmxJ9n/ifhWOJgOoqbez4vtcifG84=",
+        "owner": "goromal",
+        "repo": "facet",
+        "rev": "fd4430fda4a5a25bedf3370782fecc0417b36929",
+        "type": "github"
+      },
+      "original": {
+        "owner": "goromal",
+        "ref": "refs/heads/dev/facet-shell",
+        "repo": "facet",
         "type": "github"
       }
     },
@@ -1261,6 +1279,7 @@
         "determinate": "determinate",
         "easy-google-auth": "easy-google-auth",
         "evil-hangman": "evil-hangman",
+        "facet": "facet",
         "find_rotational_conventions": "find_rotational_conventions",
         "flake-compat": "flake-compat_2",
         "flake-utils": "flake-utils",

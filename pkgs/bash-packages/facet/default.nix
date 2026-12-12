@@ -1,0 +1,88 @@
+{
+  lib,
+  stdenvNoCC,
+  makeWrapper,
+  python3,
+  xcursorgen,
+  coreutils,
+  gawk,
+  glib,
+  util-linux,
+  quickshell,
+  hyprland,
+  hyprlandPlugins,
+  pkg-src,
+  logo,
+}:
+let
+  # Lets apps that draw their own title bar move/resize their windows (plugin/).
+  facet-csd = hyprlandPlugins.mkHyprlandPlugin {
+    pluginName = "facet-csd";
+    version = "1.0";
+    src = "${pkg-src}/plugin";
+    inherit (hyprland) nativeBuildInputs;
+    meta.description = "Hyprland plugin handling xdg_toplevel move/resize requests";
+  };
+in
+stdenvNoCC.mkDerivation {
+  pname = "facet";
+  version = "0.1.0";
+  src = pkg-src;
+
+  nativeBuildInputs = [
+    makeWrapper
+    (python3.withPackages (ps: [ ps.pillow ]))
+    xcursorgen
+  ];
+
+  dontBuild = true;
+
+  installPhase = ''
+    runHook preInstall
+    mkdir -p $out/share/facet $out/share/wayland-sessions
+    cp -r shell hypr gtk $out/share/facet/
+    # The Facet-cursors pointer theme, rendered from cursor/make_cursor.py.
+    python3 cursor/make_cursor.py $out/share/icons
+    install -Dm755 bin/facet $out/bin/facet
+    # A system Hyprland (programs.hyprland) takes precedence over the pinned one.
+    wrapProgram $out/bin/facet \
+      --prefix PATH : ${
+        lib.makeBinPath [
+          coreutils
+          gawk
+          glib.bin
+          util-linux
+          quickshell
+        ]
+      } \
+      --suffix PATH : ${lib.makeBinPath [ hyprland ]} \
+      --set FACET_HYPRBARS ${hyprlandPlugins.hyprbars}/lib/libhyprbars.so \
+      --set FACET_CSD ${facet-csd}/lib/libfacet-csd.so \
+      --set FACET_LOGO ${logo}
+    # Exec goes through the current system profile: GDM keeps the session list it
+    # read at boot, so a store path here would keep launching the old build.
+    cat > $out/share/wayland-sessions/facet.desktop <<EOF
+    [Desktop Entry]
+    Name=Facet
+    Comment=Hyprland with the facet Quickshell desktop
+    Exec=/run/current-system/sw/bin/facet session
+    Type=Application
+    DesktopNames=Hyprland
+    EOF
+    runHook postInstall
+  '';
+
+  passthru.providedSessions = [ "facet" ];
+
+  meta = {
+    description = "Dark, geometric Quickshell desktop running on Hyprland.";
+    longDescription = ''
+      [Repository](https://github.com/goromal/facet)
+
+      Provides the `facet` CLI and a `Facet` login session. Enable it on a machine with
+      `machines.features.quickshellDesktop`. Inside the session, run `facet dev` from a
+      checkout to iterate on the shell with live reload.
+    '';
+    autoGenUsageCmd = "--help";
+  };
+}
