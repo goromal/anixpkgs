@@ -12,6 +12,16 @@
   pkg-src,
   logo,
 }:
+let
+  # Lets apps that draw their own title bar move/resize their windows (plugin/).
+  facet-csd = hyprlandPlugins.mkHyprlandPlugin {
+    pluginName = "facet-csd";
+    version = "1.0";
+    src = "${pkg-src}/plugin";
+    inherit (hyprland) nativeBuildInputs;
+    meta.description = "Hyprland plugin handling xdg_toplevel move/resize requests";
+  };
+in
 stdenvNoCC.mkDerivation {
   pname = "facet";
   version = "0.1.0";
@@ -39,6 +49,7 @@ stdenvNoCC.mkDerivation {
       } \
       --suffix PATH : ${lib.makeBinPath [ hyprland ]} \
       --set FACET_HYPRBARS ${hyprlandPlugins.hyprbars}/lib/libhyprbars.so \
+      --set FACET_CSD ${facet-csd}/lib/libfacet-csd.so \
       --set FACET_LOGO ${logo}
     # Exec goes through the current system profile: GDM keeps the session list it
     # read at boot, so a store path here would keep launching the old build.

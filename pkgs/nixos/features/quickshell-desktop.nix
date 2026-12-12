@@ -22,6 +22,12 @@ in
     security.pam.services.facet-lock = { };
     services.displayManager.sessionPackages = [ anixpkgs.facet ];
 
+    # GTK 4 menus in the Facet session: `facet session` creates this file at login
+    # and removes it at logout, so GNOME keeps its own menus.
+    home-manager.users.andrew.gtk.gtk4.extraCss = ''
+      @import url("file://${config.users.users.andrew.home}/.local/state/facet/gtk4-menus.css");
+    '';
+
     environment.systemPackages = [
       anixpkgs.facet
       pkgs.brightnessctl
