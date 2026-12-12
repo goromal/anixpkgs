@@ -4,6 +4,7 @@
   makeWrapper,
   python3,
   xcursorgen,
+  adwaita-icon-theme,
   coreutils,
   gawk,
   glib,
@@ -41,8 +42,9 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
     mkdir -p $out/share/facet $out/share/wayland-sessions
     cp -r shell hypr gtk $out/share/facet/
-    # The Facet-cursors pointer theme, rendered from cursor/make_cursor.py.
-    python3 cursor/make_cursor.py $out/share/icons
+    # The Facet-cursors pointer theme, rendered from cursor/make_cursor.py, with
+    # the other shapes copied from Adwaita so the theme is self-contained.
+    python3 cursor/make_cursor.py $out/share/icons ${adwaita-icon-theme}/share/icons/Adwaita/cursors
     install -Dm755 bin/facet $out/bin/facet
     # A system Hyprland (programs.hyprland) takes precedence over the pinned one.
     wrapProgram $out/bin/facet \
