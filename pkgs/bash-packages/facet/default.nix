@@ -3,6 +3,8 @@
   stdenvNoCC,
   makeWrapper,
   coreutils,
+  gawk,
+  util-linux,
   quickshell,
   hyprland,
   pkg-src,
@@ -26,15 +28,19 @@ stdenvNoCC.mkDerivation {
       --prefix PATH : ${
         lib.makeBinPath [
           coreutils
+          gawk
+          util-linux
           quickshell
         ]
       } \
       --suffix PATH : ${lib.makeBinPath [ hyprland ]}
+    # Exec goes through the current system profile: GDM keeps the session list it
+    # read at boot, so a store path here would keep launching the old build.
     cat > $out/share/wayland-sessions/facet.desktop <<EOF
     [Desktop Entry]
     Name=Facet
     Comment=Hyprland with the facet Quickshell desktop
-    Exec=$out/bin/facet session
+    Exec=/run/current-system/sw/bin/facet session
     Type=Application
     DesktopNames=Hyprland
     EOF
