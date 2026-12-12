@@ -4,11 +4,13 @@
   makeWrapper,
   coreutils,
   gawk,
+  glib,
   util-linux,
   quickshell,
   hyprland,
   hyprlandPlugins,
   pkg-src,
+  logo,
 }:
 stdenvNoCC.mkDerivation {
   pname = "facet";
@@ -22,7 +24,7 @@ stdenvNoCC.mkDerivation {
   installPhase = ''
     runHook preInstall
     mkdir -p $out/share/facet $out/share/wayland-sessions
-    cp -r shell hypr $out/share/facet/
+    cp -r shell hypr gtk $out/share/facet/
     install -Dm755 bin/facet $out/bin/facet
     # A system Hyprland (programs.hyprland) takes precedence over the pinned one.
     wrapProgram $out/bin/facet \
@@ -30,12 +32,14 @@ stdenvNoCC.mkDerivation {
         lib.makeBinPath [
           coreutils
           gawk
+          glib.bin
           util-linux
           quickshell
         ]
       } \
       --suffix PATH : ${lib.makeBinPath [ hyprland ]} \
-      --set FACET_HYPRBARS ${hyprlandPlugins.hyprbars}/lib/libhyprbars.so
+      --set FACET_HYPRBARS ${hyprlandPlugins.hyprbars}/lib/libhyprbars.so \
+      --set FACET_LOGO ${logo}
     # Exec goes through the current system profile: GDM keeps the session list it
     # read at boot, so a store path here would keep launching the old build.
     cat > $out/share/wayland-sessions/facet.desktop <<EOF

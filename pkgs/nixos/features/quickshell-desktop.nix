@@ -18,6 +18,8 @@ in
     ];
 
     programs.hyprland.enable = true;
+    # Password check for the facet lock screen.
+    security.pam.services.facet-lock = { };
     services.displayManager.sessionPackages = [ anixpkgs.facet ];
 
     environment.systemPackages = [
