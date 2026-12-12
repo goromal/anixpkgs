@@ -2,6 +2,8 @@
   lib,
   stdenvNoCC,
   makeWrapper,
+  python3,
+  xcursorgen,
   coreutils,
   gawk,
   glib,
@@ -27,7 +29,11 @@ stdenvNoCC.mkDerivation {
   version = "0.1.0";
   src = pkg-src;
 
-  nativeBuildInputs = [ makeWrapper ];
+  nativeBuildInputs = [
+    makeWrapper
+    (python3.withPackages (ps: [ ps.pillow ]))
+    xcursorgen
+  ];
 
   dontBuild = true;
 
@@ -35,6 +41,8 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
     mkdir -p $out/share/facet $out/share/wayland-sessions
     cp -r shell hypr gtk $out/share/facet/
+    # The Facet-cursors pointer theme, rendered from cursor/make_cursor.py.
+    python3 cursor/make_cursor.py $out/share/icons
     install -Dm755 bin/facet $out/bin/facet
     # A system Hyprland (programs.hyprland) takes precedence over the pinned one.
     wrapProgram $out/bin/facet \

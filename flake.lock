@@ -51,15 +51,16 @@
     "anixdata": {
       "flake": false,
       "locked": {
-        "lastModified": 1793454902,
-        "narHash": "sha256-7/YbY8AJ3GjoZiByWTh4oTzaDyziRAt/R5aF78J/89Y=",
+        "lastModified": 1797056291,
+        "narHash": "sha256-5Q2U11JkFBcCcuTm5FjGlLDvXPD1XUxnAhIUrfelVuI=",
         "owner": "goromal",
         "repo": "anixdata",
-        "rev": "6d4b975ef125b2bc0a98bcb6a4e1ccb0efb007f6",
+        "rev": "6630d508703131c2403ecc00d43b3602a45a6d84",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
+        "ref": "refs/heads/dev/facet-shell",
         "repo": "anixdata",
         "type": "github"
       }
@@ -347,11 +348,11 @@
     "facet": {
       "flake": false,
       "locked": {
-        "lastModified": 1797054950,
-        "narHash": "sha256-/t6qiC/BUub4hcaRHkx4US5BBoyU8+py0ArP/GAFxs4=",
+        "lastModified": 1797056204,
+        "narHash": "sha256-Te7v2ZSkK92c9Rt5cZRhTOB3bJ/2dhucL0xYZNOwVrg=",
         "owner": "goromal",
         "repo": "facet",
-        "rev": "4ce4c2c3e12089a66f2f98140f176cdf6f87af8c",
+        "rev": "d2eef2d2b2dbce70a220b2a23cc62482a2f87dd1",
         "type": "github"
       },
       "original": {
