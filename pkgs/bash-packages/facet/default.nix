@@ -7,6 +7,7 @@
   util-linux,
   quickshell,
   hyprland,
+  hyprlandPlugins,
   pkg-src,
 }:
 stdenvNoCC.mkDerivation {
@@ -33,7 +34,8 @@ stdenvNoCC.mkDerivation {
           quickshell
         ]
       } \
-      --suffix PATH : ${lib.makeBinPath [ hyprland ]}
+      --suffix PATH : ${lib.makeBinPath [ hyprland ]} \
+      --set FACET_HYPRBARS ${hyprlandPlugins.hyprbars}/lib/libhyprbars.so
     # Exec goes through the current system profile: GDM keeps the session list it
     # read at boot, so a store path here would keep launching the old build.
     cat > $out/share/wayland-sessions/facet.desktop <<EOF
