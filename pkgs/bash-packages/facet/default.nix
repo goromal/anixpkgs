@@ -46,6 +46,8 @@ stdenvNoCC.mkDerivation {
     # the other shapes copied from Adwaita so the theme is self-contained.
     python3 cursor/make_cursor.py $out/share/icons ${adwaita-icon-theme}/share/icons/Adwaita/cursors
     install -Dm755 bin/facet $out/bin/facet
+    # Facet-only "Settings" launcher (GNOME Settings run as if under GNOME).
+    install -Dm644 apps/facet-settings.desktop $out/share/applications/facet-settings.desktop
     # A system Hyprland (programs.hyprland) takes precedence over the pinned one.
     wrapProgram $out/bin/facet \
       --prefix PATH : ${
