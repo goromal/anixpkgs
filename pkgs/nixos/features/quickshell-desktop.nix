@@ -21,6 +21,8 @@ in
     # Password check for the facet lock screen.
     security.pam.services.facet-lock = { };
     services.displayManager.sessionPackages = [ anixpkgs.facet ];
+    # Facet is the default session; GNOME stays available at the login screen.
+    services.displayManager.defaultSession = lib.mkDefault "facet";
 
     # GTK 3/4 menus in the Facet session: `facet session` creates these files at
     # login and removes them at logout, so GNOME keeps its own menus.
