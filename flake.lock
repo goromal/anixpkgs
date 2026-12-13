@@ -51,11 +51,11 @@
     "anixdata": {
       "flake": false,
       "locked": {
-        "lastModified": 1793454902,
-        "narHash": "sha256-7/YbY8AJ3GjoZiByWTh4oTzaDyziRAt/R5aF78J/89Y=",
+        "lastModified": 1797144167,
+        "narHash": "sha256-GI8gkv+3dyUIyZAfRJMs9w6PRqEN/+TY8q6Xe0x65sU=",
         "owner": "goromal",
         "repo": "anixdata",
-        "rev": "6d4b975ef125b2bc0a98bcb6a4e1ccb0efb007f6",
+        "rev": "3b9981bf333c7022460fa442dd7c8d9f065f8f6c",
         "type": "github"
       },
       "original": {
