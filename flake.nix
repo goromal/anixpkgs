@@ -39,7 +39,7 @@
 
     flake-utils.url = "github:numtide/flake-utils";
 
-    anixdata.url = "github:goromal/anixdata?ref=refs/heads/dev/facet-shell";
+    anixdata.url = "github:goromal/anixdata";
     anixdata.flake = false;
 
     agent-skills.url = "github:goromal/agent-skills";
@@ -78,7 +78,7 @@
     evil-hangman.url = "github:goromal/evil-hangman";
     evil-hangman.flake = false;
 
-    facet.url = "github:goromal/facet?ref=refs/heads/dev/facet-shell";
+    facet.url = "github:goromal/facet";
     facet.flake = false;
 
     find_rotational_conventions.url = "git+https://gist.github.com/fb15f44150ca4e0951acaee443f72d3e";
