@@ -54,4 +54,5 @@ Packages written (or glued together) in Bash.
 - [anix-changelog-compare](./anix-changelog-compare.md)
 - [flake-update](./flake-update.md)
 - [rcrsync](./rcrsync.md)
+- [facet](./facet.md)
 - [drone-sitl](./drone-sitl.md)

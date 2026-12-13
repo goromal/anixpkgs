@@ -127,6 +127,7 @@
   - [anix-changelog-compare](./bash/anix-changelog-compare.md)
   - [flake-update](./bash/flake-update.md)
   - [rcrsync](./bash/rcrsync.md)
+  - [facet](./bash/facet.md)
   - [drone-sitl](./bash/drone-sitl.md)
 - [Java Packages](./java/java.md)
   - [evil-hangman](./java/evil-hangman.md)
