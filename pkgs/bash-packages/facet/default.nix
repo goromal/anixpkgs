@@ -96,6 +96,8 @@ stdenvNoCC.mkDerivation {
     longDescription = ''
       [Repository](https://github.com/goromal/facet)
 
+      ![The Facet desktop](https://raw.githubusercontent.com/goromal/facet/main/docs/screenshot.png)
+
       Provides the `facet` CLI and a `Facet` login session. Enable it on a machine with
       `machines.features.quickshellDesktop`. Inside the session, run `facet dev` from a
       checkout to iterate on the shell with live reload.
