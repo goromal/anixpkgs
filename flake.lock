@@ -348,11 +348,11 @@
     "facet": {
       "flake": false,
       "locked": {
-        "lastModified": 1797139175,
-        "narHash": "sha256-C4wSEzF3k1L2D/OcYaFCfYGpZ/xmzZqJCwl0o4smynE=",
+        "lastModified": 1797140359,
+        "narHash": "sha256-iwW3pD10x05A0vevRDnb3ZScDK2AIfMxcZfKZ24cgqM=",
         "owner": "goromal",
         "repo": "facet",
-        "rev": "54e959ba2d51d3d1551b1bbd1f246cb0bcf86a59",
+        "rev": "27ad92eb36522551ec37d4463e71a7fd9ace3a99",
         "type": "github"
       },
       "original": {
