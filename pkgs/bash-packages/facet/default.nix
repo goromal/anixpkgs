@@ -8,6 +8,12 @@
   coreutils,
   gawk,
   glib,
+  grim,
+  jq,
+  libnotify,
+  slurp,
+  wl-clipboard,
+  xdg-user-dirs,
   util-linux,
   quickshell,
   hyprland,
@@ -57,6 +63,13 @@ stdenvNoCC.mkDerivation {
           glib.bin
           util-linux
           quickshell
+          # facet screenshot
+          grim
+          jq
+          libnotify
+          slurp
+          wl-clipboard
+          xdg-user-dirs
         ]
       } \
       --suffix PATH : ${lib.makeBinPath [ hyprland ]} \
