@@ -344,6 +344,22 @@
         "type": "github"
       }
     },
+    "facet": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797144163,
+        "narHash": "sha256-ISl4N0ARlIxylldKdEta9LoW0gnnwvGBt/mmasoNkhA=",
+        "owner": "goromal",
+        "repo": "facet",
+        "rev": "bfeb4d86e2100d28ed2750e6b417a030fda43486",
+        "type": "github"
+      },
+      "original": {
+        "owner": "goromal",
+        "repo": "facet",
+        "type": "github"
+      }
+    },
     "find_rotational_conventions": {
       "flake": false,
       "locked": {
@@ -1261,6 +1277,7 @@
         "determinate": "determinate",
         "easy-google-auth": "easy-google-auth",
         "evil-hangman": "evil-hangman",
+        "facet": "facet",
         "find_rotational_conventions": "find_rotational_conventions",
         "flake-compat": "flake-compat_2",
         "flake-utils": "flake-utils",

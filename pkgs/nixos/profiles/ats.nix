@@ -41,6 +41,7 @@ with import ../dependencies.nix;
     };
     machines.features = {
       desktop.enable = false;
+      quickshellDesktop.enable = false;
       development.enable = true;
       recreation.enable = false;
       headsetAudio.enable = false;
