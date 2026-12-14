@@ -159,6 +159,22 @@ with import ../dependencies.nix;
             PATH=${pkgs.git}/bin:${pkgs.openssh}/bin:$PATH
             rc=0
             tester-report --db-path $HOME/data/tester/tester.db || { >&2 logger -t ats-learning-report "tester report error!"; rc=1; }
+            # Recheck a week so reading on a spoke can be credited after its DB
+            # returns to the hub. Tactical keeps the highest result per day.
+            for offset in 1 2 3 4 5 6 7; do
+              folio_day=$(date -d "$offset days ago" +%F)
+              if folio_credit=$(${anixpkgs.folio-backend}/bin/folio-reading-report --db-path /var/lib/folio/folio.db --report-date "$folio_day"); then
+                if [ "$folio_credit" = partial ]; then
+                  IFS=- read -r fy fm fd <<< "$folio_day"
+                  ${anixpkgs.aapis-grpcurl}/bin/aapis-grpcurl -plaintext -d "{\"result\": {\"year\": $((10#$fy)), \"month\": $((10#$fm)), \"day\": $((10#$fd)), \"survey_name\": \"Well-Roundedness\", \"results\": [{\"question_name\": \"Lifelong learning\", \"result\": \"SURVEY_QUESTION_RESULT_TYPE_PARTIAL_CREDIT\"}]}}" \
+                    localhost:60060 aapis.tactical.v1.TacticalService/SubmitSurveyResult \
+                    || { >&2 logger -t ats-learning-report "folio credit submit error for $folio_day!"; rc=1; }
+                fi
+              else
+                >&2 logger -t ats-learning-report "folio report error for $folio_day!"
+                rc=1
+              fi
+            done
             sb=$HOME/sources/second-brain
             day=$(date -d yesterday +%F)
             if git -C $sb fetch -q origin main \

@@ -522,15 +522,16 @@
     "folio": {
       "flake": false,
       "locked": {
-        "lastModified": 1796443042,
-        "narHash": "sha256-vZ+1Le4OfaqEqelOLOHO1hYX8ecAqZ0g8YoSngVM7BM=",
+        "lastModified": 1797230671,
+        "narHash": "sha256-3VA2xHEWPgdtcJ1mMF/UXotkCIuCds+K+G4xs4ZrS2o=",
         "owner": "goromal",
         "repo": "folio",
-        "rev": "1110c0e1599f4c5489762c12ec132214145d0559",
+        "rev": "6d36b36f5f2c2dd68fdbe4954f82a49c9ca7fb38",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
+        "ref": "refs/heads/dev/folio-reading-credit",
         "repo": "folio",
         "type": "github"
       }
