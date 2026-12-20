@@ -531,6 +531,7 @@
       },
       "original": {
         "owner": "goromal",
+        "ref": "refs/heads/main",
         "repo": "folio",
         "type": "github"
       }
