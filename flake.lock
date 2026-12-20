@@ -102,15 +102,16 @@
     "bit-rs": {
       "flake": false,
       "locked": {
-        "lastModified": 1795804436,
-        "narHash": "sha256-QBA0INpYebagT/5R+qLapvw9R1CMWCJ81c1d15AJvgE=",
+        "lastModified": 1797747052,
+        "narHash": "sha256-eMA60E0NknoxT5ciL7PkeXcl+OIZQv+U8la8q1c90us=",
         "owner": "goromal",
         "repo": "bit-rs",
-        "rev": "ea8dc36511d4e98353d5ece37de36f156cbee946",
+        "rev": "5837cf4f89146692d754ec5e2ab2ec1326fe87bf",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
+        "ref": "refs/heads/fix/avahi-flaky",
         "repo": "bit-rs",
         "type": "github"
       }

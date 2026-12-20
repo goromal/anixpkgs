@@ -47,8 +47,9 @@ bitctl; plugin output paths enter the system closure when selected.
 
 Modules append string names to `services.bitd.checks`. Definitions live under
 `services.bitd.plugins.<name>`: `kind`, absolute `command`, `timeoutMs`,
-`rateHz` (health only), `exclusive` (regression only), and JSON-compatible
-`settings`. `services.bitd.user`/`group` set the account plugins run as. Use `lib.mkDefault` for
+`rateHz` (health only), `exclusive` (regression only), `failAfter` (health
+only: consecutive scheduled misses before reporting failure, for checks that
+can be transiently slow), and JSON-compatible `settings`. `services.bitd.user`/`group` set the account plugins run as. Use `lib.mkDefault` for
 tunable defaults. Add checks to the narrowest applicable profile/module.
 The daemon reads its configuration at startup; NixOS restarts it when the
 generated configuration changes.

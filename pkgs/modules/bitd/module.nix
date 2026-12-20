@@ -39,6 +39,7 @@ let
       }
       // lib.optionalAttrs (plugin.kind == "health") { rate_hz = plugin.rateHz; }
       // lib.optionalAttrs plugin.exclusive { exclusive = true; }
+      // lib.optionalAttrs (plugin.failAfter > 1) { fail_after = plugin.failAfter; }
     ) valid;
   };
 in
@@ -97,6 +98,11 @@ in
               default = false;
               description = "Regression only: never run alongside another regression check (e.g. it needs the GPU to itself).";
             };
+            failAfter = lib.mkOption {
+              type = lib.types.ints.positive;
+              default = 1;
+              description = "Health only: consecutive scheduled misses before the check reports failure; until then it keeps its last result.";
+            };
             settings = lib.mkOption {
               type = lib.types.attrsOf json.type;
               default = { };
@@ -130,6 +136,10 @@ in
         kind = "health";
         command = lib.mkDefault "${cfg.package.avahi}/bin/bit-check-avahi";
         rateHz = lib.mkDefault 0.2;
+        # Room for two bounded resolve attempts; a single slow sample (e.g.
+        # behind a Nexus discovery browse) is not a failure.
+        timeoutMs = lib.mkDefault 4500;
+        failAfter = lib.mkDefault 2;
         settings.hostname = lib.mkDefault "${config.networking.hostName}.local";
       };
       # Units that merge Nix-managed settings into each agent's config file.
@@ -301,6 +311,12 @@ in
           name: cfg.plugins.${name}.exclusive -> cfg.plugins.${name}.kind == "regression"
         ) valid;
         message = "Only bitd regression plugins can be exclusive.";
+      }
+      {
+        assertion = builtins.all (
+          name: cfg.plugins.${name}.failAfter > 1 -> cfg.plugins.${name}.kind == "health"
+        ) valid;
+        message = "Only bitd health plugins can set failAfter above 1.";
       }
     ];
     environment.systemPackages = [ cfg.package ];
