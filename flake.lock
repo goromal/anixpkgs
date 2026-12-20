@@ -505,16 +505,16 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1797144104,
-        "narHash": "sha256-xopdAoAzwEqW9ITqMeXlAYNNyg6mJ0txjB+LFs2usKQ=",
+        "lastModified": 1797726709,
+        "narHash": "sha256-/xGEHy2ZxPq2Og+C4GwY4+3RNNuxvkF+7s+upwu5/XA=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "cea3b89541a4530961ef10774abc24b22ad98a4e",
+        "rev": "00d8efce30a8e02777b81a06966a3911a569638c",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/master",
+        "ref": "refs/heads/dev/fileserver-speedups",
         "repo": "flasks",
         "type": "github"
       }
