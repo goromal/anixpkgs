@@ -84,10 +84,10 @@
     find_rotational_conventions.url = "git+https://gist.github.com/fb15f44150ca4e0951acaee443f72d3e";
     find_rotational_conventions.flake = false;
 
-    flasks.url = "github:goromal/flasks?ref=refs/heads/dev/folio-reading-credit";
+    flasks.url = "github:goromal/flasks?ref=refs/heads/master";
     flasks.flake = false;
 
-    folio.url = "github:goromal/folio?ref=refs/heads/dev/folio-reading-credit";
+    folio.url = "github:goromal/folio?ref=refs/heads/main";
     folio.flake = false;
 
     aiart.url = "github:goromal/aiart";

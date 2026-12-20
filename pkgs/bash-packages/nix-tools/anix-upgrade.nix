@@ -349,6 +349,9 @@ in
       ${printYellow} "No prior anixpkgs tree found; skipping changelog compare."
     fi
     upgrade_complete=1
+    # Marks every successful run, including ones that rebuild an identical
+    # system (no new generation); anix-upgrade-ui reports its age to Nexus.
+    touch "$HOME/.anix-upgraded" || true
     echo "ANIX-UPGRADE_STATUS=SUCCESS"
   ''
 )

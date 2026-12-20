@@ -6,6 +6,8 @@ Spins up a flask webserver (on the specified port) whose purpose is to help a us
 
 A rankables directory may optionally "watch" a stampserver directory via `rank_config.json` (configured in the UI): files carrying a chosen stamp tag are mirrored in as symlinks, removals are absorbed with minimal lost comparison work, and newly stamped files are placed into an existing ranking via binary insertion. If a mirrored symlink's name collides with a regular file in `data-dir`, the regular file is deleted and replaced by the symlink.
 
+For fast page loads, images are shown as cached JPEG thumbnails, and videos play from low-resolution, fast-start previews that a background ffmpeg worker builds (the current comparison first, then the predicted next one, then the rest). Both caches live in `data-dir/.rankthumbs`, and stale entries are pruned automatically.
+
 ## Usage
 
 ```bash
