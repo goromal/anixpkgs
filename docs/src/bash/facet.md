@@ -16,11 +16,16 @@ checkout to iterate on the shell with live reload.
 usage: facet <command> [args]
 
   session          start Hyprland with the facet config (used by the login session)
-  run [DIR]        (re)start the shell from DIR (default: /nix/store/gxwvhgsv8brms93iyj0mf80ar8w7a89y-facet-0.1.0/share/facet/shell)
+  run [DIR]        (re)start the shell from DIR (default: /nix/store/sxskzpd1wpagx38bkzzmw0kngb09iwrd-facet-0.1.0/share/facet/shell)
   dev [DIR]        like run, but from a checkout; edits to its QML reload live
                    (default: ./shell if present)
   restart          restart the shell from the directory it last ran from
   kill             stop the shell
+  portals          restart the desktop portals for this session (run at login)
+  windows save     remember the open windows (the bar's capture button), replacing
+                   what was remembered before
+  windows restore  relaunch the remembered apps and put their windows back (run
+                   at login)
   ipc ARGS...      forward to 'quickshell ipc' for the running shell,
                    e.g. 'facet ipc call launcher toggle'
   log              follow the running shell's log
