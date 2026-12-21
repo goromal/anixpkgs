@@ -66,6 +66,7 @@ Commands:
   archive-delete  Permanently delete one archived email by LABEL and...
   archive-index   Print the archived-email index as JSON.
   clean           Clean out promotions and social emails.
+  count           Print {"count": N}: how many messages match QUERY (ids...
   gbot-send       Send an email from GBot.
   journal-send    Send an email from Journal.
   process         Apply label->action rules from CONFIG to the latest N...
@@ -92,7 +93,8 @@ Options:
 ```bash
 Usage: gmail-manager process [OPTIONS]
 
-  Apply label->action rules from CONFIG to the latest N messages.
+  Apply label->action rules from CONFIG to the latest N messages, or to the
+  messages matching --query.
 
   Emits one JSON progress event per line to stdout (consumed by the Mail UI),
   then a final {"summary": ...} line.
@@ -102,9 +104,27 @@ Options:
                           LABEL|ACTION).  [default: ~/configs/mail-clean.csv]
   --archive-root PATH     Directory under which archived emails are written.
                           [default: ~/data/gmail]
-  --num-messages INTEGER  Number of latest messages to load and process.
-                          [default: 1000]
+  --num-messages INTEGER  Number of latest messages to load and process
+                          (default 1000). With --query, caps the number of
+                          matches instead (default: no cap).
+  --query TEXT            Gmail search query (e.g. 'label:Grandparents
+                          -in:trash'); only matching messages are downloaded
+                          and processed.
   --help                  Show this message and exit.
+```
+
+### count
+
+
+```bash
+Usage: gmail-manager count [OPTIONS]
+
+  Print {"count": N}: how many messages match QUERY (ids only, no bodies).
+
+Options:
+  --query TEXT  Gmail search query (e.g. 'label:Grandparents -in:trash').
+                [required]
+  --help        Show this message and exit.
 ```
 
 ### archive-index
