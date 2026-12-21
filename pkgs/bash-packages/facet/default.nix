@@ -47,7 +47,7 @@ stdenvNoCC.mkDerivation {
   installPhase = ''
     runHook preInstall
     mkdir -p $out/share/facet $out/share/wayland-sessions
-    cp -r shell hypr gtk $out/share/facet/
+    cp -r shell hypr gtk lib $out/share/facet/
     # The Facet-cursors pointer theme, rendered from cursor/make_cursor.py, with
     # the other shapes copied from Adwaita so the theme is self-contained.
     python3 cursor/make_cursor.py $out/share/icons ${adwaita-icon-theme}/share/icons/Adwaita/cursors
@@ -75,6 +75,7 @@ stdenvNoCC.mkDerivation {
       --suffix PATH : ${lib.makeBinPath [ hyprland ]} \
       --set FACET_HYPRBARS ${hyprlandPlugins.hyprbars}/lib/libhyprbars.so \
       --set FACET_CSD ${facet-csd}/lib/libfacet-csd.so \
+      --set FACET_PYTHON ${python3}/bin/python3 \
       --set FACET_LOGO ${logo}
     # Exec goes through the current system profile: GDM keeps the session list it
     # read at boot, so a store path here would keep launching the old build.
