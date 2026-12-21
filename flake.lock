@@ -347,16 +347,15 @@
     "facet": {
       "flake": false,
       "locked": {
-        "lastModified": 1797822544,
+        "lastModified": 1797829141,
         "narHash": "sha256-yPC0KIvLNJ97TKlM4dccnA2SgL6Scbfzy3h0+vT0u1o=",
         "owner": "goromal",
         "repo": "facet",
-        "rev": "86a33c4af8ebdbec61d5c26da848f5103571e41a",
+        "rev": "f979959dc4d0021e5e2a71792a1d343098780301",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/fix/maximized-window-raise",
         "repo": "facet",
         "type": "github"
       }
