@@ -200,6 +200,11 @@ in
             name = lib.mkOption { type = lib.types.str; };
             cloudname = lib.mkOption { type = lib.types.str; };
             dirname = lib.mkOption { type = lib.types.str; };
+            excludes = lib.mkOption {
+              type = lib.types.listOf lib.types.str;
+              default = [ ];
+              description = "rclone --exclude patterns, relative to the dir root, applied to every rcrsync operation";
+            };
           };
         }
       );

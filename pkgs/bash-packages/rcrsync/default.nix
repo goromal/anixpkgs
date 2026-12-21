@@ -1,4 +1,5 @@
 {
+  lib,
   cloudDirs ? [ ],
   homeDir ? "/data/andrew",
   writeArgparseScriptBin,
@@ -36,6 +37,7 @@ let
       elif [[ "$2" == "${x.name}" ]]; then
         CLOUD_DIR="${x.cloudname}"
         LOCAL_DIR="${homeDir}/${x.dirname}"
+        _EXCLUDES=(${lib.escapeShellArgs (map (p: "--exclude=${p}") (x.excludes or [ ]))})
     '') cloudDirs
   );
 in
@@ -64,7 +66,9 @@ in
     if [[ ! -z "$3" ]]; then
       CLOUD_DIR="$CLOUD_DIR/$3"
       LOCAL_DIR="$LOCAL_DIR/$3"
+      _EXCLUDES=()
     fi
+    _EXCL_ARGS="''${_EXCLUDES[*]@Q}"
 
     _VFLAG=""
     if [[ "$verbose" == "1" ]]; then
@@ -135,7 +139,7 @@ in
       _RECORD_OP=init
       ${printCyn} "Copying from $CLOUD_DIR to $LOCAL_DIR..."
       _success=1
-      _run_with_reconnect ${rclone}/bin/rclone $_VFLAG --config ${rcloneCfg} copy $CLOUD_DIR $LOCAL_DIR || { _success=0; }
+      _run_with_reconnect ${rclone}/bin/rclone $_VFLAG --config ${rcloneCfg} copy "''${_EXCLUDES[@]}" $CLOUD_DIR $LOCAL_DIR || { _success=0; }
       if [[ "$_success" == "0" ]]; then
         ${printErr} "rclone copy failed. Check rclone!"
         exit 1
@@ -149,11 +153,11 @@ in
       _RECORD_OP=sync
       ${printCyn} "Syncing $CLOUD_DIR and $LOCAL_DIR..."
       _success=1
-      _run_with_reconnect ${flock}/bin/flock $LOCAL_DIR -c "${rclone}/bin/rclone $_VFLAG --config ${rcloneCfg} bisync $CLOUD_DIR $LOCAL_DIR" || { _success=0; }
+      _run_with_reconnect ${flock}/bin/flock $LOCAL_DIR -c "${rclone}/bin/rclone $_VFLAG --config ${rcloneCfg} $_EXCL_ARGS bisync $CLOUD_DIR $LOCAL_DIR" || { _success=0; }
       if [[ "$_success" == "0" ]]; then
         ${printYlw} "Bisync failed; attempting with --resync..."
         _success=1
-        _run_with_reconnect ${flock}/bin/flock $LOCAL_DIR -c "${rclone}/bin/rclone $_VFLAG --config ${rcloneCfg} bisync --resync $CLOUD_DIR $LOCAL_DIR" || { _success=0; }
+        _run_with_reconnect ${flock}/bin/flock $LOCAL_DIR -c "${rclone}/bin/rclone $_VFLAG --config ${rcloneCfg} $_EXCL_ARGS bisync --resync $CLOUD_DIR $LOCAL_DIR" || { _success=0; }
         if [[ "$_success" == "0" ]]; then
           ${printErr} "Bisync retry failed. Consider running 'rclone config reconnect ''${CLOUD_DIR%%:*}:'. Exiting."
           exit 1
@@ -168,7 +172,7 @@ in
       _RECORD_OP=copy
       ${printCyn} "Copying $CLOUD_DIR to $LOCAL_DIR..."
       _success=1
-      _run_with_reconnect ${flock}/bin/flock $LOCAL_DIR -c "${rclone}/bin/rclone $_VFLAG --config ${rcloneCfg} copy $CLOUD_DIR $LOCAL_DIR" || { _success=0; }
+      _run_with_reconnect ${flock}/bin/flock $LOCAL_DIR -c "${rclone}/bin/rclone $_VFLAG --config ${rcloneCfg} $_EXCL_ARGS copy $CLOUD_DIR $LOCAL_DIR" || { _success=0; }
       if [[ "$_success" == "0" ]]; then
         ${printErr} "Copy failed. Consider running 'rclone config reconnect ''${CLOUD_DIR%%:*}:'. Exiting."
         exit 1
@@ -182,7 +186,7 @@ in
       _RECORD_OP=override
       ${printCyn} "Overriding $CLOUD_DIR with $LOCAL_DIR..."
       _success=1
-      _run_with_reconnect ${flock}/bin/flock $LOCAL_DIR -c "${rclone}/bin/rclone $_VFLAG --config ${rcloneCfg} copy $LOCAL_DIR $CLOUD_DIR" || { _success=0; }
+      _run_with_reconnect ${flock}/bin/flock $LOCAL_DIR -c "${rclone}/bin/rclone $_VFLAG --config ${rcloneCfg} $_EXCL_ARGS copy $LOCAL_DIR $CLOUD_DIR" || { _success=0; }
       if [[ "$_success" == "0" ]]; then
         ${printErr} "Override failed. Consider running 'rclone config reconnect ''${CLOUD_DIR%%:*}:'. Exiting."
         exit 1
@@ -196,7 +200,7 @@ in
       _RECORD_OP=mirror
       ${printCyn} "Mirroring $LOCAL_DIR to $CLOUD_DIR (deleting extraneous cloud files)..."
       _success=1
-      _run_with_reconnect ${flock}/bin/flock $LOCAL_DIR -c "${rclone}/bin/rclone $_VFLAG --config ${rcloneCfg} sync $LOCAL_DIR $CLOUD_DIR" || { _success=0; }
+      _run_with_reconnect ${flock}/bin/flock $LOCAL_DIR -c "${rclone}/bin/rclone $_VFLAG --config ${rcloneCfg} $_EXCL_ARGS sync $LOCAL_DIR $CLOUD_DIR" || { _success=0; }
       if [[ "$_success" == "0" ]]; then
         ${printErr} "Mirror failed. Consider running 'rclone config reconnect ''${CLOUD_DIR%%:*}:'. Exiting."
         exit 1
