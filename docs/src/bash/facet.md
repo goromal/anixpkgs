@@ -16,7 +16,7 @@ checkout to iterate on the shell with live reload.
 usage: facet <command> [args]
 
   session          start Hyprland with the facet config (used by the login session)
-  run [DIR]        (re)start the shell from DIR (default: /nix/store/sxskzpd1wpagx38bkzzmw0kngb09iwrd-facet-0.1.0/share/facet/shell)
+  run [DIR]        (re)start the shell from DIR (default: /nix/store/b2hcd5yw57y5hd7bpcwklc9x63zihjji-facet-0.1.0/share/facet/shell)
   dev [DIR]        like run, but from a checkout; edits to its QML reload live
                    (default: ./shell if present)
   restart          restart the shell from the directory it last ran from
