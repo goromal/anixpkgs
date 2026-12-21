@@ -182,6 +182,5 @@ in
       agentCompanion =
         features.folio.enable && features.agentUi.enable && features.agents.frameworks != [ ];
     };
-    users.users.andrew.extraGroups = lib.mkIf features.vikunja.enable [ "vikunja" ];
   };
 }
