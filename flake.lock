@@ -102,11 +102,11 @@
     "bit-rs": {
       "flake": false,
       "locked": {
-        "lastModified": 1797748698,
-        "narHash": "sha256-eMA60E0NknoxT5ciL7PkeXcl+OIZQv+U8la8q1c90us=",
+        "lastModified": 1797862925,
+        "narHash": "sha256-dV4lpF7oqoUnYKWdC2TiVXqaX4dmksSaTQQ+1Qq0d2k=",
         "owner": "goromal",
         "repo": "bit-rs",
-        "rev": "8eb0065c938fa8d94dd9324bf8bca11619ea2f7f",
+        "rev": "12d7746091a9c59c7df7bc6d4d00f78722804949",
         "type": "github"
       },
       "original": {
