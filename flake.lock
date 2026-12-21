@@ -505,16 +505,16 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1797819254,
+        "lastModified": 1797822526,
         "narHash": "sha256-QueyZJVyIufyuzO4oiOniGU5Yb9dYGMP4EQw8vvZ1Xc=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "d53a5ae3b842024afe028636117ff7ccd47c1f23",
+        "rev": "caedae040369eeade762a9f3b269ac3f937ba5ae",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/mail-query",
+        "ref": "refs/heads/master",
         "repo": "flasks",
         "type": "github"
       }
@@ -577,16 +577,15 @@
     "gmail-parser": {
       "flake": false,
       "locked": {
-        "lastModified": 1797819252,
+        "lastModified": 1797822522,
         "narHash": "sha256-YvJ5kep5Sl7jQeOqFwUzIcNBiVObPf0tWZ/VQzK2tgU=",
         "owner": "goromal",
         "repo": "gmail_parser",
-        "rev": "19cc60126f2b63cc46ac51d4628b381288c65a3d",
+        "rev": "f316ef5b5f6345a6fb888af0d0352f2f884e0720",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/mail-query",
         "repo": "gmail_parser",
         "type": "github"
       }
