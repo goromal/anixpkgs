@@ -505,16 +505,16 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1797834233,
+        "lastModified": 1797834859,
         "narHash": "sha256-0o2htUDgvgt9Qdr7X/qHYH4jW/xg4tdbrWLV85Mqpu4=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "6b0933f3a93ee3740e9a83e7ef4247271eb234ed",
+        "rev": "80831e6aced12756fe627b780d101e876f417c8a",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/fileservers-simplification",
+        "ref": "refs/heads/master",
         "repo": "flasks",
         "type": "github"
       }
