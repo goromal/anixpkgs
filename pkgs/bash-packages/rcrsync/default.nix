@@ -10,7 +10,6 @@
   gnugrep,
   rcloneCfg ? "~/.config/rclone/rclone.conf",
   historyFile ? "${homeDir}/.local/state/rcrsync/history.jsonl",
-  # Holds about-<remote>.json usage snapshots, read by bitd's cloud_quota check.
   aboutDir ? "${homeDir}/.local/state/rcrsync",
 }:
 let
@@ -87,9 +86,6 @@ in
       local s="''${1//\\/\\\\}"
       printf '"%s"' "''${s//\"/\\\"}"
     }
-    # Snapshot the remote's usage after a transfer, when rcrsync is already
-    # authorized and can save a refreshed token; bitd then checks the quota
-    # without contacting the remote itself.
     _record_about() {
       local base="''${CLOUD_DIR%%:*}"
       local out="${aboutDir}/about-$base.json"
