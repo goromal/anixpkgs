@@ -33,6 +33,12 @@ with import ../dependencies.nix;
           dirname = "data";
         }
         {
+          # Kept out of box:data so machines that clone data skip the wiki.
+          name = "wiki";
+          cloudname = "box:notes-wiki";
+          dirname = "notes-wiki";
+        }
+        {
           name = "documents";
           cloudname = "drive:Documents";
           dirname = "Documents";
@@ -252,8 +258,14 @@ with import ../dependencies.nix;
         {
           name = "ats-wiki-backup";
           jobShellScript = pkgs.writeShellScript "ats-wiki-backup" ''
-            rcrsync override data notes-wiki || { logger -t authm "Backup UNSUCCESSFUL"; >&2 echo "backup error!"; exit 1; }
+            rcrsync override wiki || { logger -t authm "Backup UNSUCCESSFUL"; >&2 echo "backup error!"; exit 1; }
             logger -t ats-wiki-backup "Backup successful!"
+            # The wiki moved out of box:data; a machine that bisyncs data with a
+            # stale local copy can resurrect it there (bisync --resync fallback).
+            if rclone --config ${config.machines.base.homeDir}/.config/rclone/rclone.conf lsf --dirs-only box:data | ${pkgs.gnugrep}/bin/grep -qx "notes-wiki/"; then
+              logger -t ats-wiki-backup "WARNING: stale wiki copy reappeared at box:data/notes-wiki"
+              >&2 echo "stale wiki copy in box:data!"; exit 1
+            fi
           '';
           timerCfg = {
             OnCalendar = [ "*-*-* 00:00:00" ];

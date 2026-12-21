@@ -12,15 +12,10 @@ in
 {
   options.services.notes-wiki = {
     enable = lib.mkEnableOption "enable notes wiki server";
-    dataWikiDirname = lib.mkOption {
-      type = lib.types.str;
-      description = "Subdirectory name in the data dir where the wiki resides";
-      default = "notes-wiki";
-    };
     wikiDir = lib.mkOption {
       type = lib.types.str;
-      description = "Root directory for notes wiki (default: ~/data/${cfg.dataWikiDirname}/public_html)";
-      default = "${globalCfg.homeDir}/data/${cfg.dataWikiDirname}/public_html";
+      description = "Root directory for notes wiki (default: ~/notes-wiki/public_html)";
+      default = "${globalCfg.homeDir}/notes-wiki/public_html";
     };
     php = lib.mkOption {
       type = lib.types.package;
