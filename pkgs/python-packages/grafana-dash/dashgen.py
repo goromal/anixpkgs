@@ -169,7 +169,7 @@ def render_dashboard(name, panels, hostname):
             if x + width > _GRID_WIDTH:
                 x = 0
                 y += _PANEL_HEIGHT
-            out_panels.append({
+            rendered = {
                 "type": _panel_type(panel),
                 "title": panel["title"],
                 "id": panel_id,
@@ -181,7 +181,17 @@ def render_dashboard(name, panels, hostname):
                     "defaults": {"unit": panel.get("unit", "short")}, "overrides": [],
                 },
                 "gridPos": {"h": _PANEL_HEIGHT, "w": width, "x": x, "y": y},
-            })
+            }
+            if panel.get("description"):
+                rendered["description"] = panel["description"]
+            if panel["kind"] == "timeseries" and panel.get("showLatestValues"):
+                rendered["options"] = {
+                    "legend": {
+                        "displayMode": "table", "placement": "right",
+                        "calcs": ["lastNotNull"], "showLegend": True,
+                    },
+                }
+            out_panels.append(rendered)
             panel_id += 1
             x += width
         y += _PANEL_HEIGHT

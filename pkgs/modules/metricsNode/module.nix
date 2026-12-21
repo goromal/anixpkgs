@@ -182,6 +182,11 @@ in
               type = lib.types.str;
               description = "Heading shown on the panel, and the sort key within a group.";
             };
+            description = lib.mkOption {
+              type = lib.types.str;
+              default = "";
+              description = "Help text shown in the panel's information tooltip.";
+            };
             group = lib.mkOption {
               type = lib.types.str;
               default = "General";
@@ -217,6 +222,14 @@ in
                 one series per host, and wrong for a metric that fans out over
                 another label, where every series would collapse to the same
                 host:port line. Ignored by `logs` panels.
+              '';
+            };
+            showLatestValues = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              description = ''
+                Show a table legend beside a time series with each series' last
+                non-null value in the selected time range. Ignored by other kinds.
               '';
             };
             tag = lib.mkOption {
@@ -275,9 +288,22 @@ in
     services.metricsNode.panels = [
       {
         kind = "timeseries";
-        title = "Home Directory Contents";
+        title = "Home directory file counts (not backup status)";
+        description = ''
+          Recursive regular-file counts under each non-hidden top-level home
+          directory, collected hourly. Labels are paths relative to home.
+          Top-level hidden directories (such as ~/.config/ and ~/.local/) and
+          files directly in home are omitted. Counts include nested hidden files.
+
+          The table shows the last recorded count in the selected time range,
+          which can be stale if collection stops. Click a directory name to
+          isolate its trend; click the value column header to sort the table.
+          An unchanged count does not mean the files are unchanged, synced,
+          tracked by Git, or backed up.
+        '';
         metric = "home_dir_file_count";
-        legend = "{{dir}}";
+        legend = "~/{{dir}}/";
+        showLatestValues = true;
         group = "Host";
         width = 24;
       }
