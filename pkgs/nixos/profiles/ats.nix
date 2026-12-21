@@ -45,6 +45,38 @@ with import ../dependencies.nix;
         }
       ];
     };
+    services.bitd.checks = [
+      "backup_freshness"
+      "cloud_quota"
+    ];
+    services.bitd.plugins = {
+      backup_freshness.settings.targets = [
+        { dir = "configs"; }
+        { dir = "wiki"; }
+      ]
+      ++
+        map
+          (subdir: {
+            dir = "data";
+            inherit subdir;
+          })
+          [
+            "tacticald"
+            "vikunja"
+            "navidrome"
+            "la-quiz-web"
+            "tester"
+            "disciple"
+            "gmail"
+            "folio"
+          ];
+      cloud_quota.settings.files =
+        map (remote: "${config.machines.base.homeDir}/.local/state/rcrsync/about-${remote}.json")
+          [
+            "box"
+            "dropbox"
+          ];
+    };
     machines.features = {
       desktop.enable = false;
       quickshellDesktop.enable = false;
@@ -283,9 +315,24 @@ with import ../dependencies.nix;
         }
         {
           name = "ats-vikunja-backup";
+          execStartPre = pkgs.writeShellScript "ats-vikunja-snapshot" (
+            let
+              vikunjaDir = config.services.vikunja-ats.dataDir;
+              asVikunja = "${pkgs.util-linux}/bin/runuser -u vikunja --";
+              sqlite = "${pkgs.sqlite}/bin/sqlite3";
+            in
+            ''
+              set -euo pipefail
+              snap=${vikunjaDir}/backup/vikunja.db
+              ${asVikunja} ${pkgs.coreutils}/bin/mkdir -p ${vikunjaDir}/backup
+              ${asVikunja} ${pkgs.coreutils}/bin/rm -f "$snap"
+              ${asVikunja} ${sqlite} ${vikunjaDir}/vikunja.db ".backup '$snap'"
+              ${asVikunja} ${sqlite} "$snap" "PRAGMA journal_mode=DELETE;" >/dev/null
+              [[ "$(${asVikunja} ${sqlite} "$snap" "PRAGMA integrity_check;")" == ok ]]
+              ${pkgs.coreutils}/bin/install -D -o andrew -g dev -m 644 "$snap" ${config.machines.base.homeDir}/data/vikunja/vikunja.db
+            ''
+          );
           jobShellScript = pkgs.writeShellScript "ats-vikunja-backup" ''
-            mkdir -p $HOME/data/vikunja
-            cp /var/lib/vikunja/vikunja.db $HOME/data/vikunja/vikunja.db || { logger -t ats-vikunja-backup "DB copy UNSUCCESSFUL"; >&2 echo "backup error!"; exit 1; }
             rcrsync override data vikunja || { logger -t ats-vikunja-backup "Vikunja Backup UNSUCCESSFUL"; >&2 echo "backup error!"; exit 1; }
             logger -t ats-vikunja-backup "Backup successful!"
           '';

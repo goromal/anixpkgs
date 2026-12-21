@@ -54,12 +54,6 @@ in
 
     users.groups.vikunja = { };
 
-    # Allow members of the vikunja group to read the data dir and db file for backups
-    systemd.tmpfiles.rules = [
-      "z ${cfg.dataDir} 0750 vikunja vikunja -"
-      "z ${cfg.dataDir}/vikunja.db 0644 vikunja vikunja -"
-    ];
-
     # Vikunja configuration file
     environment.etc."vikunja/config.yml".text = ''
       service:

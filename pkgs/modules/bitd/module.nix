@@ -176,6 +176,26 @@ in
           max_full_pressure_percent = lib.mkDefault 10;
         };
       };
+      backup_freshness = {
+        kind = "health";
+        command = lib.mkDefault "${cfg.package.backup_freshness}/bin/bit-check-backup-freshness";
+        rateHz = lib.mkDefault (1.0 / 600.0);
+        settings = {
+          history_file = lib.mkDefault "${config.machines.base.homeDir}/.local/state/rcrsync/history.jsonl";
+          max_age_hours = lib.mkDefault 36;
+          targets = lib.mkDefault [ ];
+        };
+      };
+      cloud_quota = {
+        kind = "health";
+        command = lib.mkDefault "${cfg.package.cloud_quota}/bin/bit-check-cloud-quota";
+        rateHz = lib.mkDefault (1.0 / 600.0);
+        settings = {
+          files = lib.mkDefault [ ];
+          max_used_percent = lib.mkDefault 90;
+          max_age_hours = lib.mkDefault 72;
+        };
+      };
       agent_sessions = {
         kind = "health";
         command = lib.mkDefault "${cfg.package.agent_sessions}/bin/bit-check-agent-sessions";
