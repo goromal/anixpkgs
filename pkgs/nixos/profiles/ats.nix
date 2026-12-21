@@ -45,6 +45,40 @@ with import ../dependencies.nix;
         }
       ];
     };
+    # The scheduled backups below report success to systemd however the
+    # transfer ends; these checks surface a stalled backup or a full remote.
+    services.bitd.checks = [
+      "backup_freshness"
+      "cloud_quota"
+    ];
+    services.bitd.plugins = {
+      backup_freshness.settings.targets = [
+        { dir = "configs"; }
+        { dir = "wiki"; }
+      ]
+      ++
+        map
+          (subdir: {
+            dir = "data";
+            inherit subdir;
+          })
+          [
+            "tacticald"
+            "vikunja"
+            "navidrome"
+            "la-quiz-web"
+            "tester"
+            "disciple"
+            "gmail"
+            "folio"
+          ];
+      cloud_quota.settings.files =
+        map (remote: "${config.machines.base.homeDir}/.local/state/rcrsync/about-${remote}.json")
+          [
+            "box"
+            "dropbox"
+          ];
+    };
     machines.features = {
       desktop.enable = false;
       quickshellDesktop.enable = false;

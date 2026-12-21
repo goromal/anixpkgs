@@ -10,6 +10,8 @@
   gnugrep,
   rcloneCfg ? "~/.config/rclone/rclone.conf",
   historyFile ? "${homeDir}/.local/state/rcrsync/history.jsonl",
+  # Holds about-<remote>.json usage snapshots, read by bitd's cloud_quota check.
+  aboutDir ? "${homeDir}/.local/state/rcrsync",
 }:
 let
   pkgname = "rcrsync";
@@ -85,6 +87,20 @@ in
       local s="''${1//\\/\\\\}"
       printf '"%s"' "''${s//\"/\\\"}"
     }
+    # Snapshot the remote's usage after a transfer, when rcrsync is already
+    # authorized and can save a refreshed token; bitd then checks the quota
+    # without contacting the remote itself.
+    _record_about() {
+      local base="''${CLOUD_DIR%%:*}"
+      local out="${aboutDir}/about-$base.json"
+      local tmp
+      ${coreutils}/bin/mkdir -p "${aboutDir}" && tmp=$(${coreutils}/bin/mktemp "$out.XXXXXX") || return 0
+      if ${coreutils}/bin/timeout 60 ${rclone}/bin/rclone --config ${rcloneCfg} about --json "$base:" >"$tmp.about"; then
+        printf '{"ts":%s,"remote":%s,"about":%s}\n' "$(${coreutils}/bin/date +%s)" "$(_json_str "$base")" "$(<"$tmp.about")" >"$tmp" &&
+          ${coreutils}/bin/chmod 644 "$tmp" && ${coreutils}/bin/mv "$tmp" "$out"
+      fi
+      rm -f "$tmp" "$tmp.about"
+    }
     _on_exit() {
       local rc=$?
       rm -f "$_RCLONE_OUT"
@@ -97,6 +113,7 @@ in
               "$(${coreutils}/bin/date +%s)" "$(_json_str "$_RECORD_OP")" "$(_json_str "$_DIR_NAME")" \
               "$(_json_str "$_SUBDIR")" "$ok" "$(_json_str "$(${coreutils}/bin/uname -n)")" >>"${historyFile}"
         } 2>/dev/null || ${printYlw} "Warning: could not record history in ${historyFile}"
+        _record_about 2>/dev/null
       fi
       return $rc
     }

@@ -176,6 +176,30 @@ in
           max_full_pressure_percent = lib.mkDefault 10;
         };
       };
+      # Both read rcrsync's state files; neither contacts the cloud remote.
+      backup_freshness = {
+        kind = "health";
+        command = lib.mkDefault "${cfg.package.backup_freshness}/bin/bit-check-backup-freshness";
+        rateHz = lib.mkDefault (1.0 / 600.0);
+        settings = {
+          history_file = lib.mkDefault "${config.machines.base.homeDir}/.local/state/rcrsync/history.jsonl";
+          # Daily backups get a 12h grace period.
+          max_age_hours = lib.mkDefault 36;
+          # rcrsync {dir, subdir} pairs that must transfer regularly.
+          targets = lib.mkDefault [ ];
+        };
+      };
+      cloud_quota = {
+        kind = "health";
+        command = lib.mkDefault "${cfg.package.cloud_quota}/bin/bit-check-cloud-quota";
+        rateHz = lib.mkDefault (1.0 / 600.0);
+        settings = {
+          # about-<remote>.json snapshots written by rcrsync after each transfer.
+          files = lib.mkDefault [ ];
+          max_used_percent = lib.mkDefault 90;
+          max_age_hours = lib.mkDefault 72;
+        };
+      };
       agent_sessions = {
         kind = "health";
         command = lib.mkDefault "${cfg.package.agent_sessions}/bin/bit-check-agent-sessions";
