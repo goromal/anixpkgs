@@ -10,7 +10,7 @@
 }:
 buildPythonPackage rec {
   pname = "gmail_parser";
-  version = "1.0.0";
+  version = "1.1.0";
   pyproject = true;
   build-system = [ setuptools ];
   disabled = pythonOlder "3.8";
@@ -69,6 +69,7 @@ buildPythonPackage rec {
     subCmds = [
       "clean"
       "process"
+      "count"
       "archive-index"
       "archive-delete"
       "send"
