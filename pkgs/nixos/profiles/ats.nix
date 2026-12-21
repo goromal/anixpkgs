@@ -37,6 +37,8 @@ with import ../dependencies.nix;
           name = "wiki";
           cloudname = "box:notes-wiki";
           dirname = "notes-wiki";
+          # DokuWiki regenerates its render cache; it is half the wiki's size.
+          excludes = [ "/public_html/data/cache/**" ];
         }
         {
           name = "documents";
