@@ -66,10 +66,8 @@ in
     if [[ ! -z "$3" ]]; then
       CLOUD_DIR="$CLOUD_DIR/$3"
       LOCAL_DIR="$LOCAL_DIR/$3"
-      # Exclude patterns are anchored at the cloud dir root.
       _EXCLUDES=()
     fi
-    # Quoted for the flock -c command strings below.
     _EXCL_ARGS="''${_EXCLUDES[*]@Q}"
 
     _VFLAG=""
