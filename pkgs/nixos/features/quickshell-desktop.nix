@@ -18,6 +18,12 @@ in
     ];
 
     programs.hyprland.enable = true;
+    # The module installs Hyprland as a cap_sys_nice wrapper so it can run itself
+    # SCHED_RR, but Hyprland 0.55 lowers the ambient capability only on its main
+    # thread, so every app it launches inherits CAP_SYS_NICE. The desktop portals
+    # (no capabilities) then can't open those apps' /proc/<pid>/root and refuse
+    # their requests: Chrome's save dialog never opened, so downloads failed.
+    security.wrappers.Hyprland.enable = false;
     # Password check for the facet lock screen.
     security.pam.services.facet-lock = { };
     services.displayManager.sessionPackages = [ anixpkgs.facet ];
