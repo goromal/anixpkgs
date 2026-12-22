@@ -227,6 +227,37 @@ in
     ${
       if standalone == false then
         ''
+          # A machine booted from an encrypted root must not be switched to a
+          # configuration without that LUKS device: its next boot could not
+          # find the root filesystem (for example, an FDE machine upgraded to a
+          # release that predates its encryption).
+          root_src=$(findmnt -nvo SOURCE / 2>/dev/null || true)
+          if [[ -n "$root_src" ]] && lsblk -nso TYPE "$root_src" 2>/dev/null | grep -qx crypt \
+            && [[ "''${ANIX_UPGRADE_ALLOW_NO_LUKS:-0}" != "1" ]]; then
+            luks_uuid=$(lsblk -nspo FSTYPE,UUID "$root_src" 2>/dev/null | awk '$1 == "crypto_LUKS" { print $2; exit }')
+            luks_refusal=""
+            if [[ "$rebuild_mode" != "flake" ]]; then
+              luks_refusal="the selected source tree predates encrypted-root support."
+            elif ! target_luks=$(
+              NIXPKGS_ALLOW_UNFREE=1 nix eval --impure --raw \
+                "$HOME/sources/anixpkgs#nixosConfigurations.$(hostname).config.boot.initrd.luks.devices" \
+                --apply 'ds: builtins.concatStringsSep "\n" (map (d: d.device) (builtins.attrValues ds))'
+            ); then
+              luks_refusal="could not evaluate the target's boot.initrd.luks.devices."
+            elif [[ -z "$target_luks" ]]; then
+              luks_refusal="the target configuration declares no boot.initrd.luks.devices."
+            elif [[ -n "$luks_uuid" ]] && ! grep -qF "$luks_uuid" <<<"$target_luks"; then
+              ${printYellow} "Warning: the target's LUKS devices do not mention the current root's LUKS UUID $luks_uuid:"
+              echo "$target_luks"
+            fi
+            if [[ -n "$luks_refusal" ]]; then
+              ${printError} "Refusing to upgrade: this machine boots from an encrypted root ($root_src), but $luks_refusal"
+              ${printError} "Its next boot would not find the root filesystem. Set ANIX_UPGRADE_ALLOW_NO_LUKS=1 to override."
+              restore_source
+              rm -rf "$tmpdir"
+              exit 1
+            fi
+          fi
           if [[ "$rebuild_mode" == "channels" ]]; then
             nixos_curr=$(nixos-version 2>/dev/null | cut -d'.' -f1,2 || echo "")
             host=$(hostname)

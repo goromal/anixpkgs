@@ -31,12 +31,28 @@ if [[ "$*" == "eval --impure --raw --expr builtins.currentSystem" ]]; then
   printf 'x86_64-linux'
 elif [[ "$*" == eval\ --raw\ *legacyPackages.x86_64-linux.path ]]; then
   printf '/nix/store/mock-nixpkgs'
+elif [[ "$*" == eval\ --impure\ --raw\ *#nixosConfigurations.test-host.config.boot.initrd.luks.devices\ --apply\ * ]]; then
+  [[ "${ANIX_UPGRADE_TEST_LUKS_EVAL_FAIL:-0}" != "1" ]] || exit 1
+  printf '%s' "${ANIX_UPGRADE_TEST_LUKS_DEVICES:-}"
 elif [[ "$*" == run\ *#home-manager\ --\ switch\ -f\ * ]]; then
   [[ "${ANIX_UPGRADE_FAIL_HOME:-0}" != "1" ]]
 else
   echo "Unexpected nix invocation: $*" >&2
   exit 1
 fi
+EOF
+cat > "$mock_bin/findmnt" <<'EOF'
+#!/usr/bin/env bash
+if [[ "${ANIX_UPGRADE_TEST_CRYPT_ROOT:-0}" == "1" ]]; then echo /dev/mapper/cryptroot; else echo /dev/sda2; fi
+EOF
+cat > "$mock_bin/lsblk" <<'EOF'
+#!/usr/bin/env bash
+crypt="${ANIX_UPGRADE_TEST_CRYPT_ROOT:-0}"
+case "$*" in
+  "-nso TYPE "*) if [[ "$crypt" == "1" ]]; then printf 'crypt\npart\ndisk\n'; else printf 'part\ndisk\n'; fi ;;
+  "-nspo FSTYPE,UUID "*) if [[ "$crypt" == "1" ]]; then printf 'ext4 1111-root\ncrypto_LUKS 2222-luks\n\n'; fi ;;
+  *) echo "Unexpected lsblk invocation: $*" >&2; exit 1 ;;
+esac
 EOF
 cat > "$mock_bin/home-manager" <<'EOF'
 #!/usr/bin/env bash
@@ -145,6 +161,50 @@ if (
   exit 1
 fi
 grep -Fxq 'keep me' "$missing_sources_cwd/anixpkgs/sentinel"
+
+# Encrypted-root guard: refuse targets that would drop the root's LUKS device.
+luks_case() {
+  local case_name=$1 source=$2
+  shift 2
+  local case_home="$test_root/$case_name"
+  mkdir -p "$case_home/sources/anixpkgs"
+  printf 'keep me\n' > "$case_home/sources/anixpkgs/sentinel"
+  printf 'v0.0.0\n' > "$case_home/.anix-version"
+  env ANIX_UPGRADE_TEST_LOG="$case_home/commands.log" ANIX_UPGRADE_TEST_CRYPT_ROOT=1 \
+    HOME="$case_home" PATH="$mock_bin:$PATH" "$@" "$upgrade" --source "$source" \
+    > "$case_home/output.log" 2>&1
+}
+expect_refused() {
+  local case_name=$1
+  shift
+  if luks_case "$case_name" "$@"; then
+    echo "$case_name: upgrade of an encrypted-root machine unexpectedly succeeded" >&2
+    exit 1
+  fi
+  grep -Fq 'Refusing to upgrade' "$test_root/$case_name/output.log"
+  grep -Fxq 'keep me' "$test_root/$case_name/sources/anixpkgs/sentinel"
+  if grep -Fq 'nixos-rebuild' "$test_root/$case_name/commands.log" 2>/dev/null; then
+    echo "$case_name: refused upgrade still ran nixos-rebuild" >&2
+    exit 1
+  fi
+}
+expect_rebuilt() {
+  local case_name=$1
+  shift
+  luks_case "$case_name" "$@"
+  grep -Fq 'nixos-rebuild switch' "$test_root/$case_name/commands.log"
+}
+expect_refused luks-none "$flake_source" ANIX_UPGRADE_TEST_LUKS_DEVICES=
+expect_refused luks-eval-fail "$flake_source" ANIX_UPGRADE_TEST_LUKS_EVAL_FAIL=1
+expect_refused luks-legacy "$legacy_source" ANIX_UPGRADE_TEST_LUKS_DEVICES=/dev/disk/by-uuid/2222-luks
+expect_rebuilt luks-match "$flake_source" ANIX_UPGRADE_TEST_LUKS_DEVICES=/dev/disk/by-uuid/2222-luks
+if grep -Fq 'Warning' "$test_root/luks-match/output.log"; then
+  echo "matching LUKS device unexpectedly warned" >&2
+  exit 1
+fi
+expect_rebuilt luks-mismatch "$flake_source" ANIX_UPGRADE_TEST_LUKS_DEVICES=/dev/disk/by-uuid/9999-other
+grep -Fq 'do not mention the current root' "$test_root/luks-mismatch/output.log"
+expect_rebuilt luks-override "$flake_source" ANIX_UPGRADE_TEST_LUKS_DEVICES= ANIX_UPGRADE_ALLOW_NO_LUKS=1
 
 if [[ -z "${ANIX_UPGRADE_STANDALONE_BIN:-}" ]]; then
   echo "ANIX_UPGRADE_STANDALONE_BIN is required" >&2
