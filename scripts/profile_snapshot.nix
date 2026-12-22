@@ -70,4 +70,18 @@ in
   folioHub = config.services.folio-backend.isHub;
   folioDesktop = config.services.folio-backend.desktop;
   claudePlugins = config.machines.claude.plugins;
+  appState = lib.mapAttrs (_: e: {
+    inherit (e)
+      subdir
+      liveDir
+      units
+      backupJobName
+      ;
+  }) config.machines.appState;
+  restoreRequiredBy = lib.mapAttrs (_: unit: unit.requiredBy) (
+    lib.filterAttrs (name: _: lib.hasPrefix "anix-state-restore-" name) config.systemd.services
+  );
+  bitdChecks = config.services.bitd.checks;
+  freshnessTargets = config.services.bitd.plugins.backup_freshness.settings.targets or [ ];
+  drillTargets = config.services.bitd.plugins.restore_drill.settings.targets or [ ];
 }
