@@ -87,36 +87,13 @@
         "claude"
         "codex"
       ];
-      orchestrator.jobs = [
-        {
-          name = "budgets-backup";
-          jobShellScript = pkgs.writeShellScript "budgets-backup" ''
-            rcrsync override data budgets || { logger -t budgets-backup "Budgets backup UNSUCCESSFUL"; >&2 echo "backup error!"; exit 1; }
-            logger -t budgets-backup "Budgets backup successful 🎆"
-          '';
-          timerCfg = {
-            OnBootSec = "5m";
-            OnUnitActiveSec = "60m";
-          };
-        }
-        {
-          name = "folio-backup";
-          jobShellScript = pkgs.writeShellScript "folio-backup" ''
-            DEST="$HOME/data/folio/${config.networking.hostName}"
-            mkdir -p "$DEST"
-            ${pkgs.sqlite}/bin/sqlite3 /var/lib/folio/folio.db ".backup '$DEST/folio.db'" \
-              || { logger -t folio-backup "DB backup UNSUCCESSFUL"; >&2 echo "backup error!"; exit 1; }
-            rcrsync override data folio \
-              || { logger -t folio-backup "folio backup UNSUCCESSFUL"; >&2 echo "backup error!"; exit 1; }
-            logger -t folio-backup "Backup successful!"
-          '';
-          timerCfg = {
-            OnCalendar = [ "*-*-* 00:00:00" ];
-            Persistent = false;
-          };
-        }
-      ];
+      orchestrator.jobs = [ ];
       orchestrator.extraPackages = [ ];
+    };
+    # Budget spreadsheets edited on this machine; folio's state comes from its feature.
+    machines.appState.budgets.schedule = {
+      OnBootSec = "5m";
+      OnUnitActiveSec = "60m";
     };
     services.logind.settings.Login.HandleLidSwitch = "ignore";
   };

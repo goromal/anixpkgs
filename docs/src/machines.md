@@ -172,7 +172,8 @@ watched path actually changed** — no manual diffing. Inspect a run with
 10. On the next reboot, login as user `andrew` again
 11. Connect to the internet
 12. Run `anix-init` to set up cloud sync and SSH keys, then follow the printed next steps
-13. Enjoy!
+13. After `anix-upgrade`, run `anix-state status`: app data restores itself (see [App State: Backup and Restore](#app-state-backup-and-restore))
+14. Enjoy!
 
 ## JetPack Machine Installation Instructions
 
@@ -188,8 +189,49 @@ watched path actually changed** — no manual diffing. Inspect a run with
 10. If everything went well, reboot
 11. On the next reboot, login as user `andrew` again
 12. Connect to the internet
-13. Run `anix-init` to set up cloud sync and SSH keys, then follow the printed next steps
+13. Run `anix-init` to set up cloud sync and SSH keys, then follow the printed next steps. After `anix-upgrade`, check `anix-state status` (see [App State: Backup and Restore](#app-state-backup-and-restore))
 14. Enjoy!
+
+## App State: Backup and Restore
+
+Apps whose data must survive a reinstall declare it in `machines.appState` (see [`pkgs/nixos/app-state.nix`](https://github.com/goromal/anixpkgs/blob/master/pkgs/nixos/app-state.nix)). Feature modules add the entries for the apps they enable, for example in `pkgs/nixos/features/services.nix`:
+
+```nix
+machines.appState.tester = {
+  liveDir = config.services.tester.dataDir;  # default: ~/<cloud dir>/<subdir>
+  units = [ "tester.service" ];              # held back until the state is restored
+  sqlite = [ "tester.db" ];                  # snapshotted and integrity-checked
+};
+```
+
+Each entry is stored at `<cloudDir>/<subdir>` (default `data/<name>`, so `box:data/tester`) and gets:
+
+- **`anix-state-restore-<name>.service`**, which runs before the app's `units` and records the outcome in `<liveDir>/.anix-state/restored`:
+  - marker present: nothing to do (every boot after the first);
+  - data present but no marker: *adopted* as is (an existing machine);
+  - empty: *restored* from the cloud, with each database integrity-checked before it is moved into place;
+  - nothing in the cloud: *fresh*, the app starts empty;
+  - no rclone config or no network: the unit **fails and the app does not start**, rather than starting empty.
+- **`<name>-backup`**, an orchestrator job (midnight by default; `schedule` changes it). It refuses to run until the marker exists, so a fresh machine cannot overwrite a good backup with an app's empty first-start state. It uploads a consistent `sqlite3 .backup` snapshot of each database. State that lives outside the rcrsync directory (`liveDir` such as `/var/lib/vikunja`, limited to `include` paths) is staged into it first.
+- bitd targets: `backup_freshness` fails when a backup is more than 36 h old, and the `restore_drill` regression (`bitctl run restore_drill --wait`) downloads every database backup and checks its integrity.
+
+### Setting up a new machine
+
+Restores run by themselves once `~/.config/rclone/rclone.conf` exists: before that they fail, holding their apps back, and `anix-state-retry.path` starts them (and the apps) as soon as `anix-init` writes the config. `anix-init` itself never deletes an existing directory; `rcrsync init` only adds the cloud files a directory is missing.
+
+```bash
+anix-state status   # per app: restored/adopted/fresh/pending, restore unit, last backup
+```
+
+Until a machine's state is restored, its backups fail on purpose and bitd's `backup_freshness` and `systemd_units` checks report it.
+
+### Restoring an app on purpose
+
+```bash
+sudo anix-state restore tester --force
+```
+
+This stops the app's units, moves the current data aside to `<liveDir>.pre-restore-<time>`, restores the latest backup, and starts the units again. To roll back, stop the units and move the saved directory back.
 
 ## Upgrading NixOS versions with `anixpkgs`
 
@@ -472,23 +514,7 @@ With the MCP server configured, you can interact with Vikunja directly in Claude
 
 ### Backup
 
-The Vikunja database is automatically backed up daily at midnight by the `ats-vikunja-backup` orchestrator job:
-- Copies `/var/lib/vikunja/vikunja.db` to `~/data/vikunja/vikunja.db`
-- Syncs to cloud storage via `rcrsync override data vikunja`
-
-You can manually trigger a backup with:
-
-```bash
-ssh andrew@ats.local
-sudo systemctl start ats-vikunja-backup.service
-```
-
-Or manually copy the database:
-
-```bash
-ssh andrew@ats.local
-sudo cp /var/lib/vikunja/vikunja.db ~/backups/vikunja-$(date +%Y%m%d).db
-```
+The database and attachments (`vikunja.db`, `files/`) are app state: the nightly `vikunja-backup` job stages a consistent snapshot into `~/data/vikunja` and uploads it to `box:data/vikunja`, and a fresh machine restores them before Vikunja starts. See [App State: Backup and Restore](#app-state-backup-and-restore). Trigger a backup with `sudo systemctl start vikunja-backup.service`.
 
 ### Architecture
 
@@ -568,14 +594,7 @@ Both the data folder and the music folder live under `~/data` so they are includ
 
 ### Backup
 
-The Navidrome data directory is automatically backed up daily at midnight by the `ats-navidrome-backup` orchestrator job, which syncs `~/data/navidrome` to cloud storage via `rcrsync override data navidrome`.
-
-You can manually trigger a backup with:
-
-```bash
-ssh andrew@ats.local
-sudo systemctl start ats-navidrome-backup.service
-```
+`~/data/navidrome` (music, database, cache) is app state: the nightly `navidrome-backup` job uploads it with `rcrsync override data navidrome`, and a fresh machine restores it before Navidrome starts. See [App State: Backup and Restore](#app-state-backup-and-restore). Trigger a backup with `sudo systemctl start navidrome-backup.service`.
 
 ### Architecture
 

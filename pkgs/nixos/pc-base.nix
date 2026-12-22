@@ -40,6 +40,7 @@ let
 
     cd $HOME
     ${lib.concatMapStrings (dir: "rcrsync -v init ${dir.name}\n") cfg.cloudDirs}
+    echo_cyan "App state (machines.appState) restores itself now that rclone is configured; check with 'anix-state status'."
     make-title -c yellow "Setting up SSH and Nix"
 
     DO_SSH=y
@@ -86,7 +87,7 @@ let
     echo_yellow "  - Define the machine in pkgs/nixos/configurations/ and set networking.hostName"
     echo_yellow "  - Add it to flake.nix with scripts/add-machine-to-flake.py (personal/Jetson)"
     echo_yellow "  - Ensure the flake attribute matches the runtime hostname: $(hostname)"
-    echo_yellow "  - Run anix-upgrade"
+    echo_yellow "  - Run anix-upgrade, then check 'anix-state status' (app data restores automatically)"
     echo_yellow "  - Create new secrets and configs entries"
     echo
     echo_green "Have fun!"
@@ -226,6 +227,7 @@ in
     ../modules/bitd/module.nix
     ./installation-base.nix
     ./features/options.nix
+    ./app-state.nix
     ./features/services.nix
     ./features/notebooks.nix
     ./features/orchestrator.nix

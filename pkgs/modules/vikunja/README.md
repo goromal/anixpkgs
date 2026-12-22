@@ -258,12 +258,14 @@ vikunja-cli get-project $PROJECT_ID
 
 ### Backup and Restore
 
-The Vikunja database is stored at `/var/lib/vikunja/vikunja.db` on the ATS machine. You can back it up with:
+The database (`/var/lib/vikunja/vikunja.db`) and attachments (`files/`) are backed up nightly to `box:data/vikunja` by the `vikunja-backup` job and restored automatically on a fresh machine (`machines.appState.vikunja`). To restore the latest backup over the current data, which is moved aside first:
 
 ```bash
 ssh andrew@ats.local
-sudo cp /var/lib/vikunja/vikunja.db ~/backups/vikunja-$(date +%Y%m%d).db
+sudo anix-state restore vikunja --force
 ```
+
+See "App State: Backup and Restore" in `docs/src/machines.md`.
 
 ### API Access
 
