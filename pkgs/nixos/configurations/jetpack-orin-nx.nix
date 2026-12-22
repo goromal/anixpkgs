@@ -22,8 +22,6 @@
 
   machines.base.remoteBuilders = [
     "jetson-orin-agx"
-    "personal-inspiron"
-    "personal-panasonic"
     "personal-dell"
   ];
 }
