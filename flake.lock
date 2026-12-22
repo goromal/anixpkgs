@@ -19,15 +19,16 @@
     "agent-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1796105930,
-        "narHash": "sha256-nw47nkt39hr/oJVA6d65AQ/RJKrZ1mIFgnpny5xDEKo=",
+        "lastModified": 1797918139,
+        "narHash": "sha256-4eLNaorY4JrfXe5CiT5N0PnJXaXZGgWBiq9jZyw5Q7E=",
         "owner": "goromal",
         "repo": "agent-skills",
-        "rev": "5eff479a942cad4742e8b180d091a3b14b623df7",
+        "rev": "f4e3f35a87a4d9161b88b2ca7207322591d2d873",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
+        "ref": "refs/heads/dev/app-state-restore",
         "repo": "agent-skills",
         "type": "github"
       }
@@ -102,15 +103,16 @@
     "bit-rs": {
       "flake": false,
       "locked": {
-        "lastModified": 1797862925,
-        "narHash": "sha256-dV4lpF7oqoUnYKWdC2TiVXqaX4dmksSaTQQ+1Qq0d2k=",
+        "lastModified": 1797916721,
+        "narHash": "sha256-wgaNoVTpkpeCW0Pp/y9hjkABkH/7ZaYFOaQWyAe9OG8=",
         "owner": "goromal",
         "repo": "bit-rs",
-        "rev": "12d7746091a9c59c7df7bc6d4d00f78722804949",
+        "rev": "4cf5b9b06a1a9de92e53015d91587ff03cd4398a",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
+        "ref": "refs/heads/dev/app-state-restore",
         "repo": "bit-rs",
         "type": "github"
       }
@@ -505,16 +507,16 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1797834859,
-        "narHash": "sha256-0o2htUDgvgt9Qdr7X/qHYH4jW/xg4tdbrWLV85Mqpu4=",
+        "lastModified": 1797918124,
+        "narHash": "sha256-/vM9mRU4KmQr0RrfzvfT4JqXoXtNL/3AmnToCbBgLPs=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "80831e6aced12756fe627b780d101e876f417c8a",
+        "rev": "a64a5a226c6d6b20904a957e5bd92ff9e1b5bf46",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/master",
+        "ref": "refs/heads/dev/app-state-restore",
         "repo": "flasks",
         "type": "github"
       }

@@ -186,6 +186,22 @@ in
           targets = lib.mkDefault [ ];
         };
       };
+      restore_drill = {
+        kind = "regression";
+        command = lib.mkDefault "${cfg.package.restore_drill}/bin/bit-check-restore-drill";
+        # Downloads every database backup machines.appState lists.
+        timeoutMs = lib.mkDefault 1800000;
+        settings = {
+          sqlite3 = lib.mkDefault "${pkgs.sqlite}/bin/sqlite3";
+          targets = lib.mkDefault [ ];
+        };
+        # rclone may refresh a single-use OAuth token mid-drill; failing to
+        # save it would break every later transfer.
+        writablePaths = [
+          "${config.machines.base.homeDir}/.config/rclone"
+          "${config.machines.base.homeDir}/.cache/rclone"
+        ];
+      };
       cloud_quota = {
         kind = "health";
         command = lib.mkDefault "${cfg.package.cloud_quota}/bin/bit-check-cloud-quota";

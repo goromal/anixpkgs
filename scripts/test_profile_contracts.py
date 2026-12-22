@@ -357,6 +357,47 @@ class ProfileContracts(unittest.TestCase):
                 if service["path"] == "#":
                     self.assertIsInstance(service["port"], int)
 
+    def test_app_state_gates_units_and_backups(self):
+        ats = self.snapshot(fixture("ats"))
+        self.assertEqual(
+            set(ats["appState"]),
+            {"disciple", "folio", "gmail", "la-quiz-web", "navidrome", "tacticald", "tester", "vikunja", "wiki"},
+        )
+        for name, entry in ats["appState"].items():
+            self.assertEqual(
+                ats["restoreRequiredBy"][f"anix-state-restore-{name}"], entry["units"], name
+            )
+            self.assertIn(entry["backupJobName"], ats["jobs"])
+        backups = {
+            job["execStartPre"]: job for job in ats["jobScripts"] if "anix-state" in str(job)
+        }
+        self.assertEqual(len(backups), len(ats["appState"]))
+        self.assertTrue(all("anix-state snapshot" in pre for pre in backups))
+        self.assertIn({"dir": "configs"}, ats["freshnessTargets"])
+        self.assertIn({"dir": "data", "subdir": "tester"}, ats["freshnessTargets"])
+        self.assertIn({"dir": "wiki"}, ats["freshnessTargets"])
+        self.assertNotIn({"dir": "data", "subdir": "gmail", "sqlite": []}, ats["drillTargets"])
+        self.assertIn({"dir": "data", "subdir": "vikunja", "sqlite": ["vikunja.db"]}, ats["drillTargets"])
+        self.assertLessEqual({"backup_freshness", "restore_drill"}, set(ats["bitdChecks"]))
+
+        spoke = self.snapshot(fixture("personal"))
+        self.assertEqual(set(spoke["appState"]), {"budgets", "folio"})
+        self.assertEqual(spoke["appState"]["folio"]["subdir"], "folio/profile-test")
+        self.assertEqual(spoke["appState"]["folio"]["liveDir"], "/var/lib/folio")
+
+        # Restores still guard a machine whose orchestrator (and so its
+        # backups) is off, but nothing reports on backups that cannot run.
+        offline = self.snapshot(
+            fixture("personal", "machines.features.orchestrator.enable = lib.mkForce false;")
+        )
+        self.assertIn("anix-state-restore-folio", offline["units"])
+        self.assertNotIn("folio-backup", offline["units"])
+        self.assertNotIn("backup_freshness", offline["bitdChecks"])
+
+        workstation = self.snapshot(fixture("workstation"))
+        self.assertEqual(workstation["appState"], {})
+        self.assertEqual(workstation["restoreRequiredBy"], {})
+
     def test_agent_ui_requires_a_framework(self):
         result = evaluate(
             fixture(

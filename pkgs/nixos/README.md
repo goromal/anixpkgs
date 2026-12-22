@@ -43,6 +43,15 @@ NetworkManager, Avahi discovery, core shell/system tools, fonts, journald policy
 and the existing TCP 4444 firewall allowance. Hardware-specific boot and Jetson
 power-management setup follows machine type. Application servers never do.
 
+App data that must survive a reinstall is declared in `machines.appState`
+by the feature module that enables the app, never as a hand-written backup job
+in a profile. Each entry generates a restore unit that runs before the app's
+units, a guarded `<name>-backup` orchestrator job, and bitd
+`backup_freshness`/`restore_drill` targets (see app-state.nix and "App State:
+Backup and Restore" in docs/src/machines.md). Profiles only tune entries, e.g.
+a schedule or `postBackup`. An entry whose `cloudDir` is not in
+`machines.base.cloudDirs` is skipped with a warning.
+
 Orchestrator jobs and cloud directories use typed submodules: unknown fields
 are rejected. Jobs support `name`, `jobShellScript`, `timerCfg`,
 `readWritePaths`, `execStartPre`, and `logTags`. Parameters have defaults where

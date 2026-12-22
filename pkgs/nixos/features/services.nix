@@ -161,6 +161,62 @@ in
       domain = "${config.networking.hostName}.local";
     };
 
+    # Backed-up app state (see ../app-state.nix): restored before the units
+    # start on a fresh machine and uploaded nightly by <name>-backup jobs.
+    machines.appState = {
+      tacticald = lib.mkIf features.tactical.enable {
+        liveDir = config.services.tacticald.rootDirSource;
+        units = [ "tacticald.service" ];
+        sqlite = [ "data.db" ];
+      };
+      vikunja = lib.mkIf features.vikunja.enable {
+        liveDir = config.services.vikunja-ats.dataDir;
+        owner = "vikunja";
+        group = "vikunja";
+        units = [ "vikunja.service" ];
+        sqlite = [ "vikunja.db" ];
+        include = [
+          "vikunja.db"
+          "files"
+        ];
+      };
+      navidrome = lib.mkIf features.music.enable {
+        liveDir = config.services.navidrome-ats.dataDir;
+        units = [ "navidrome-ats.service" ];
+        sqlite = [ "navidrome.db" ];
+      };
+      la-quiz-web = lib.mkIf features.languageQuiz.enable {
+        liveDir = config.services.la-quiz-web.dataDir;
+        units = [ "la-quiz-web.service" ];
+        sqlite = [ (baseNameOf config.services.la-quiz-web.dbPath) ];
+      };
+      tester = lib.mkIf features.tester.enable {
+        liveDir = config.services.tester.dataDir;
+        units = [ "tester.service" ];
+        sqlite = [ (baseNameOf config.services.tester.dbPath) ];
+      };
+      disciple = lib.mkIf features.disciple.enable {
+        liveDir = config.services.disciple.dataDir;
+        units = [ "disciple.service" ];
+        sqlite = [ (baseNameOf config.services.disciple.dbPath) ];
+      };
+      # Written by the ats-gmail-rules job; mirror so pruned mail leaves the cloud.
+      gmail = lib.mkIf features.mail.enable { mode = "mirror"; };
+      wiki = lib.mkIf features.notesWiki.enable {
+        cloudDir = "wiki";
+        subdir = "";
+        units = [ "phpfpm-notes-wiki.service" ];
+      };
+      # Spokes keep their own copy beside the hub's: data/folio/<host>.
+      folio = lib.mkIf features.folio.enable {
+        subdir = if features.folio.role == "hub" then "folio" else "folio/${config.networking.hostName}";
+        liveDir = config.services.folio-backend.dataDir;
+        units = [ "folio-backend.service" ];
+        sqlite = [ "folio.db" ];
+        include = [ "folio.db" ];
+      };
+    };
+
     machines.cudaNode.enable = features.gpu.enable;
     services.launchpad.enable = features.notebooks.enable;
     services.comfyui.enable = features.imageGeneration.enable;

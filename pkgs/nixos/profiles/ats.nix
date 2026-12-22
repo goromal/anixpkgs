@@ -45,31 +45,10 @@ with import ../dependencies.nix;
         }
       ];
     };
-    services.bitd.checks = [
-      "backup_freshness"
-      "cloud_quota"
-    ];
+    services.bitd.checks = [ "cloud_quota" ];
     services.bitd.plugins = {
-      backup_freshness.settings.targets = [
-        { dir = "configs"; }
-        { dir = "wiki"; }
-      ]
-      ++
-        map
-          (subdir: {
-            dir = "data";
-            inherit subdir;
-          })
-          [
-            "tacticald"
-            "vikunja"
-            "navidrome"
-            "la-quiz-web"
-            "tester"
-            "disciple"
-            "gmail"
-            "folio"
-          ];
+      # App-state targets come from machines.appState; configs is synced, not an app.
+      backup_freshness.settings.targets = [ { dir = "configs"; } ];
       cloud_quota.settings.files =
         map (remote: "${config.machines.base.homeDir}/.local/state/rcrsync/about-${remote}.json")
           [
@@ -288,116 +267,6 @@ with import ../dependencies.nix;
           };
         }
         {
-          name = "ats-wiki-backup";
-          jobShellScript = pkgs.writeShellScript "ats-wiki-backup" ''
-            rcrsync override wiki || { logger -t authm "Backup UNSUCCESSFUL"; >&2 echo "backup error!"; exit 1; }
-            logger -t ats-wiki-backup "Backup successful!"
-            if rclone --config ${config.machines.base.homeDir}/.config/rclone/rclone.conf lsf --dirs-only box:data | ${pkgs.gnugrep}/bin/grep -qx "notes-wiki/"; then
-              logger -t ats-wiki-backup "WARNING: stale wiki copy reappeared at box:data/notes-wiki"
-              >&2 echo "stale wiki copy in box:data!"; exit 1
-            fi
-          '';
-          timerCfg = {
-            OnCalendar = [ "*-*-* 00:00:00" ];
-            Persistent = false;
-          };
-        }
-        {
-          name = "ats-tactical-backup";
-          jobShellScript = pkgs.writeShellScript "ats-tactical-backup" ''
-            rcrsync override data tacticald || { logger -t authm "Tacticald Backup UNSUCCESSFUL"; >&2 echo "backup error!"; exit 1; }
-            logger -t ats-tactical-backup "Backup successful!"
-          '';
-          timerCfg = {
-            OnCalendar = [ "*-*-* 00:00:00" ];
-            Persistent = false;
-          };
-        }
-        {
-          name = "ats-vikunja-backup";
-          execStartPre = pkgs.writeShellScript "ats-vikunja-snapshot" (
-            let
-              vikunjaDir = config.services.vikunja-ats.dataDir;
-              asVikunja = "${pkgs.util-linux}/bin/runuser -u vikunja --";
-              sqlite = "${pkgs.sqlite}/bin/sqlite3";
-            in
-            ''
-              set -euo pipefail
-              snap=${vikunjaDir}/backup/vikunja.db
-              ${asVikunja} ${pkgs.coreutils}/bin/mkdir -p ${vikunjaDir}/backup
-              ${asVikunja} ${pkgs.coreutils}/bin/rm -f "$snap"
-              ${asVikunja} ${sqlite} ${vikunjaDir}/vikunja.db ".backup '$snap'"
-              ${asVikunja} ${sqlite} "$snap" "PRAGMA journal_mode=DELETE;" >/dev/null
-              [[ "$(${asVikunja} ${sqlite} "$snap" "PRAGMA integrity_check;")" == ok ]]
-              ${pkgs.coreutils}/bin/install -D -o andrew -g dev -m 644 "$snap" ${config.machines.base.homeDir}/data/vikunja/vikunja.db
-            ''
-          );
-          jobShellScript = pkgs.writeShellScript "ats-vikunja-backup" ''
-            rcrsync override data vikunja || { logger -t ats-vikunja-backup "Vikunja Backup UNSUCCESSFUL"; >&2 echo "backup error!"; exit 1; }
-            logger -t ats-vikunja-backup "Backup successful!"
-          '';
-          timerCfg = {
-            OnCalendar = [ "*-*-* 00:00:00" ];
-            Persistent = false;
-          };
-        }
-        {
-          name = "ats-navidrome-backup";
-          jobShellScript = pkgs.writeShellScript "ats-navidrome-backup" ''
-            rcrsync override data navidrome || { logger -t ats-navidrome-backup "Navidrome Backup UNSUCCESSFUL"; >&2 echo "backup error!"; exit 1; }
-            logger -t ats-navidrome-backup "Navidrome backup successful!"
-          '';
-          timerCfg = {
-            OnCalendar = [ "*-*-* 00:00:00" ];
-            Persistent = false;
-          };
-        }
-        {
-          name = "ats-la-quiz-backup";
-          jobShellScript = pkgs.writeShellScript "ats-la-quiz-backup" ''
-            rcrsync override data la-quiz-web || { logger -t authm "LA Quiz Backup UNSUCCESSFUL"; >&2 echo "backup error!"; exit 1; }
-            logger -t ats-la-quiz-backup "LA Quiz backup successful!"
-          '';
-          timerCfg = {
-            OnCalendar = [ "*-*-* 00:00:00" ];
-            Persistent = false;
-          };
-        }
-        {
-          name = "ats-tester-backup";
-          jobShellScript = pkgs.writeShellScript "ats-tester-backup" ''
-            rcrsync override data tester || { logger -t ats-tester-backup "Tester Backup UNSUCCESSFUL"; >&2 echo "backup error!"; exit 1; }
-            logger -t ats-tester-backup "Tester backup successful!"
-          '';
-          timerCfg = {
-            OnCalendar = [ "*-*-* 00:00:00" ];
-            Persistent = false;
-          };
-        }
-        {
-          name = "ats-disciple-backup";
-          jobShellScript = pkgs.writeShellScript "ats-disciple-backup" ''
-            rcrsync override data disciple || { logger -t ats-disciple-backup "Disciple Backup UNSUCCESSFUL"; >&2 echo "backup error!"; exit 1; }
-            logger -t ats-disciple-backup "Disciple backup successful!"
-          '';
-          timerCfg = {
-            OnCalendar = [ "*-*-* 00:00:00" ];
-            Persistent = false;
-          };
-        }
-        {
-          name = "ats-gmail-archive-backup";
-          jobShellScript = pkgs.writeShellScript "ats-gmail-archive-backup" ''
-            mkdir -p $HOME/data/gmail
-            rcrsync mirror data gmail || { logger -t ats-gmail-archive-backup "GMail archive backup UNSUCCESSFUL"; >&2 echo "backup error!"; exit 1; }
-            logger -t ats-gmail-archive-backup "GMail archive backup successful!"
-          '';
-          timerCfg = {
-            OnCalendar = [ "*-*-* 00:00:00" ];
-            Persistent = false;
-          };
-        }
-        {
           name = "ats-tactical-dailies";
           jobShellScript = pkgs.writeShellScript "ats-tactical-dailies" ''
             authm refresh --headless || { >&2 logger -t authm "authm refresh error!"; exit 1; }
@@ -466,22 +335,6 @@ with import ../dependencies.nix;
             Persistent = false;
           };
         }
-        {
-          name = "ats-folio-backup";
-          jobShellScript = pkgs.writeShellScript "ats-folio-backup" ''
-            DEST="$HOME/data/folio"
-            mkdir -p "$DEST"
-            ${pkgs.sqlite}/bin/sqlite3 /var/lib/folio/folio.db ".backup '$DEST/folio.db'" \
-              || { logger -t ats-folio-backup "DB backup UNSUCCESSFUL"; >&2 echo "backup error!"; exit 1; }
-            rcrsync override data folio \
-              || { logger -t ats-folio-backup "folio backup UNSUCCESSFUL"; >&2 echo "backup error!"; exit 1; }
-            logger -t ats-folio-backup "Backup successful!"
-          '';
-          timerCfg = {
-            OnCalendar = [ "*-*-* 00:00:00" ];
-            Persistent = false;
-          };
-        }
       ];
       orchestrator.extraPackages = [
         anixpkgs.wiki-tools
@@ -498,6 +351,12 @@ with import ../dependencies.nix;
         anixpkgs.self-tester-app
       ];
     };
+    machines.appState.wiki.postBackup = ''
+      if rclone --config ${config.machines.base.homeDir}/.config/rclone/rclone.conf lsf --dirs-only box:data | ${pkgs.gnugrep}/bin/grep -qx "notes-wiki/"; then
+        logger -t wiki-backup "WARNING: stale wiki copy reappeared at box:data/notes-wiki"
+        >&2 echo "stale wiki copy in box:data!"; exit 1
+      fi
+    '';
     users.users.andrew.hashedPassword = lib.mkForce "$6$Kof8OUytwcMojJXx$vc82QBfFMxCJ96NuEYsrIJ0gJORjgpkeeyO9PzCBgSGqbQePK73sa13oK1FGY1CGd09qbAlsdiXWmO6m9c3K.0";
     security.sudo.extraConfig = "Defaults timestamp_timeout=0";
   };

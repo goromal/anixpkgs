@@ -31,13 +31,14 @@ rustPlatform.buildRustPackage {
     "memory"
     "backup_freshness"
     "cloud_quota"
+    "restore_drill"
   ];
   postInstall = ''
     mkdir -p $internet/bin $avahi/bin $cozy_imgedit2/bin $cozy_imggen_quantized/bin $cozy_video/bin \
       $nvidia_power/bin \
       $ardupilot/bin $ros2_topics/bin $user_units/bin $systemd_units/bin \
       $ssh_known_hosts/bin $agent_sessions/bin $memory/bin \
-      $backup_freshness/bin $cloud_quota/bin
+      $backup_freshness/bin $cloud_quota/bin $restore_drill/bin
     mv $out/bin/bit-check-internet $internet/bin/
     mv $out/bin/bit-check-avahi $avahi/bin/
     mv $out/bin/bit-check-cozy-imgedit2 $cozy_imgedit2/bin/
@@ -53,6 +54,7 @@ rustPlatform.buildRustPackage {
     mv $out/bin/bit-check-memory $memory/bin/
     mv $out/bin/bit-check-backup-freshness $backup_freshness/bin/
     mv $out/bin/bit-check-cloud-quota $cloud_quota/bin/
+    mv $out/bin/bit-check-restore-drill $restore_drill/bin/
   '';
   meta = {
     description = "Machine health and regression checks with bitd and the bitctl TUI.";
