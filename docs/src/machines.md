@@ -233,6 +233,26 @@ sudo anix-state restore tester --force
 
 This stops the app's units, moves the current data aside to `<liveDir>.pre-restore-<time>`, restores the latest backup, and starts the units again. To roll back, stop the units and move the saved directory back.
 
+## Optional: Encrypted Root Disk
+
+Both `anix-install` scripts ask `Encrypt the root disk with LUKS? [y/N]` after partitioning. Answering anything but `y` keeps the plain ext4 root described above.
+
+With `y`:
+
+1. Enter and repeat the disk passphrase at the installer console. It is needed at every boot, so store it somewhere that does not depend on this machine (or ATS) being up.
+2. The installer creates a LUKS2 volume (AES-XTS-512, Argon2id with 1 GiB memory, 4 iterations, 4 threads) and refuses to continue if the header does not record exactly those parameters. The ext4 filesystem inside keeps the `NixOS` label, and `nixos-generate-config` writes the `boot.initrd.luks.devices` entry into the hardware file.
+3. On each boot the machine waits for the passphrase. Without `machines.features.remoteUnlock`, type it at the local console. With it, unlock over the network:
+   ```bash
+   ssh -p 2222 root@<machine> -t systemd-tty-ask-password-agent
+   ```
+   The initrd has its own SSH host key, so clients see a different key on port 2222 than on port 22.
+4. After the first boot, back up the LUKS header to storage off the machine:
+   ```bash
+   sudo cryptsetup luksHeaderBackup /dev/<root-partition> --header-backup-file <file>
+   ```
+
+Every install also creates the initrd SSH host key at `/etc/secrets/initrd/ssh_host_ed25519_key`. `remoteUnlock` needs it whenever a machine's bootloader is installed; machines installed earlier generate it on their next activation (`anix-upgrade` without `--boot`).
+
 ## Upgrading NixOS versions with `anixpkgs`
 
 NixOS machines managed via the flake do not require channel updates. The flake's locked inputs (pinned nixpkgs, home-manager) handle all version management automatically.
