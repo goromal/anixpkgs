@@ -19,16 +19,15 @@
     "agent-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1797918139,
+        "lastModified": 1797921055,
         "narHash": "sha256-4eLNaorY4JrfXe5CiT5N0PnJXaXZGgWBiq9jZyw5Q7E=",
         "owner": "goromal",
         "repo": "agent-skills",
-        "rev": "f4e3f35a87a4d9161b88b2ca7207322591d2d873",
+        "rev": "ae94b540598b08499b79de5cd1cb19a90b370ede",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/app-state-restore",
         "repo": "agent-skills",
         "type": "github"
       }
@@ -103,16 +102,15 @@
     "bit-rs": {
       "flake": false,
       "locked": {
-        "lastModified": 1797916721,
+        "lastModified": 1797921047,
         "narHash": "sha256-wgaNoVTpkpeCW0Pp/y9hjkABkH/7ZaYFOaQWyAe9OG8=",
         "owner": "goromal",
         "repo": "bit-rs",
-        "rev": "4cf5b9b06a1a9de92e53015d91587ff03cd4398a",
+        "rev": "659f4224566c5a4b7395f7f4da69bf948b8c99f5",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/app-state-restore",
         "repo": "bit-rs",
         "type": "github"
       }
@@ -507,16 +505,16 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1797918124,
+        "lastModified": 1797921051,
         "narHash": "sha256-/vM9mRU4KmQr0RrfzvfT4JqXoXtNL/3AmnToCbBgLPs=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "a64a5a226c6d6b20904a957e5bd92ff9e1b5bf46",
+        "rev": "cd1e6dfb3afb1d6b01fe75dbe9e3f967a41de58d",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/app-state-restore",
+        "ref": "refs/heads/master",
         "repo": "flasks",
         "type": "github"
       }
