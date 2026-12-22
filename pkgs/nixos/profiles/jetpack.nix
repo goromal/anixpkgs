@@ -69,6 +69,12 @@ in
       rcrsyncUi.enable = true;
       healthUi.enable = true;
       nexus.enable = true;
+      remoteUnlock = {
+        enable = false;
+        # jetpack-nixos adds the devkit's Realtek NIC driver to the initrd only
+        # for L4T >= 38; JetPack 6 (R36) Orin NX devkits need it explicitly.
+        kernelModules = [ "r8168" ];
+      };
       fileServers.enable = true;
       metrics.enable = true;
       notesWiki.enable = false;

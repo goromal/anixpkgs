@@ -1,0 +1,153 @@
+# On-demand VM test for machines.features.remoteUnlock (not run in CI):
+#   nix-build pkgs/nixos/tests/remote-unlock.nix
+# Needs x86_64 with KVM; takes a few minutes. The server boots a LUKS2 root
+# formatted with anix-install's parameters, and a client unlocks it over the
+# initrd SSH server. remote-unlock-keys/ holds throwaway test-only keys.
+let
+  lock = builtins.fromJSON (builtins.readFile ../../../flake.lock);
+  nixpkgsLock = lock.nodes.${lock.nodes.root.inputs.nixpkgs}.locked;
+  nixpkgs = fetchTarball {
+    url = "https://github.com/NixOS/nixpkgs/archive/${nixpkgsLock.rev}.tar.gz";
+    sha256 = nixpkgsLock.narHash;
+  };
+  pkgs = import nixpkgs { system = "x86_64-linux"; };
+  keys = ./remote-unlock-keys;
+  passphrase = "correct horse battery staple";
+  catalog = import ../features/catalog.nix;
+in
+pkgs.testers.runNixOSTest (
+  { lib, ... }:
+  {
+    name = "anix-remote-unlock";
+
+    nodes = {
+      server =
+        { pkgs, ... }:
+        {
+          imports = [
+            ../features/options.nix
+            ../features/remote-unlock.nix
+          ];
+          # The pieces of pc-base.nix that the feature options read.
+          options.machines.base.machineType = lib.mkOption {
+            type = lib.types.str;
+            default = "x86_linux";
+          };
+          config = {
+            machines.features = lib.mapAttrs (_: _: { enable = lib.mkDefault false; }) catalog // {
+              agents.frameworks = [ ];
+              remoteUnlock = {
+                enable = true;
+                authorizedKeys = [ (lib.readFile (keys + "/id_ed25519.pub")) ];
+              };
+            };
+            environment.etc."secrets/initrd/ssh_host_ed25519_key" = {
+              source = keys + "/ssh_host_ed25519_key";
+              mode = "0600";
+            };
+
+            virtualisation = {
+              memorySize = 4096;
+              cores = 4;
+              emptyDiskImages = [ 1024 ];
+              useBootLoader = true;
+              useEFIBoot = true;
+              # Booting off the encrypted disk requires an available init script
+              mountHostNixStore = true;
+            };
+            boot.loader.systemd-boot.enable = true;
+            environment.systemPackages = [ pkgs.cryptsetup ];
+
+            specialisation.boot-luks.configuration = {
+              boot.initrd.luks.devices = lib.mkVMOverride {
+                cryptroot.device = "/dev/vdb";
+              };
+              virtualisation.rootDevice = "/dev/mapper/cryptroot";
+            };
+          };
+        };
+
+      client = {
+        environment.etc = {
+          knownHosts.text = "[server]:2222 ${lib.readFile (keys + "/ssh_host_ed25519_key.pub")}";
+          sshKey = {
+            source = keys + "/id_ed25519";
+            mode = "0600";
+          };
+        };
+      };
+    };
+
+    testScript =
+      { nodes, ... }:
+      let
+        boot-luks = nodes.server.specialisation.boot-luks.configuration.system.build.toplevel;
+        ssh = "ssh -i /etc/sshKey -o UserKnownHostsFile=/etc/knownHosts -o StrictHostKeyChecking=yes -o ConnectTimeout=3 -p 2222 server";
+      in
+      # python
+      ''
+        import time
+
+        start_all()
+        server.wait_for_unit("multi-user.target")
+        client.wait_for_unit("network.target")
+
+        with subtest("provision LUKS2 root with anix-install's parameters"):
+            server.succeed(
+                "echo -n '${passphrase}' | cryptsetup luksFormat -q --type luks2"
+                " --cipher aes-xts-plain64 --key-size 512 --pbkdf argon2id"
+                " --pbkdf-memory 1048576 --pbkdf-parallel 4 --pbkdf-force-iterations 4 /dev/vdb -"
+            )
+            dump = server.succeed("cryptsetup luksDump /dev/vdb")
+            assert "Memory:     1048576" in dump and "Threads:    4" in dump and "Time cost:  4" in dump
+            server.succeed("echo -n '${passphrase}' | cryptsetup open -q /dev/vdb cryptroot -")
+            server.succeed("mkfs.ext4 -q /dev/mapper/cryptroot && mkdir -p /mnt && mount /dev/mapper/cryptroot /mnt && echo canary > /mnt/canary && umount /mnt")
+            server.succeed("cryptsetup close cryptroot")
+            server.succeed("${boot-luks}/bin/switch-to-configuration boot")
+            entry = server.succeed("basename $(grep -l 'boot-luks' /boot/loader/entries/*.conf | head -1)").strip()
+            server.succeed(f"bootctl set-default {entry} && sync")
+
+        def initrd_ssh_up(_) -> bool:
+            status, _ = client.execute("nc -z server 2222")
+            return status == 0
+
+        def prompt_pending(_) -> bool:
+            status, _ = client.execute("${ssh} 'ls /run/systemd/ask-password/ask.* >/dev/null 2>&1'")
+            return status == 0
+
+        def answer(secret):
+            # Answer only a live prompt: while cryptsetup is still running Argon2id
+            # on a previous answer there is no request, and the agent would exit.
+            retry(prompt_pending)
+            client.execute(f"echo '{secret}' | timeout 60 ${ssh} -tt systemd-tty-ask-password-agent --query")
+
+        for boot in ("first cold boot", "second cold boot"):
+            with subtest(f"{boot}: waits locked, then unlocks over initrd SSH"):
+                server.crash()
+                server.start()
+                retry(initrd_ssh_up)
+
+                time.sleep(15)
+                client.succeed("${ssh} 'test ! -e /dev/mapper/cryptroot'")
+                client.succeed("${ssh} '! systemctl is-active --quiet initrd-root-fs.target'")
+
+                answer("wrong passphrase")
+                client.succeed("${ssh} 'test ! -e /dev/mapper/cryptroot'")
+
+                answer("${passphrase}")
+                server.wait_for_unit("multi-user.target")
+                server.succeed("mount | grep -q '/dev/mapper/cryptroot on / type ext4'")
+                server.succeed("grep -qx canary /canary")
+                client.fail("nc -z -w 3 server 2222")
+
+        with subtest("initrd SSH negotiates hybrid post-quantum key exchange"):
+            server.crash()
+            server.start()
+            retry(initrd_ssh_up)
+            kex = client.succeed("${ssh} -v true 2>&1 | grep 'kex: algorithm' || true")
+            assert "mlkem768x25519-sha256" in kex, kex
+            answer("${passphrase}")
+            server.wait_for_unit("multi-user.target")
+      '';
+  }
+)

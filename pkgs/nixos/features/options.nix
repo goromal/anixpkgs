@@ -75,6 +75,34 @@ in
             description = "Host-local directory of job-name marker files that block those jobs from running.";
           };
         };
+        remoteUnlock = {
+          port = mkOption {
+            type = types.port;
+            default = 2222;
+            description = "Initrd SSH port; distinct from stage-2 SSH so clients keep separate host keys.";
+          };
+          macAddress = mkOption {
+            type = types.nullOr types.str;
+            default = null;
+            description = "Wired interface to configure with DHCP in the initrd; null configures every Ethernet interface.";
+          };
+          kernelModules = mkOption {
+            type = types.listOf types.str;
+            default = [ ];
+            description = "NIC driver modules the initrd needs to reach the network.";
+          };
+          hostKeyPath = mkOption {
+            type = types.str;
+            default = "/etc/secrets/initrd/ssh_host_ed25519_key";
+            description = "Initrd SSH host key, copied into the initrd at bootloader installation.";
+          };
+          authorizedKeys = mkOption {
+            type = types.listOf types.str;
+            default = config.users.users.andrew.openssh.authorizedKeys.keys;
+            defaultText = lib.literalExpression "config.users.users.andrew.openssh.authorizedKeys.keys";
+            description = "Public keys allowed to log in to the initrd as root.";
+          };
+        };
         nexus = {
           role = mkOption {
             type = types.enum [

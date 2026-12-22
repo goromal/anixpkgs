@@ -26,6 +26,13 @@ Examples:
   Notebooks register their sync job automatically; it runs only when the
   orchestrator is enabled.
 - `gameStreaming.enable` selects Sunshine and Sunset together.
+- `remoteUnlock.enable` switches to a systemd initrd with DHCP networking and
+  an SSH server (port 2222) for unlocking a LUKS root after a reboot. It does
+  not encrypt anything; the LUKS device comes from the hardware file that
+  `anix-install` generates. The initrd host key lives at
+  `/etc/secrets/initrd/ssh_host_ed25519_key` and must exist before the
+  bootloader is installed. The Jetson profile adds the R36 devkit NIC driver
+  through `remoteUnlock.kernelModules`.
 - `orchestrator.enable` controls the daemon, UI, trigger command, scheduled
   jobs, timers, and blacklist directory. Jobs may remain configured while off.
 - `folio.enable` selects the backend. Its role defaults to spoke; the ATS
