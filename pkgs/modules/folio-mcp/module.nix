@@ -4,7 +4,7 @@
   lib,
   ...
 }:
-with import ../../nixos/dependencies.nix;
+with (import ../../nixos/dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
 {
   options.services.folio-mcp = {
     enable = lib.mkEnableOption "folio MCP server for local coding agents";

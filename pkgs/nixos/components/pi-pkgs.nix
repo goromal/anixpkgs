@@ -4,7 +4,7 @@
   lib,
   ...
 }:
-with import ../dependencies.nix;
+with (import ../dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
 {
   home.packages = [
     (pkgs.writeShellScriptBin "wifi-connect" ''

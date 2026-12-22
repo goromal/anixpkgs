@@ -4,7 +4,7 @@
   lib,
   ...
 }:
-with import ../../nixos/dependencies.nix;
+with (import ../../nixos/dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
 let
   wiki-mcp-script = pkgs.writeScript "wiki-mcp-server" ''
     #!${pkgs.python3}/bin/python3

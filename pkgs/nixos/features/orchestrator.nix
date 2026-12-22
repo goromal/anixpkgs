@@ -4,7 +4,7 @@
   lib,
   ...
 }:
-with import ../dependencies.nix;
+with (import ../dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
 let
   features = config.machines.features;
   inherit (import ../runtime.nix { inherit config pkgs lib; }) atsudo machine-rcrsync machine-authm;

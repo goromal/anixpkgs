@@ -4,7 +4,7 @@
 # auth_request gate. The app backend owns the session API. Sessions run in
 # throwaway temp dirs, or (with workRepo) all in one persistent repo checkout.
 { pkgs, lib }:
-with import ./dependencies.nix;
+with (import ./dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
 {
   # Prefix for binaries, the tmux socket and session names:
   # "<name>-agent-session", socket "<name>-agent", "<name>-agent--<agent>--<id>".

@@ -10,4 +10,11 @@ let
   };
   inherit ((import flake-compat { src = ./.; }).defaultNix) inputs;
 in
-import inputs.nixpkgs { overlays = [ (import ./overlay.nix) ] ++ overlays; } // args
+# Forward caller arguments (notably `system`) to nixpkgs rather than merging
+# them into the resulting package set.
+import inputs.nixpkgs (
+  builtins.removeAttrs args [ "overlays" ]
+  // {
+    overlays = [ (import ./overlay.nix) ] ++ overlays;
+  }
+)

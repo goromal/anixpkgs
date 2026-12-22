@@ -4,7 +4,7 @@ args@{
   lib,
   ...
 }:
-with import ./dependencies.nix;
+with (import ./dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
 let
   cfg = config.machines.base;
   features = config.machines.features;

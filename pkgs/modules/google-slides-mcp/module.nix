@@ -4,7 +4,7 @@
   lib,
   ...
 }:
-with import ../../nixos/dependencies.nix;
+with (import ../../nixos/dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
 {
   options.services.google-slides-mcp = {
     enable = lib.mkEnableOption "Google Slides MCP server for Claude Code and Codex";

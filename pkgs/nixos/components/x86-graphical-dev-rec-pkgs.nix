@@ -4,7 +4,7 @@
   lib,
   ...
 }:
-with import ../dependencies.nix;
+with (import ../dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
 let
   cfg = config.mods.opts;
   # Wrap SuperCollider to use PipeWire's JACK libraries
