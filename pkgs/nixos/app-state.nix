@@ -259,8 +259,11 @@ let
         load "$app"
         if [[ -r "$MARKER" ]]; then
           how=$(jq -r '"\(.how) \(.ts | todate)"' "$MARKER" 2>/dev/null || echo "unreadable -")
-        else
+        elif [[ -x "$LIVE" ]]; then
           how="pending -"
+        else
+          # e.g. /var/lib/vikunja is 0700: only root can see the marker.
+          how="no-access (sudo)"
         fi
         printf '%-14s %-10s %-22s %-10s %s\n' "$NAME" "''${how% *}" "''${how#* }" \
           "$(systemctl is-active "$RESTORE_UNIT")" "$(last_backup | grep . || echo never)"
