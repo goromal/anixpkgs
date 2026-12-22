@@ -332,6 +332,7 @@
             "${nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
             "${nixpkgs}/nixos/modules/installer/cd-dvd/channel.nix"
             ./pkgs/nixos/installation-base.nix
+            ./pkgs/nixos/installer-fde.nix
             (
               { lib, pkgs, ... }:
               {
@@ -410,8 +411,7 @@
                     echo "Formatting EFI partition as FAT32..."
                     mkfs.fat -F 32 -n "$BOOT_LABEL" "$EFI_PART"
 
-                    echo "Formatting root partition as ext4..."
-                    mkfs.ext4 -L "$ROOT_LABEL" "$ROOT_PART"
+                    anix-format-root "$ROOT_PART" "$ROOT_LABEL"
 
                     # --- MOUNT PARTITIONS ---
                     echo "Mounting partitions..."
@@ -421,6 +421,7 @@
 
                     mkdir -p /mnt/nixos/boot
                     mount /dev/disk/by-label/''${BOOT_LABEL} /mnt/nixos/boot
+                    anix-install-initrd-key /mnt/nixos
                     echo
                     echo "Done!"
                     echo "Partitions created and mounted as:"
@@ -466,6 +467,7 @@
               # "${jetpackNixpkgs}/nixos/modules/installer/cd-dvd/channel.nix"
               jetpack-nixos.nixosModules.default
               ./pkgs/nixos/installation-base.nix
+              ./pkgs/nixos/installer-fde.nix
               (
                 { lib, pkgs, ... }:
                 {
@@ -552,8 +554,7 @@
                       echo "Formatting EFI partition as FAT32..."
                       mkfs.fat -F 32 -n "$BOOT_LABEL" "$EFI_PART"
 
-                      echo "Formatting root partition as ext4..."
-                      mkfs.ext4 -L "$ROOT_LABEL" "$ROOT_PART"
+                      anix-format-root "$ROOT_PART" "$ROOT_LABEL"
 
                       # --- MOUNT PARTITIONS ---
                       echo "Mounting partitions..."
@@ -563,6 +564,7 @@
 
                       mkdir -p /mnt/nixos/boot
                       mount /dev/disk/by-label/''${BOOT_LABEL} /mnt/nixos/boot
+                      anix-install-initrd-key /mnt/nixos
                       echo
                       echo "Done!"
                       echo "Partitions created and mounted as:"

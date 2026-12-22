@@ -40,6 +40,7 @@
       upgradeUi.enable = false;
       rcrsyncUi.enable = false;
       nexus.enable = false;
+      remoteUnlock.enable = false;
       fileServers.enable = false;
       metrics.enable = false;
       notesWiki.enable = false;
