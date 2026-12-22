@@ -4,7 +4,7 @@
   lib,
   ...
 }:
-with import ../dependencies.nix;
+with (import ../dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
 {
   config = lib.mkIf config.machines.features.drone.enable {
     environment.systemPackages = [

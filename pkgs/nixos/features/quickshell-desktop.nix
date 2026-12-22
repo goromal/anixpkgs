@@ -4,7 +4,7 @@
   pkgs,
   ...
 }:
-with import ../dependencies.nix;
+with (import ../dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
 let
   features = config.machines.features;
 in

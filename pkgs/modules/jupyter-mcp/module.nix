@@ -1,9 +1,10 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
-with import ../../nixos/dependencies.nix;
+with (import ../../nixos/dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
 {
   options.services.jupyter-mcp = {
     enable = lib.mkEnableOption "Jupyter MCP server for local coding agents";

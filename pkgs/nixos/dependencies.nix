@@ -34,13 +34,45 @@ let
         })
       ];
   };
-in
-rec {
+  # NixOS modules must instantiate package sets for the machine being built,
+  # not for whichever host evaluates the configuration: an aarch64 Jetson
+  # evaluated on x86_64 ATS would otherwise get x86_64 anixpkgs binaries.
+  # Modules use `(import ./dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system`;
+  # standalone callers keep the plain attrset, which follows builtins.currentSystem.
+  mkDependencies = systemArgs: rec {
+    inherit local-build;
+    inherit nixos-version; # Should match the channel in <nixpkgs>
+    inherit anixpkgs-version;
+    inherit anixpkgs-meta;
+    inherit emulatedAarch64SdlTestsOverlay;
+    inherit anixpkgs-src;
+    anixpkgs = import anixpkgs-src (
+      systemArgs
+      // {
+        overlays = [ emulatedAarch64SdlTestsOverlay ];
+      }
+    );
+    unstable =
+      let
+        lock = builtins.fromJSON (builtins.readFile ../../flake.lock);
+      in
+      import (fetchTarball {
+        url = "https://github.com/NixOS/nixpkgs/archive/${lock.nodes.nixpkgs-unstable.locked.rev}.tar.gz";
+        sha256 = lock.nodes.nixpkgs-unstable.locked.narHash;
+      }) systemArgs;
+    # ROS2 package set from nix-ros-overlay, built on its own pinned nixpkgs
+    # (required for compatibility and for ros.cachix.org binary cache hits).
+    ros-pkgs =
+      let
+        lock = builtins.fromJSON (builtins.readFile ../../flake.lock);
+      in
+      import (fetchTarball {
+        url = "https://github.com/lopsided98/nix-ros-overlay/archive/${lock.nodes.nix-ros-overlay.locked.rev}.tar.gz";
+        sha256 = lock.nodes.nix-ros-overlay.locked.narHash;
+      }) systemArgs;
+    service-ports = import ./service-ports.nix;
+  };
   local-build = false;
-  inherit nixos-version; # Should match the channel in <nixpkgs>
-  inherit anixpkgs-version;
-  inherit anixpkgs-meta;
-  inherit emulatedAarch64SdlTestsOverlay;
   anixpkgs-src =
     if local-build then
       # builtins.path explicitly registers the source tree in the Nix store, which is
@@ -56,26 +88,8 @@ rec {
       }
     else
       (builtins.fetchTarball "https://github.com/goromal/anixpkgs/archive/refs/tags/v${anixpkgs-version}.tar.gz");
-  anixpkgs = import anixpkgs-src {
-    overlays = [ emulatedAarch64SdlTestsOverlay ];
-  };
-  unstable =
-    let
-      lock = builtins.fromJSON (builtins.readFile ../../flake.lock);
-    in
-    import (fetchTarball {
-      url = "https://github.com/NixOS/nixpkgs/archive/${lock.nodes.nixpkgs-unstable.locked.rev}.tar.gz";
-      sha256 = lock.nodes.nixpkgs-unstable.locked.narHash;
-    }) { };
-  # ROS2 package set from nix-ros-overlay, built on its own pinned nixpkgs
-  # (required for compatibility and for ros.cachix.org binary cache hits).
-  ros-pkgs =
-    let
-      lock = builtins.fromJSON (builtins.readFile ../../flake.lock);
-    in
-    import (fetchTarball {
-      url = "https://github.com/lopsided98/nix-ros-overlay/archive/${lock.nodes.nix-ros-overlay.locked.rev}.tar.gz";
-      sha256 = lock.nodes.nix-ros-overlay.locked.narHash;
-    }) { };
-  service-ports = import ./service-ports.nix;
+in
+mkDependencies { }
+// {
+  forSystem = system: mkDependencies { inherit system; };
 }

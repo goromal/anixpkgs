@@ -4,7 +4,7 @@
   lib,
   ...
 }:
-with import ../../nixos/dependencies.nix;
+with (import ../../nixos/dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
 {
   options.services.gmail-mcp = {
     enable = lib.mkEnableOption "gmail MCP server for Claude Code and Codex";

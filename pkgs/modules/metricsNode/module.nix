@@ -4,7 +4,7 @@
   lib,
   ...
 }:
-with import ../../nixos/dependencies.nix;
+with (import ../../nixos/dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
 let
   globalCfg = config.machines.base;
   cfg = config.services.metricsNode;
@@ -116,8 +116,10 @@ in
   # Upstream's module, imported from the packaged source so the unit definitions
   # track the pinned exporter. Its `self` argument only supplies the default
   # `package`, which is always overridden below, so it is never forced.
+  # `imports` is resolved before `pkgs` exists, so take the (architecture-
+  # independent) source from the plain package set rather than forSystem.
   imports = [
-    (import "${anixpkgs.nix-exporter.src}/nix/module.nix" {
+    (import "${(import ../../nixos/dependencies.nix).anixpkgs.nix-exporter.src}/nix/module.nix" {
       self = throw "nix-exporter: services.nix-exporter.package must be set explicitly";
     })
   ];

@@ -5,7 +5,7 @@
   ...
 }:
 with lib;
-with import ../../nixos/dependencies.nix;
+with (import ../../nixos/dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
 let
   globalCfg = config.machines.base;
   cfg = config.services.folio-backend;

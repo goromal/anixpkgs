@@ -4,7 +4,7 @@
   lib,
   ...
 }:
-with import ../../nixos/dependencies.nix;
+with (import ../../nixos/dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
 let
   cfg = config.services.launchpad;
   # On CUDA machines draw the notebook environment from the CUDA-enabled package

@@ -4,7 +4,7 @@
   lib,
   ...
 }:
-with import ../dependencies.nix;
+with (import ../dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
 let
   lock = builtins.fromJSON (builtins.readFile ../../../flake.lock);
   jetpackSrc = builtins.fetchTarball {
