@@ -85,6 +85,12 @@ let
 
       resume="''${AGENT_RESUME_ID:-}"
       unset AGENT_RESUME_ID
+      fork_id="''${AGENT_FORK_ID:-}"
+      fork_prompt="''${AGENT_FORK_PROMPT:-}"
+      fork_parent="''${AGENT_FORK_PARENT:-}"
+      fork_title="''${AGENT_FORK_TITLE:-}"
+      strict_resume="''${AGENT_STRICT_RESUME:-}"
+      unset AGENT_FORK_ID AGENT_FORK_PROMPT AGENT_FORK_PARENT AGENT_FORK_TITLE AGENT_STRICT_RESUME
       session_args="''${AGENT_SESSION_ARGS:-}"
       unset AGENT_SESSION_ARGS
 
@@ -94,6 +100,11 @@ let
       fi
       socket="$(basename "''${TMUX%%,*}")"
       name="$(tmux display-message -p -t "$TMUX_PANE" '#{session_name}')"
+      if [ -n "$fork_id" ]; then
+        tmux set-option -t "$name" @parent "$fork_parent"
+        tmux set-option -t "$name" @title "$fork_title"
+        tmux set-option -t "$name" @fork_state starting
+      fi
       state_dir="${stateRoot}/$socket"
       state="$state_dir/$name.json"
       mkdir -p "$state_dir"
@@ -108,7 +119,10 @@ let
       build() {
         case "$agent" in
           claude)
-            if [ -n "$1" ]; then
+            if [ -n "$fork_id" ]; then
+              agent_id=""
+              cmd=(claude --resume "$fork_id" --fork-session)
+            elif [ -n "$1" ]; then
               agent_id="$1"
               cmd=(claude --resume "$1")
             else
@@ -119,7 +133,9 @@ let
             ;;
           codex)
             agent_id="$1"
-            if [ -n "$1" ]; then
+            if [ -n "$fork_id" ]; then
+              cmd=(codex fork "''${args[@]}" "$fork_id")
+            elif [ -n "$1" ]; then
               cmd=(codex resume "''${args[@]}" "$1")
             else
               cmd=(codex "''${args[@]}")
@@ -130,6 +146,9 @@ let
             cmd=("$agent" "''${args[@]}")
             ;;
         esac
+        if [ -n "$fork_id" ]; then
+          cmd+=("$fork_prompt")
+        fi
       }
 
       # Codex's current thread id: the lock it holds open under
@@ -164,7 +183,7 @@ let
       }
 
       # Rewrite the record when anything changed: fast at first (codex picks
-      # its thread id a moment after launch), then every 30 s.
+      # its thread id a moment after launch), then every 5 s so fork requests see recent conversation IDs.
       watch() {
         local id="$1" tick=0 opts
         while :; do
@@ -184,6 +203,15 @@ let
               fi
               ;;
           esac
+          # Never persist the source ID as the child's resumable ID. A crash
+          # before the native fork reports its own ID must not resume the parent.
+          if [ -n "$fork_id" ] && { [ -z "$id" ] || [ "$id" = "$fork_id" ]; }; then
+            sleep 1
+            continue
+          fi
+          if [ -n "$fork_id" ]; then
+            tmux set-option -t "$name" @fork_state ready 2>/dev/null || return 0
+          fi
           opts="$(options)" || opts='{}'
           jq -n --arg name "$name" --arg socket "$socket" --arg agent "$agent" \
             --arg id "$id" --argjson args "$session_args" --argjson options "$opts" \
@@ -191,7 +219,7 @@ let
             >"$state.tmp" && { cmp -s "$state.tmp" "$state" || mv "$state.tmp" "$state"; }
           rm -f "$state.tmp"
           tick=$((tick + 1))
-          if [ "$tick" -lt 12 ]; then sleep 5; else sleep 30; fi
+          if [ "$tick" -lt 12 ]; then sleep 1; else sleep 5; fi
         done
       }
 
@@ -205,7 +233,7 @@ let
       rc=$?
       # A resume that dies at once (transcript gone or unreadable) falls back to
       # a fresh conversation rather than closing the session.
-      if [ -n "$resume" ] && [ "$rc" -ne 0 ] && [ $(($(date +%s) - started)) -lt 15 ]; then
+      if [ -n "$resume" ] && [ -z "$fork_id" ] && [ -z "$strict_resume" ] && [ "$rc" -ne 0 ] && [ $(($(date +%s) - started)) -lt 15 ]; then
         echo "agent-session-run: could not resume $agent session $resume; starting a new one" >&2
         kill "$watcher" 2>/dev/null
         rm -f "$id_file"
@@ -218,6 +246,13 @@ let
       kill "$watcher" 2>/dev/null
       wait "$watcher" 2>/dev/null
       rm -f "$id_file" "$id_file.tmp"
+      if [ "$rc" -ne 0 ] && { [ -n "$fork_id" ] || [ -n "$strict_resume" ]; }; then
+        rm -f "$state" "$state.tmp"
+        tmux set-option -t "$name" @fork_state failed
+        echo "Could not open this exploration. End it and try again from the main conversation." >&2
+        # Keep the error visible in ttyd until the user ends this session.
+        sleep infinity
+      fi
       # Clean exit = the user ended it: forget the session. A kill (tmux
       # kill-session, shutdown) never gets here, so its record survives.
       if [ "$rc" -eq 0 ]; then
@@ -264,6 +299,12 @@ let
         env_args=()
         if [ -n "$id" ]; then
           env_args=(-e "AGENT_RESUME_ID=$id")
+        fi
+        if [ -n "$(jq -r '.options["@fork_state"] // ""' <<<"$rec")" ]; then
+          # A promoted exploration also resumes strictly: never replace lost
+          # inherited context with an apparently successful blank conversation.
+          [ -n "$id" ] || continue
+          env_args+=(-e "AGENT_STRICT_RESUME=1")
         fi
         if ! tmux -L "$socket" -f "$conf" new-session -d -s "$name" "''${env_args[@]}" "$session_cmd" "''${args[@]}"; then
           echo "agent-session-restore: could not recreate $name" >&2
