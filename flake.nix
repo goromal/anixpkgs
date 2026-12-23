@@ -84,7 +84,7 @@
     find_rotational_conventions.url = "git+https://gist.github.com/fb15f44150ca4e0951acaee443f72d3e";
     find_rotational_conventions.flake = false;
 
-    flasks.url = "github:goromal/flasks?ref=refs/heads/master";
+    flasks.url = "github:goromal/flasks?ref=refs/heads/dev/cozy-history-per-workflow-cap";
     flasks.flake = false;
 
     folio.url = "github:goromal/folio?ref=refs/heads/main";
