@@ -505,11 +505,11 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1798005364,
-        "narHash": "sha256-F58Cs33GGVMDnyUVkNqo2N6gtuO8iMU8tcx1Hkhhkv0=",
+        "lastModified": 1798039120,
+        "narHash": "sha256-oAlmS8uc8H5Wfp5nI3NqRVB5qlnzoNndvTyUOHVbMWA=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "7cdb2567c7502b2b34ec0754a0146bbdb5fb339e",
+        "rev": "bba07a1724b6d9b31b1cf20b0c226790e3ff91f2",
         "type": "github"
       },
       "original": {
