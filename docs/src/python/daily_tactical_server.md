@@ -2,5 +2,5 @@
 
 Daemon + CLI for managing a daily tactical webpage.
 
-[Repository](https://github.com/goromal/daily_tactical_server)
+[Source](https://github.com/goromal/flasks/tree/master/tactical)
 
