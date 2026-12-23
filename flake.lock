@@ -239,22 +239,6 @@
         "type": "github"
       }
     },
-    "daily_tactical_server": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1792866363,
-        "narHash": "sha256-wcetqUir9uQVFOwtUfYOxUol2O1vRGFBwYKt0IfxXD8=",
-        "owner": "goromal",
-        "repo": "daily_tactical_server",
-        "rev": "a231b88162d1b5b9eb626e1b297ab73d78b30a51",
-        "type": "github"
-      },
-      "original": {
-        "owner": "goromal",
-        "repo": "daily_tactical_server",
-        "type": "github"
-      }
-    },
     "determinate": {
       "inputs": {
         "determinate-nixd-aarch64-darwin": "determinate-nixd-aarch64-darwin",
@@ -505,11 +489,11 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1798042083,
-        "narHash": "sha256-z61ea+JxoZjFKl0zAjNi/Ckm/R4GByHZ5NRtJYW7aE8=",
+        "lastModified": 1798050901,
+        "narHash": "sha256-Zkpn0wX28Nr95x+uai0u8zDdrFo+P755XZfDC/s4TnE=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "e43e9a1e4bb121303614808422e35fcdbfe5a52e",
+        "rev": "ec45489c8f95fb93085a6bd1fea4a128dab5528e",
         "type": "github"
       },
       "original": {
@@ -1274,7 +1258,6 @@
         "ceres-factors": "ceres-factors",
         "comfyui-src": "comfyui-src",
         "crowcpp": "crowcpp",
-        "daily_tactical_server": "daily_tactical_server",
         "determinate": "determinate",
         "easy-google-auth": "easy-google-auth",
         "evil-hangman": "evil-hangman",

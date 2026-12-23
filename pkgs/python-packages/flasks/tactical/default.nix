@@ -22,7 +22,7 @@ buildPythonPackage rec {
   version = "0.0.0";
   pyproject = true;
   build-system = [ setuptools ];
-  src = pkg-src;
+  src = "${pkg-src}/tactical";
   buildInputs = [ makeWrapper ];
   propagatedBuildInputs = [
     click
@@ -47,7 +47,7 @@ buildPythonPackage rec {
   meta = {
     description = "Daemon + CLI for managing a daily tactical webpage.";
     longDescription = ''
-      [Repository](https://github.com/goromal/daily_tactical_server)
+      [Source](https://github.com/goromal/flasks/tree/master/tactical)
     '';
   };
 }

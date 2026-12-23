@@ -4,7 +4,7 @@
   lib,
   ...
 }:
-with import ../../nixos/dependencies.nix;
+with import ../../../nixos/dependencies.nix;
 let
   cfg = config.services.tacticald;
 in
