@@ -505,16 +505,16 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1798002635,
-        "narHash": "sha256-8P4QBFKFE+O+neoYSNsBT2T4H0Rim5bcnD8M+5jJC8o=",
+        "lastModified": 1798039120,
+        "narHash": "sha256-oAlmS8uc8H5Wfp5nI3NqRVB5qlnzoNndvTyUOHVbMWA=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "302703f2c3620e3b79ee9caf9c7d9f59721259ba",
+        "rev": "bba07a1724b6d9b31b1cf20b0c226790e3ff91f2",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/cozy-history-per-workflow-cap",
+        "ref": "refs/heads/master",
         "repo": "flasks",
         "type": "github"
       }
