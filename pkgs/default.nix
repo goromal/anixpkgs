@@ -221,9 +221,9 @@ let
                 }
               );
               daily_tactical_server = addDoc (
-                pySelf.callPackage ./python-packages/daily_tactical_server {
+                pySelf.callPackage ./python-packages/flasks/tactical {
                   inherit service-ports;
-                  pkg-src = flakeInputs.daily_tactical_server;
+                  pkg-src = flakeInputs.flasks;
                 }
               );
               task-tools = addDoc (

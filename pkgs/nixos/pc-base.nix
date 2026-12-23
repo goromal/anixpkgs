@@ -261,7 +261,7 @@ in
     ../modules/google-sheets-mcp/module.nix
     ../modules/google-slides-mcp/module.nix
     ../python-packages/orchestrator/module.nix
-    ../python-packages/daily_tactical_server/module.nix
+    ../python-packages/flasks/tactical/module.nix
     ../python-packages/flasks/authui/module.nix
     ../python-packages/flasks/budget_ui/module.nix
     ../python-packages/flasks/assistant_ui/module.nix

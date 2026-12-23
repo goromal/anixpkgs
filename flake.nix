@@ -69,8 +69,6 @@
     crowcpp.url = "github:goromal/Crow";
     crowcpp.flake = false;
 
-    daily_tactical_server.url = "github:goromal/daily_tactical_server";
-    daily_tactical_server.flake = false;
 
     easy-google-auth.url = "github:goromal/easy-google-auth";
     easy-google-auth.flake = false;
@@ -84,7 +82,7 @@
     find_rotational_conventions.url = "git+https://gist.github.com/fb15f44150ca4e0951acaee443f72d3e";
     find_rotational_conventions.flake = false;
 
-    flasks.url = "github:goromal/flasks?ref=refs/heads/master";
+    flasks.url = "github:goromal/flasks?ref=refs/heads/dev/tactical";
     flasks.flake = false;
 
     folio.url = "github:goromal/folio?ref=refs/heads/main";
