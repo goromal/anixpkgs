@@ -270,12 +270,15 @@ in
         kind = "regression";
         exclusive = lib.mkDefault true;
         command = lib.mkDefault "${cfg.package.cozy_imggen_quantized}/bin/bit-check-cozy-imggen-quantized";
-        # 60 s job budget plus HTTP deadlines and cancelling the job.
-        timeoutMs = lib.mkDefault 90000;
+        # 120 s job budget plus HTTP deadlines and cancelling the job.
+        timeoutMs = lib.mkDefault 150000;
         settings = {
           url = lib.mkDefault "http://127.0.0.1:${toString ports.cozy}/cozy";
           token_file = lib.mkDefault "${config.machines.base.homeDir}/secrets/flask/cozy-api-token";
-          max_seconds = lib.mkDefault 60;
+          # Every run starts a freshly restarted ComfyUI: ~40 s with the model
+          # weights in page cache, ~65 s when they must be re-read from disk
+          # (e.g. right after a deploy). A power-capped GPU is ~10x slower.
+          max_seconds = lib.mkDefault 120;
           width = lib.mkDefault 500;
           height = lib.mkDefault 500;
           restart_command = lib.mkDefault comfyuiRestart;
