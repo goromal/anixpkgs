@@ -69,7 +69,6 @@
     crowcpp.url = "github:goromal/Crow";
     crowcpp.flake = false;
 
-
     easy-google-auth.url = "github:goromal/easy-google-auth";
     easy-google-auth.flake = false;
 
