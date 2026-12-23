@@ -55,7 +55,7 @@ let
       if [ ! -d "$1/.git" ]; then
         mkdir -p "$(dirname "$1")"
         gh repo clone ${workRepo} "$1" || echo "${prefix}-session: clone of ${workRepo} failed" >&2
-      else
+      elif [ -z "''${AGENT_FORK_ID:-}" ]; then
         git -C "$1" pull --rebase --autostash --quiet || echo "${prefix}-session: git pull failed" >&2
       fi
       mkdir -p "$1"''
