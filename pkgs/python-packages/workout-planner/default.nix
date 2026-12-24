@@ -4,7 +4,6 @@
   pytestCheckHook,
   click,
   pyyaml,
-  anthropic,
   easy-google-auth,
   aapis-py,
   grpcio,
@@ -19,75 +18,60 @@ buildPythonPackage rec {
   propagatedBuildInputs = [
     click
     pyyaml
-    anthropic
     easy-google-auth
     aapis-py
     grpcio
   ];
-  doCheck = false; # No tests yet
+  nativeCheckInputs = [ pytestCheckHook ];
   meta = {
-    description = "AI-powered workout planner with Google Tasks integration.";
+    description = "Weekly set-volume workout planner with Google Tasks integration.";
     longDescription = ''
-      Generates personalized daily workout plans using Claude API and publishes
-      them as Google Tasks. Tracks workout history and completion status.
+      Tracks challenging sets per muscle group over the last 7 days and publishes
+      workouts for the groups furthest below target as Google Tasks. Workouts are
+      picked by fixed rules, without an LLM.
 
       [Repository](https://github.com/goromal/workout-planner)
-
-      ### Architecture
-
-      1. **workout-planner** Python package - AI-powered workout generation
-      2. **ATS integration** - Automated daily job at 05:30
-      3. **Configuration system** - User-editable YAML config
-      4. **History tracking** - JSONL-based workout log
 
       ### Data Flow
 
       ```
-      05:30 Daily Trigger
-          ↓
-      ats-workout-planner job
-          ↓
-      ├─ authm refresh (Google Auth)
-      ├─ rcrsync sync configs (Sync config file)
-      ├─ workout-planner generate
-      │   ├─ Check for carryover workouts (incomplete tasks)
-      │   ├─ SKIP if carryover exists → Exit
-      │   ├─ Load ~/configs/workout-config.yaml
-      │   ├─ Load recent history from ~/data/workout/history.jsonl
-      │   ├─ Count workouts completed this week
-      │   ├─ SKIP if weekly target reached → Exit
-      │   ├─ Call Claude API for workout generation (ONLY if needed)
-      │   ├─ Create Google Task "P0: Workout: ..."
-      │   └─ Append to history log
-      └─ logger success message
+      05:30 ats-workout-planner
+          ├─ authm refresh (Google Auth)
+          ├─ rcrsync sync configs (Sync config file)
+          └─ workout-planner generate
+              ├─ Log checked-off workout tasks to ~/data/workout/sets.jsonl
+              ├─ Report yesterday's progress to the tactical server
+              ├─ Rest day → move open workouts to the next training day → Exit
+              ├─ Already trained today, or workout postponed → Exit
+              ├─ Pick exercises for the groups furthest below target
+              └─ Create a "P0: Workout: ..." task, or refresh the open one
 
       06:00 ats-task-migrator
-          └─ Migrates incomplete tasks (including missed workouts)
+          └─ Migrates incomplete tasks
       ```
+
+      ### Logging
+
+      Checking a task off credits every set in it. Edit a line first if you did
+      fewer sets or used another weight. Filling in `last-set reps` lets the
+      weight go up.
 
       ### Configuration
 
       **(Default) Location**: `~/configs/workout-config.yaml`
 
-      **Structure**:
-
       ```yaml
-      goals:
-        - Your fitness goals
-      constraints:
-        - Session length, equipment, injuries
-      available_equipment:
-        - List of equipment
       preferences:
-        split: push_pull_legs
-        frequency_per_week: 4
-        style: mixed
-      api:
-        model: (see https://platform.claude.com/docs/en/about-claude/models/overview)
-      current_status:
-        last_updated: "YYYY-MM-DD"
-        notes: "Current focus areas"
+        frequency_per_week: 4 # only used to score "Planned workout"
+        rest_days:
+          - sunday
+      volume: # optional overrides
+        targets:
+          back: 10
       ```
+
+      Default targets and exercises are listed in
+      [default_volume.yaml](https://github.com/goromal/workout-planner/blob/master/workout_planner/default_volume.yaml).
     '';
     autoGenUsageCmd = "--help";
     subCmds = [
