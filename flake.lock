@@ -1619,11 +1619,11 @@
     "workout-planner": {
       "flake": false,
       "locked": {
-        "lastModified": 1795495326,
-        "narHash": "sha256-dFcErUDCv+jrVzpokIySknhhxgIXsk9y2zz95qYAagc=",
+        "lastModified": 1798097451,
+        "narHash": "sha256-aeO2PBx/DbknREdeVW0WuLXwJqHzJcuNxLTWYavo74g=",
         "owner": "goromal",
         "repo": "workout-planner",
-        "rev": "6f3e86895545be0e252c1456d3f2dc1e726df3cc",
+        "rev": "dd68c091d767c3f1abac804aa829e8967a881d33",
         "type": "github"
       },
       "original": {
