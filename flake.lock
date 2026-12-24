@@ -1619,16 +1619,15 @@
     "workout-planner": {
       "flake": false,
       "locked": {
-        "lastModified": 1798096574,
+        "lastModified": 1798097451,
         "narHash": "sha256-aeO2PBx/DbknREdeVW0WuLXwJqHzJcuNxLTWYavo74g=",
         "owner": "goromal",
         "repo": "workout-planner",
-        "rev": "21d5da74dcaeb7d5e55783b4aede994db4e91104",
+        "rev": "dd68c091d767c3f1abac804aa829e8967a881d33",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/set-ledger",
         "repo": "workout-planner",
         "type": "github"
       }
