@@ -191,6 +191,18 @@ with (import ../dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
                 >&2 logger -t ats-learning-report "folio report error for $folio_day!"
                 rc=1
               fi
+              # Any activity on the LDS shelf answers "Did you ponder something spiritual today?"
+              if spiritual_credit=$(${anixpkgs.folio-backend}/bin/folio-reading-report --db-path /var/lib/folio/folio.db --report-date "$folio_day" --shelf LDS); then
+                if [ "$spiritual_credit" = full ]; then
+                  IFS=- read -r fy fm fd <<< "$folio_day"
+                  ${anixpkgs.aapis-grpcurl}/bin/aapis-grpcurl -plaintext -d "{\"result\": {\"year\": $((10#$fy)), \"month\": $((10#$fm)), \"day\": $((10#$fd)), \"survey_name\": \"Presence and Reflection\", \"results\": [{\"question_name\": \"Spiritual reflection\", \"result\": \"SURVEY_QUESTION_RESULT_TYPE_FULL_CREDIT\"}]}}" \
+                    localhost:60060 aapis.tactical.v1.TacticalService/SubmitSurveyResult \
+                    || { >&2 logger -t ats-learning-report "spiritual credit submit error for $folio_day!"; rc=1; }
+                fi
+              else
+                >&2 logger -t ats-learning-report "spiritual report error for $folio_day!"
+                rc=1
+              fi
             done
             sb=$HOME/sources/second-brain
             day=$(date -d yesterday +%F)

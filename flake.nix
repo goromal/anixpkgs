@@ -83,7 +83,7 @@
     flasks.url = "github:goromal/flasks?ref=refs/heads/master";
     flasks.flake = false;
 
-    folio.url = "github:goromal/folio?ref=refs/heads/main";
+    folio.url = "github:goromal/folio?ref=refs/heads/dev/folio-spiritual-credit";
     folio.flake = false;
 
     aiart.url = "github:goromal/aiart";

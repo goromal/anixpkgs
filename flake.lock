@@ -502,16 +502,16 @@
     "folio": {
       "flake": false,
       "locked": {
-        "lastModified": 1797738050,
-        "narHash": "sha256-dnAcdNL1Co4IpwQYo+R5qTyV+m8hyNCwzHACJ+dxq7I=",
+        "lastModified": 1798179268,
+        "narHash": "sha256-Ck17Z9tzDHmzI9L6ThGLKx0zgBkBeO1P8gjTSDofQNk=",
         "owner": "goromal",
         "repo": "folio",
-        "rev": "65922f5881ebe42677316cee4a7e002d77c89921",
+        "rev": "acca86fc306f22749e40ed10e8f30278f2932b0e",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/main",
+        "ref": "refs/heads/dev/folio-spiritual-credit",
         "repo": "folio",
         "type": "github"
       }
