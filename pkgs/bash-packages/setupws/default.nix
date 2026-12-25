@@ -130,6 +130,7 @@ in
     }
     trap cleanup_next_bin EXIT
 
+    failed_repos=()
     for i in ''${@:2}; do
         if [[ "$i" == *"="* ]]; then
             scriptalias="''${i%%=*}"
@@ -148,7 +149,14 @@ in
             repourl="''${i#*:}"
             if [[ ! -d $reponame ]]; then
                 ${printGrn} "Cloning and setting up $reponame..."
-                ${git}/bin/git clone --filter=blob:none --recurse-submodules "$repourl" "$reponame"
+                # One dead or unreachable remote must not lock the user out of the
+                # whole workspace. Hosts such as GitHub answer a missing https
+                # repo with a credential prompt, so prompting is off by default.
+                if ! GIT_TERMINAL_PROMPT="''${GIT_TERMINAL_PROMPT:-0}" \
+                    ${git}/bin/git clone --filter=blob:none --recurse-submodules "$repourl" "$reponame"; then
+                    ${printYlw} "WARNING: failed to clone $reponame from $repourl; continuing without it."
+                    failed_repos+=("$reponame")
+                fi
             else
                 ${printGrn} "Repo $reponame present."
             fi
@@ -162,7 +170,11 @@ in
       next_bin_dir=""
     fi
 
-    ${printGrn} "Done"
+    if [[ "''${#failed_repos[@]}" -gt 0 ]]; then
+      ${printYlw} "Done, but without: ''${failed_repos[*]}. If a repo no longer exists, remove it from the workspace definition."
+    else
+      ${printGrn} "Done"
+    fi
   ''
 )
 // {
@@ -170,6 +182,8 @@ in
     description = "Create standalone development workspaces.";
     longDescription = ''
       Unlike with [devshell](./devshell.md)'s `setupcurrentws` command, this tool takes all of its setup info from the CLI.
+
+      A source that cannot be cloned (e.g., deleted upstream) is skipped with a warning and retried on the next run, so it never blocks access to the rest of the workspace.
     '';
     autoGenUsageCmd = "--help";
   };
