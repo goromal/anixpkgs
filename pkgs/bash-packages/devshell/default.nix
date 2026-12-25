@@ -108,8 +108,6 @@ let
     fi
     ${python3}/bin/python ${parseScript} ADDSRC \
       "$DEVSHELL_WSNAME" "$DEVSHELL_DEVRC" "$1" "$2" && setupcurrentws || exit 1
-    # Setup tolerates failed clones, but an explicitly requested one must not
-    # fail silently.
     if [[ ! -d "$DEVSHELL_ROOT/sources/$1" ]]; then
       ${printErr} "ERROR: could not clone $1; check its URL in $DEVSHELL_DEVRC"
       exit 1

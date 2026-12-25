@@ -149,9 +149,6 @@ in
             repourl="''${i#*:}"
             if [[ ! -d $reponame ]]; then
                 ${printGrn} "Cloning and setting up $reponame..."
-                # One dead or unreachable remote must not lock the user out of the
-                # whole workspace. Hosts such as GitHub answer a missing https
-                # repo with a credential prompt, so prompting is off by default.
                 if ! GIT_TERMINAL_PROMPT="''${GIT_TERMINAL_PROMPT:-0}" \
                     ${git}/bin/git clone --filter=blob:none --recurse-submodules "$repourl" "$reponame"; then
                     ${printYlw} "WARNING: failed to clone $reponame from $repourl; continuing without it."

@@ -202,7 +202,6 @@ class WorkspaceManagerTest(unittest.TestCase):
         self.assertEqual(config["repositories"]["repo"], "git@example/repo")
 
     def test_add_source_reports_failed_clone(self):
-        # Workspace setup succeeds even when a source cannot be cloned.
         self.manager.devshell_command = "true"
         with self.assertRaisesRegex(WorkspaceError, "Could not clone gone"):
             self.manager.add_source("alpha", "gone", "git@example/gone")

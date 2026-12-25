@@ -223,8 +223,6 @@ class WorkspaceManager:
         self._validate_name(name, "repository")
         self._run_parse("ADDSRC", workspace, self.devrc, name, url)
         self._setup(workspace)
-        # Setup tolerates failed clones, but an explicitly requested one must
-        # not be reported as a success.
         if not (root / "sources" / name).is_dir():
             raise WorkspaceError(
                 f"Could not clone {name}; check its URL in {self.devrc}"

@@ -76,7 +76,6 @@ if [[ -z $(cat $tmpdir/dev/test_env/shell.nix | grep "pkgs.python311.withPackage
 fi
 devshell -d $tmpdir/data/devrc test_env --run "addsrc task-tools https://github.com/goromal/task-tools"
 [[ -d $tmpdir/dev/test_env/sources/task-tools ]] || { echo_red "Failed to add source to workspace"; exit 1; }
-# A source that no longer exists upstream must not block the workspace
 echo "[gone] = file://$tmpdir/no-such-repo" >> data/devrc
 echo "[after_gone] = https://github.com/goromal/mscpp" >> data/devrc
 echo "gone_env = gone after_gone scr" >> data/devrc
