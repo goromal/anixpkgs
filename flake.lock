@@ -19,15 +19,16 @@
     "agent-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1797921055,
-        "narHash": "sha256-4eLNaorY4JrfXe5CiT5N0PnJXaXZGgWBiq9jZyw5Q7E=",
+        "lastModified": 1798180743,
+        "narHash": "sha256-p0WBORx+urp2TMY7ONN2zX3I7fmTjXBl01M0jgjze/E=",
         "owner": "goromal",
         "repo": "agent-skills",
-        "rev": "ae94b540598b08499b79de5cd1cb19a90b370ede",
+        "rev": "f6cdb56bb39bfa382edcd56dc5a71c8522af4503",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
+        "ref": "refs/heads/dev/delete-guard",
         "repo": "agent-skills",
         "type": "github"
       }
@@ -502,16 +503,16 @@
     "folio": {
       "flake": false,
       "locked": {
-        "lastModified": 1798180406,
-        "narHash": "sha256-Ck17Z9tzDHmzI9L6ThGLKx0zgBkBeO1P8gjTSDofQNk=",
+        "lastModified": 1798181445,
+        "narHash": "sha256-zMf2H6oaEIjx3pnNPj4XKlLKgk/mOo9F5AiNMJAcztk=",
         "owner": "goromal",
         "repo": "folio",
-        "rev": "e9071c33f005f8be4e834a5b384a6fb0207cf0c3",
+        "rev": "9591c129dea99a15348c2581370988c88fd2a567",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/main",
+        "ref": "refs/heads/dev/delete-guard",
         "repo": "folio",
         "type": "github"
       }
