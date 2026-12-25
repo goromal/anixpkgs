@@ -41,7 +41,7 @@
     anixdata.url = "github:goromal/anixdata";
     anixdata.flake = false;
 
-    agent-skills.url = "github:goromal/agent-skills?ref=refs/heads/dev/delete-guard";
+    agent-skills.url = "github:goromal/agent-skills";
     agent-skills.flake = false;
 
     aapis.url = "github:goromal/aapis";
@@ -83,7 +83,7 @@
     flasks.url = "github:goromal/flasks?ref=refs/heads/master";
     flasks.flake = false;
 
-    folio.url = "github:goromal/folio?ref=refs/heads/dev/delete-guard";
+    folio.url = "github:goromal/folio?ref=refs/heads/main";
     folio.flake = false;
 
     aiart.url = "github:goromal/aiart";
