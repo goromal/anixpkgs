@@ -485,16 +485,16 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1798180766,
+        "lastModified": 1798181790,
         "narHash": "sha256-l/Pxpt2bNvPddvuM92JRQlDx4WOk/m8ODkyohVnW3P8=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "382d4ad785382c58b201dd55dfbba6f7acea34a9",
+        "rev": "1f22e255657e94c48885fd06b6d00b9c379bd010",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/fix/nexus-changelog-retry",
+        "ref": "refs/heads/master",
         "repo": "flasks",
         "type": "github"
       }
