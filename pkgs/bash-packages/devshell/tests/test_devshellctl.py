@@ -201,6 +201,16 @@ class WorkspaceManagerTest(unittest.TestCase):
         self.assertEqual(config["workspaces"]["beta"], ["helper", "repo"])
         self.assertEqual(config["repositories"]["repo"], "git@example/repo")
 
+    def test_add_source_reports_failed_clone(self):
+        self.manager.devshell_command = "true"
+        with self.assertRaisesRegex(WorkspaceError, "Could not clone gone"):
+            self.manager.add_source("alpha", "gone", "git@example/gone")
+
+    def test_add_source_accepts_present_repository(self):
+        self.manager.devshell_command = "true"
+        result = self.manager.add_source("alpha", "repo")
+        self.assertEqual(result["message"], "Added repository repo to alpha")
+
     def test_rejects_unsafe_names(self):
         with self.assertRaisesRegex(WorkspaceError, "Invalid workspace"):
             self.manager.status("../alpha")

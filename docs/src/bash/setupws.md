@@ -4,6 +4,8 @@ Create standalone development workspaces.
 
 Unlike with [devshell](./devshell.md)'s `setupcurrentws` command, this tool takes all of its setup info from the CLI.
 
+A source that cannot be cloned (e.g., deleted upstream) is skipped with a warning and retried on the next run, so it never blocks access to the rest of the workspace.
+
 ## Usage
 
 ```bash
