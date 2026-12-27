@@ -204,6 +204,17 @@ in
       };
       # Written by the ats-gmail-rules job; mirror so pruned mail leaves the cloud.
       gmail = lib.mkIf features.mail.enable { mode = "mirror"; };
+      goromail = lib.mkIf features.mail.enable {
+        liveDir = config.services.mailNode.logDir;
+        units = [
+          "ats-mailman.service"
+          "ats-triaging.service"
+        ];
+      };
+      authui = lib.mkIf features.auth.enable {
+        liveDir = config.services.authui.rootDir;
+        units = [ "authui.service" ];
+      };
       wiki = lib.mkIf features.notesWiki.enable {
         cloudDir = "wiki";
         subdir = "";
