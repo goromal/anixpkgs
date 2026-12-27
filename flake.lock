@@ -102,15 +102,16 @@
     "bit-rs": {
       "flake": false,
       "locked": {
-        "lastModified": 1798352661,
-        "narHash": "sha256-8kZToQWgIhl1e4UD8lSvuvtguRlemDpB97wUUCeN+qw=",
+        "lastModified": 1798354621,
+        "narHash": "sha256-UXC8fTG/ieq+GGd4Nmg0WpUdWi7yr1y/KM8YKmfogQo=",
         "owner": "goromal",
         "repo": "bit-rs",
-        "rev": "7f469603f1ef9bd7858ad9b03690e2e3194125b5",
+        "rev": "0f8df9639f82f91110c94b11331285dd780438b5",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
+        "ref": "refs/heads/dev/other-machine-lists",
         "repo": "bit-rs",
         "type": "github"
       }
