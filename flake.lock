@@ -485,16 +485,16 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1798413259,
+        "lastModified": 1798414025,
         "narHash": "sha256-yxh9YNjSOqerkoLJ0CgNEhvYxZn298UW3ezlp9QXUZ8=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "5096853d42f0e91b2ddfb62c2bedd538643843d0",
+        "rev": "09cce6bd8e63d7c4709b460322aa0d9ab5a71056",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/fix/session-cookies",
+        "ref": "refs/heads/master",
         "repo": "flasks",
         "type": "github"
       }
