@@ -36,6 +36,7 @@ Packages written (or bound) in Python.
 - [assistant_ui](./assistant_ui.md)
 - [sunset](./sunset.md)
 - [rcrsync_ui](./rcrsync_ui.md)
+- [bit_ui](./bit_ui.md)
 - [easy-google-auth](./easy-google-auth.md)
 - [rcdo](./rcdo.md)
 - [task-tools](./task-tools.md)
