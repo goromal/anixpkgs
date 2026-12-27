@@ -3,16 +3,15 @@
     "aapis": {
       "flake": false,
       "locked": {
-        "lastModified": 1798330627,
+        "lastModified": 1798351703,
         "narHash": "sha256-yq/o4ud4M50PuN2jNYXiUrFQnQ2/PppdAuQLuJUgm/g=",
         "owner": "goromal",
         "repo": "aapis",
-        "rev": "29f15b34c4c6ced31b047cc916b49f21cd73f34c",
+        "rev": "61ab322b899b57eefaa4fbb48b3ce203fc422634",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/bit-warnings",
         "repo": "aapis",
         "type": "github"
       }
@@ -103,16 +102,15 @@
     "bit-rs": {
       "flake": false,
       "locked": {
-        "lastModified": 1798340618,
-        "narHash": "sha256-Zu8WqNL74r5OPbwHkEEgrgH/ogqTpHpMHB+AgEW0cKw=",
+        "lastModified": 1798351852,
+        "narHash": "sha256-HDu9dfJD/AQKomRzPmqXt7/TU0vpsO9QLu5XFlPUnW4=",
         "owner": "goromal",
         "repo": "bit-rs",
-        "rev": "ec08d239ec603a63f66485babc78ec15b31f8cd2",
+        "rev": "9a8649e41594e598f53dda3ccf5591b43cd58136",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/bit-warnings",
         "repo": "bit-rs",
         "type": "github"
       }
@@ -487,16 +485,16 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1798340620,
+        "lastModified": 1798351715,
         "narHash": "sha256-2YMdrjXpMpW4MeVPEDEZPExMgKLbnh84fn52dbzO1rM=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "f1fd74afe106a0683852271973fc7b93912b858c",
+        "rev": "a96ae68256886d8bdf9d6dc2c8b7f75eafa19482",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/bit-warnings",
+        "ref": "refs/heads/master",
         "repo": "flasks",
         "type": "github"
       }
