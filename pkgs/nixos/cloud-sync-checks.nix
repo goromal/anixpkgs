@@ -59,11 +59,14 @@ in
       home_coverage = {
         kind = "health";
         command = lib.mkDefault "${config.services.bitd.package.home_coverage}/bin/bit-check-home-coverage";
-        rateHz = lib.mkDefault (1.0 / 3600.0);
+        rateHz = lib.mkDefault (1.0 / 600.0);
         timeoutMs = lib.mkDefault 120000;
         settings = {
           home = base.homeDir;
           covered = map (dir: dir.dirname) base.cloudDirs;
+          # Edited in RCRSync UI. One folder per machine, so that pushing it
+          # cannot overwrite another machine's list.
+          ignore_file = lib.mkDefault "${base.homeDir}/configs/home-coverage/${config.networking.hostName}/ignore.txt";
           # Source checkouts, kept in git.
           ignore = lib.mkDefault [
             "dev"

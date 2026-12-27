@@ -403,6 +403,8 @@ class ProfileContracts(unittest.TestCase):
         names = {"sync_configs", "sync_secrets", "sync_games", "sync_data", "sync_wiki"}
         self.assertEqual(set(ats["syncChecks"]), names)
         self.assertLessEqual(names | {"home_coverage"}, set(ats["bitdChecks"]))
+        # Each machine edits and pushes only its own list.
+        self.assertRegex(ats["homeCoverage"]["ignore_file"], r"/configs/home-coverage/[^/]+/ignore\.txt$")
 
         partial = self.snapshot(
             fixture(
