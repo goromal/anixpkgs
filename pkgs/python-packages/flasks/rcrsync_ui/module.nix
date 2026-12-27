@@ -17,6 +17,7 @@ let
       // lib.optionalAttrs (lib.elem "home_coverage" config.services.bitd.checks) {
         coverage = {
           inherit (config.services.bitd.plugins.home_coverage.settings) ignore ignore_file;
+          health_url = if config.services.bit_ui.enable then "${config.services.bit_ui.subdomain}/" else null;
         };
       }
     )

@@ -12,6 +12,7 @@
   agentUi = "workspace agent terminal web UI";
   upgradeUi = "anix-upgrade web UI";
   rcrsyncUi = "rcrsync cloud directory web UI";
+  healthUi = "bitd health checks web UI";
   nexus = "Nexus LAN registration (spoke) or hub UI (hub)";
   fileServers = "rank and stamp file servers";
   metrics = "host metrics, logs and Grafana";

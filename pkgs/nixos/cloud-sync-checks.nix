@@ -13,6 +13,9 @@ let
     "${base.homeDir}/.config/rclone"
     "${base.homeDir}/.cache/rclone"
   ];
+  # Edited in RCRSync UI and read by every check here. One folder per machine,
+  # so that pushing it cannot overwrite another machine's list.
+  ignoreFile = "${base.homeDir}/configs/home-coverage/${config.networking.hostName}/ignore.txt";
   mkCheck =
     dir: subdir:
     let
@@ -37,6 +40,10 @@ let
         rcrsync_args = dir.name + lib.optionalString (subdir != "") " ${subdir}";
         # Like rcrsync, which applies excludes only to the whole directory.
         excludes = lib.optionals (subdir == "") dir.excludes;
+        ignore = {
+          file = lib.mkDefault ignoreFile;
+          local = "${dir.dirname}${suffix}";
+        };
       }
       // lib.optionalAttrs isBox {
         attempts = lib.mkDefault 2;
@@ -64,9 +71,7 @@ in
         settings = {
           home = base.homeDir;
           covered = map (dir: dir.dirname) base.cloudDirs;
-          # Edited in RCRSync UI. One folder per machine, so that pushing it
-          # cannot overwrite another machine's list.
-          ignore_file = lib.mkDefault "${base.homeDir}/configs/home-coverage/${config.networking.hostName}/ignore.txt";
+          ignore_file = lib.mkDefault ignoreFile;
           # Source checkouts, kept in git.
           ignore = lib.mkDefault [
             "dev"

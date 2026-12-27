@@ -39,6 +39,7 @@
       agentUi.enable = false;
       upgradeUi.enable = false;
       rcrsyncUi.enable = false;
+      healthUi.enable = false;
       nexus.enable = false;
       fileServers.enable = false;
       metrics.enable = false;
