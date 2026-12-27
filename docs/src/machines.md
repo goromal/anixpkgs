@@ -217,7 +217,9 @@ Each entry is stored at `<cloudDir>/<subdir>` (default `data/<name>`, so `box:da
 
 ### Cloud Directory Drift
 
-Each `machines.base.cloudDirs` entry gets a bitd health check, `sync_<name>`, that compares it with the cloud every 30 minutes. It warns (yellow in bitctl and Nexus) when the two differ, naming the files and the `rcrsync` command that loses nothing, if there is one. It never transfers anything. Set `syncCheck = false` for a directory that is not meant to match as a whole, such as `data`, and list the parts that are in `syncCheckSubdirs`; each becomes its own check.
+Each `machines.base.cloudDirs` entry gets a bitd health check, `sync_<name>`, that compares it with the cloud every 30 minutes, or every 6 hours for Box, whose request limit a frequent check would use up. It warns (yellow in bitctl and Nexus) when the two differ, naming the files and the `rcrsync` command that loses nothing, if there is one. It never transfers anything. Set `syncCheck = false` for a directory that is not meant to match as a whole, and list the parts that are in `syncCheckSubdirs`; each becomes its own check.
+
+`home_coverage` warns about files in the home directory that no `cloudDirs` entry covers, totalled per top-level entry. Paths that are fine to lose or kept safe elsewhere go in `services.bitd.plugins.home_coverage.settings.ignore` (default: `dev` and `sources`).
 
 ### Setting up a new machine
 

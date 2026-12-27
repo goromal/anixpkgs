@@ -400,10 +400,9 @@ class ProfileContracts(unittest.TestCase):
 
     def test_cloud_directories_are_compared(self):
         ats = self.snapshot(fixture("ats"))
-        # data is mostly local-only and wiki is a live app's state.
-        names = {"sync_configs", "sync_secrets", "sync_games"}
+        names = {"sync_configs", "sync_secrets", "sync_games", "sync_data", "sync_wiki"}
         self.assertEqual(set(ats["syncChecks"]), names)
-        self.assertLessEqual(names, set(ats["bitdChecks"]))
+        self.assertLessEqual(names | {"home_coverage"}, set(ats["bitdChecks"]))
 
         partial = self.snapshot(
             fixture(
