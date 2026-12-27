@@ -42,11 +42,6 @@ with (import ../dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
           # A live app's state, covered by backup_freshness.
           syncCheck = false;
         }
-        {
-          name = "documents";
-          cloudname = "drive:Documents";
-          dirname = "Documents";
-        }
       ];
     };
     services.bitd.checks = [ "cloud_quota" ];
