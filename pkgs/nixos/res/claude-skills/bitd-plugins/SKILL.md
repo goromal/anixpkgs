@@ -20,7 +20,10 @@ type, implement async `check(&self) -> anyhow::Result<()>` and
 `src/bin/internet.rs` for the smallest example.
 
 The executable receives one JSON object on stdin, logs to stdout (inherited
-by bitd's journal), and exits zero for pass or nonzero for failure.
+by bitd's journal), and exits zero for pass, 3 for a warning, or any other
+status for failure. Return `Err(Warning(text).into())` to warn: something needs
+attention but is not broken. A warning or failure's error text becomes the
+check's detail in bitctl and Nexus, so make it specific and free of secrets.
 `remediation()` returns concrete, config-aware plain-text steps for a failing
 check (commands to run, likely causes); bitd fetches it once at startup via
 `<plugin> --remediation` (same stdin JSON, no check runs) and bitctl shows it

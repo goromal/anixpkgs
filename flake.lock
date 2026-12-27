@@ -3,15 +3,16 @@
     "aapis": {
       "flake": false,
       "locked": {
-        "lastModified": 1795804312,
-        "narHash": "sha256-FnStGrCsRfz2C/11x7Rptl1ZLKRYYXIspYXX952zFWM=",
+        "lastModified": 1798330627,
+        "narHash": "sha256-yq/o4ud4M50PuN2jNYXiUrFQnQ2/PppdAuQLuJUgm/g=",
         "owner": "goromal",
         "repo": "aapis",
-        "rev": "0d10829ef83c5a49aba65b13dda90821972532fa",
+        "rev": "29f15b34c4c6ced31b047cc916b49f21cd73f34c",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
+        "ref": "refs/heads/dev/bit-warnings",
         "repo": "aapis",
         "type": "github"
       }
@@ -102,15 +103,16 @@
     "bit-rs": {
       "flake": false,
       "locked": {
-        "lastModified": 1797921047,
-        "narHash": "sha256-wgaNoVTpkpeCW0Pp/y9hjkABkH/7ZaYFOaQWyAe9OG8=",
+        "lastModified": 1798330629,
+        "narHash": "sha256-iSx40AijI2CSeGAUUevQ+Bx5Or0OKohp9SfvJvDckkA=",
         "owner": "goromal",
         "repo": "bit-rs",
-        "rev": "659f4224566c5a4b7395f7f4da69bf948b8c99f5",
+        "rev": "e65677ce265513abf6e837d2dfa4cd6529179563",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
+        "ref": "refs/heads/dev/bit-warnings",
         "repo": "bit-rs",
         "type": "github"
       }
@@ -485,16 +487,16 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1798181790,
-        "narHash": "sha256-l/Pxpt2bNvPddvuM92JRQlDx4WOk/m8ODkyohVnW3P8=",
+        "lastModified": 1798330631,
+        "narHash": "sha256-gqz3MZT5XsSTQiNxhtJ3ku7ykv6VUG3ebMDVHifwduI=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "1f22e255657e94c48885fd06b6d00b9c379bd010",
+        "rev": "0e492f85a1edb4b9bcdad3bcae8d56b95155ca9d",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/master",
+        "ref": "refs/heads/dev/bit-warnings",
         "repo": "flasks",
         "type": "github"
       }

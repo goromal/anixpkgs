@@ -31,12 +31,16 @@ with (import ../dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
           name = "data";
           cloudname = "box:data";
           dirname = "data";
+          # Mostly local-only; list the parts to compare in syncCheckSubdirs.
+          syncCheck = false;
         }
         {
           name = "wiki";
           cloudname = "box:notes-wiki";
           dirname = "notes-wiki";
           excludes = [ "/public_html/data/cache/**" ];
+          # A live app's state, covered by backup_freshness.
+          syncCheck = false;
         }
         {
           name = "documents";

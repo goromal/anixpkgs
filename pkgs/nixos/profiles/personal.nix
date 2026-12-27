@@ -26,6 +26,8 @@
           name = "data";
           cloudname = "box:data";
           dirname = "data";
+          # Mostly local-only; list the parts to compare in syncCheckSubdirs.
+          syncCheck = false;
         }
         {
           name = "documents";

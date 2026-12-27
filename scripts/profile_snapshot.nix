@@ -82,6 +82,9 @@ in
     lib.filterAttrs (name: _: lib.hasPrefix "anix-state-restore-" name) config.systemd.services
   );
   bitdChecks = config.services.bitd.checks;
+  syncChecks = lib.mapAttrs (_: p: { inherit (p.settings) remote local rcrsync_args; }) (
+    lib.filterAttrs (name: _: lib.hasPrefix "sync_" name) config.services.bitd.plugins
+  );
   freshnessTargets = config.services.bitd.plugins.backup_freshness.settings.targets or [ ];
   drillTargets = config.services.bitd.plugins.restore_drill.settings.targets or [ ];
 }

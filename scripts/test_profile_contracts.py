@@ -398,6 +398,28 @@ class ProfileContracts(unittest.TestCase):
         self.assertEqual(workstation["appState"], {})
         self.assertEqual(workstation["restoreRequiredBy"], {})
 
+    def test_cloud_directories_are_compared(self):
+        ats = self.snapshot(fixture("ats"))
+        # data is mostly local-only and wiki is a live app's state.
+        names = {"sync_configs", "sync_secrets", "sync_games", "sync_documents"}
+        self.assertEqual(set(ats["syncChecks"]), names)
+        self.assertLessEqual(names, set(ats["bitdChecks"]))
+
+        partial = self.snapshot(
+            fixture(
+                "workstation",
+                """machines.base.cloudDirs = lib.mkForce [ {
+                  name = "data"; cloudname = "box:data"; dirname = "data";
+                  syncCheck = false; syncCheckSubdirs = [ "3D/scans" ];
+                } ];""",
+            )
+        )
+        self.assertEqual(set(partial["syncChecks"]), {"sync_data_3D_scans"})
+        check = partial["syncChecks"]["sync_data_3D_scans"]
+        self.assertEqual(check["remote"], "box:data/3D/scans")
+        self.assertTrue(check["local"].endswith("/data/3D/scans"))
+        self.assertEqual(check["rcrsync_args"], "data 3D/scans")
+
     def test_agent_ui_requires_a_framework(self):
         result = evaluate(
             fixture(
