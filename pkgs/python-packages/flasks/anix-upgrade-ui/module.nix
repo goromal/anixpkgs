@@ -67,7 +67,7 @@ in
         Type = "simple";
         # bitctl serves Nexus a read-only view of bitd, whose gRPC port stays on loopback.
         # Reboot escalates through atsudo, the same path anix-upgrade itself uses.
-        ExecStart = "${cfg.package}/bin/anix-upgrade-ui --port ${builtins.toString cfg.port} --subdomain ${cfg.subdomain} --anix-upgrade-bin ${cfg.anixUpgradeBin}${lib.optionalString bitdCfg.enable " --bitctl-bin ${bitdCfg.package}/bin/bitctl"} --reboot-cmd \"/run/current-system/sw/bin/atsudo /run/current-system/sw/bin/systemctl reboot\"";
+        ExecStart = "${cfg.package}/bin/anix-upgrade-ui --port ${builtins.toString cfg.port} --subdomain ${cfg.subdomain} --anix-upgrade-bin ${cfg.anixUpgradeBin}${lib.optionalString bitdCfg.enable " --bitctl-bin ${bitdCfg.package}/bin/bitctl"}${lib.optionalString config.services.bit_ui.enable " --health-page ${config.services.bit_ui.subdomain}/"} --reboot-cmd \"/run/current-system/sw/bin/atsudo /run/current-system/sw/bin/systemctl reboot\"";
         # nixos-rebuild may restart this UI while its upgrade child is still
         # finishing. Leave that child running so the replacement UI can keep
         # following its persisted PID and log.

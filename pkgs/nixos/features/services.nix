@@ -61,6 +61,8 @@ in
       rcrsync = machine-rcrsync;
     };
 
+    services.bit_ui.enable = features.healthUi.enable;
+
     services.nexus-ui = {
       advertise = features.nexus.enable;
       enable = features.nexus.enable && features.nexus.role == "hub";

@@ -62,6 +62,7 @@ with (import ../dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
       agentUi.enable = true;
       upgradeUi.enable = true;
       rcrsyncUi.enable = true;
+      healthUi.enable = true;
       nexus.enable = true;
       fileServers.enable = true;
       metrics.enable = true;

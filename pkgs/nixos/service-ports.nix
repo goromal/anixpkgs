@@ -62,6 +62,7 @@
   cozy = 6262;
   sunset = 6464;
   rcrsync_ui = 4747;
+  bit_ui = 4949;
   mail_ui = 6565;
   mavlink = {
     # Ardupilot SITL serial0 TCP server (-S -I 0 convention: 5760 + 10 * instance)

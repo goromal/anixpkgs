@@ -356,6 +356,9 @@ let
               rcrsync_ui = addDoc (
                 pySelf.callPackage ./python-packages/flasks/rcrsync_ui { pkg-src = flakeInputs.flasks; }
               );
+              bit_ui = addDoc (
+                pySelf.callPackage ./python-packages/flasks/bit_ui { pkg-src = flakeInputs.flasks; }
+              );
               self-tester-app = addDoc (
                 pySelf.callPackage ./python-packages/flasks/tester { pkg-src = flakeInputs.flasks; }
               );
@@ -524,6 +527,7 @@ rec {
   agent_ui = final.python313.pkgs.agent_ui;
   sunset = final.python313.pkgs.sunset;
   rcrsync_ui = final.python313.pkgs.rcrsync_ui;
+  bit_ui = final.python313.pkgs.bit_ui;
   self-tester-app = final.python313.pkgs.self-tester-app;
   folio-backend = final.python313.pkgs.folio-backend;
   folio-mcp = final.python313.pkgs.folio-mcp;

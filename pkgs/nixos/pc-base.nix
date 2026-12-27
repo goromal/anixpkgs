@@ -285,6 +285,7 @@ in
     ../python-packages/flasks/agent_ui/module.nix
     ../python-packages/flasks/sunset/module.nix
     ../python-packages/flasks/rcrsync_ui/module.nix
+    ../python-packages/flasks/bit_ui/module.nix
     ../python-packages/flasks/tester/module.nix
     ../python-packages/flasks/disciple/module.nix
     ../modules/launchpad/module.nix
