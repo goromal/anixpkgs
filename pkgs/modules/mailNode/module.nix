@@ -11,6 +11,11 @@ in
 {
   options.services.mailNode = {
     enable = lib.mkEnableOption "enable mail node services";
+    logDir = lib.mkOption {
+      type = lib.types.str;
+      description = "Directory for goromail's headless logs";
+      default = "${globalCfg.homeDir}/data/goromail";
+    };
   };
   config = lib.mkIf cfg.enable {
     services.postfix = {
@@ -65,7 +70,7 @@ in
         done
         if [ ! -z "$( ls -A '/var/mail/goromail/new' )" ]; then
           systemctl start ats-mailman.service
-          if grep -qi "Task entry" ${globalCfg.homeDir}/goromail/postfix.log 2>/dev/null; then
+          if grep -qi "Task entry" ${cfg.logDir}/postfix.log 2>/dev/null; then
             sleep 10
             systemctl start ats-task-migrator.service
           fi

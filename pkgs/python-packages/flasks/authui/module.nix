@@ -18,7 +18,7 @@ in
     rootDir = lib.mkOption {
       type = lib.types.str;
       description = "Root directory for the server";
-      default = "${globalCfg.homeDir}/authui";
+      default = "${globalCfg.homeDir}/data/authui";
     };
     package = lib.mkOption {
       type = lib.types.package;

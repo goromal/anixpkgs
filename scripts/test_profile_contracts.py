@@ -361,7 +361,7 @@ class ProfileContracts(unittest.TestCase):
         ats = self.snapshot(fixture("ats"))
         self.assertEqual(
             set(ats["appState"]),
-            {"disciple", "folio", "gmail", "la-quiz-web", "navidrome", "tacticald", "tester", "vikunja", "wiki"},
+            {"authui", "disciple", "folio", "gmail", "goromail", "la-quiz-web", "navidrome", "tacticald", "tester", "vikunja", "wiki"},
         )
         for name, entry in ats["appState"].items():
             self.assertEqual(
