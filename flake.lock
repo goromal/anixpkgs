@@ -102,16 +102,15 @@
     "bit-rs": {
       "flake": false,
       "locked": {
-        "lastModified": 1798386347,
+        "lastModified": 1798387580,
         "narHash": "sha256-s/ERLU/2WefXibi68KFQQBlBsj39CytpMleGFugbSSQ=",
         "owner": "goromal",
         "repo": "bit-rs",
-        "rev": "6479cbf4c1011dbb79271e8aa1e6666d695b0160",
+        "rev": "5de96b85f36184e3eee46538c02f4e3c40f278d5",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/fix/box-login-warning",
         "repo": "bit-rs",
         "type": "github"
       }
