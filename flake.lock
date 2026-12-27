@@ -19,11 +19,11 @@
     "agent-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1798181476,
-        "narHash": "sha256-p0WBORx+urp2TMY7ONN2zX3I7fmTjXBl01M0jgjze/E=",
+        "lastModified": 1798352429,
+        "narHash": "sha256-DrIYZsbXeRNM3PDXyfSyqtE0Zjqn+S1HTahCAcGHqFM=",
         "owner": "goromal",
         "repo": "agent-skills",
-        "rev": "257c3814a3d0fa56ad196c7ba0d6eadd271929f8",
+        "rev": "9f4bc896cb7bf94a0d2f8c960bf698aa06684e62",
         "type": "github"
       },
       "original": {
@@ -102,11 +102,11 @@
     "bit-rs": {
       "flake": false,
       "locked": {
-        "lastModified": 1798351852,
-        "narHash": "sha256-HDu9dfJD/AQKomRzPmqXt7/TU0vpsO9QLu5XFlPUnW4=",
+        "lastModified": 1798352661,
+        "narHash": "sha256-8kZToQWgIhl1e4UD8lSvuvtguRlemDpB97wUUCeN+qw=",
         "owner": "goromal",
         "repo": "bit-rs",
-        "rev": "9a8649e41594e598f53dda3ccf5591b43cd58136",
+        "rev": "7f469603f1ef9bd7858ad9b03690e2e3194125b5",
         "type": "github"
       },
       "original": {
@@ -485,11 +485,11 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1798351715,
-        "narHash": "sha256-2YMdrjXpMpW4MeVPEDEZPExMgKLbnh84fn52dbzO1rM=",
+        "lastModified": 1798352664,
+        "narHash": "sha256-d821g3E6NV/LjD6nEtcwAj2Dz2F81eUFW3tjsaJ2Z5k=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "a96ae68256886d8bdf9d6dc2c8b7f75eafa19482",
+        "rev": "d46e56053b76ccd922527f49a5ee97bfa01c3e73",
         "type": "github"
       },
       "original": {
