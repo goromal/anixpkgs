@@ -8,22 +8,6 @@ with (import ../../nixos/dependencies.nix).forSystem pkgs.stdenv.hostPlatform.sy
 let
   globalCfg = config.machines.base;
   cfg = config.services.metricsNode;
-  textfileDir = "/var/lib/node_exporter/textfile_collector";
-  fileMonitorScript = pkgs.writeShellScriptBin "home-dir-file-counts" ''
-    #!/usr/bin/env bash
-    mkdir -p ${textfileDir}
-    out="${textfileDir}/home_file_counts.prom"
-    tmp="$(mktemp)"
-
-    for dir in "$HOME"/*/; do
-      count=$(find "$dir" -type f | wc -l)
-      name=$(basename "$dir")
-      echo "home_dir_file_count{dir=\"$name\"} $count" >> "$tmp"
-    done
-
-    mv "$tmp" "$out"
-    chmod 644 "$out"
-  '';
   dashboardConstants = import ./panels.nix;
   grafana-dash = "${anixpkgs.grafana_dash}/bin/grafana_dash";
 
@@ -289,27 +273,6 @@ in
     #     busiest log stream on an orchestrator host.
     services.metricsNode.panels = [
       {
-        kind = "timeseries";
-        title = "Home directory file counts (not backup status)";
-        description = ''
-          Recursive regular-file counts under each non-hidden top-level home
-          directory, collected hourly. Labels are paths relative to home.
-          Top-level hidden directories (such as ~/.config/ and ~/.local/) and
-          files directly in home are omitted. Counts include nested hidden files.
-
-          The table shows the last recorded count in the selected time range,
-          which can be stale if collection stops. Click a directory name to
-          isolate its trend; click the value column header to sort the table.
-          An unchanged count does not mean the files are unchanged, synced,
-          tracked by Git, or backed up.
-        '';
-        metric = "home_dir_file_count";
-        legend = "~/{{dir}}/";
-        showLatestValues = true;
-        group = "Host";
-        width = 24;
-      }
-      {
         kind = "logs";
         title = "authm Logs";
         tag = "authm";
@@ -320,6 +283,23 @@ in
         title = "orchestrator Logs";
         tag = "orchestrator";
         group = "Job Logs";
+      }
+    ]
+    ++ lib.optionals config.services.bitd.enable [
+      {
+        kind = "timeseries";
+        title = "Health checks (0 passed, 1 warning, 2 failed)";
+        description = ''
+          State of every bitd health check that has finished a run. Open the
+          machine's Health dialog in Nexus, or run bitctl, for what is wrong
+          and how to fix it. A check named sync_<directory> warns when that
+          directory differs from its cloud copy.
+        '';
+        metric = "bitd_check_state";
+        legend = "{{check}}";
+        showLatestValues = true;
+        group = "Host";
+        width = 24;
       }
     ]
     ++ lib.optionals usageCfg.isHub [
@@ -363,6 +343,8 @@ in
         }) job.logTags
       ) config.machines.features.orchestrator.jobs
     );
+
+    services.bitd.statsdPort = service-ports.statsd;
 
     # Register Grafana in the web services landing page
     machines.base.webServices = [
@@ -578,23 +560,6 @@ in
       RestartSec = lib.mkForce "5s";
     };
 
-    systemd.services.homeDirFileCounts = {
-      description = "Generate file counts per home subdirectory";
-      serviceConfig = {
-        Type = "oneshot";
-        ExecStart = "${fileMonitorScript}/bin/home-dir-file-counts";
-        Environment = "HOME=${globalCfg.homeDir}";
-      };
-    };
-    systemd.timers.homeDirFileCounts = {
-      description = "Run homeDirFileCounts every 60 minutes";
-      wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnBootSec = "1m";
-        OnUnitActiveSec = "60m";
-      };
-    };
-
     # Check health with
     # curl -s http://localhost:9001/api/v1/targets | jq '.data.activeTargets[] | {scrapeUrl, lastScrape, health, lastError}'
     services.prometheus = {
@@ -645,7 +610,6 @@ in
       exporters.node = {
         enable = true;
         port = service-ports.node-exporter;
-        extraFlags = [ "--collector.textfile.directory=${textfileDir}" ];
       };
     };
 
@@ -657,12 +621,6 @@ in
       nixPackage = config.nix.package;
       port = service-ports.nix-exporter;
     };
-
-    # Only the node_exporter textfile collector needs a managed directory now;
-    # dashboards live in the Nix store, which is already world-readable.
-    systemd.tmpfiles.rules = [
-      "d ${textfileDir} 0755 node-exporter node-exporter -"
-    ];
 
     services.grafana = {
       enable = true;

@@ -38,11 +38,6 @@ with (import ../dependencies.nix).forSystem pkgs.stdenv.hostPlatform.system;
           dirname = "notes-wiki";
           excludes = [ "/public_html/data/cache/**" ];
         }
-        {
-          name = "documents";
-          cloudname = "drive:Documents";
-          dirname = "Documents";
-        }
       ];
     };
     services.bitd.checks = [ "cloud_quota" ];

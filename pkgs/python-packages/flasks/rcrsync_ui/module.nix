@@ -9,10 +9,17 @@ let
   globalCfg = config.machines.base;
   cfg = config.services.rcrsync_ui;
   uiConfig = pkgs.writeText "rcrsync-ui.json" (
-    builtins.toJSON {
-      home_dir = globalCfg.homeDir;
-      dirs = map (d: { inherit (d) name cloudname dirname; }) globalCfg.cloudDirs;
-    }
+    builtins.toJSON (
+      {
+        home_dir = globalCfg.homeDir;
+        dirs = map (d: { inherit (d) name cloudname dirname; }) globalCfg.cloudDirs;
+      }
+      // lib.optionalAttrs (lib.elem "home_coverage" config.services.bitd.checks) {
+        coverage = {
+          inherit (config.services.bitd.plugins.home_coverage.settings) ignore ignore_file;
+        };
+      }
+    )
   );
 in
 {

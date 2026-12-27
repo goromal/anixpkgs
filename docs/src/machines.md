@@ -215,6 +215,12 @@ Each entry is stored at `<cloudDir>/<subdir>` (default `data/<name>`, so `box:da
 - **`<name>-backup`**, an orchestrator job (midnight by default; `schedule` changes it). It refuses to run until the marker exists, so a fresh machine cannot overwrite a good backup with an app's empty first-start state. It uploads a consistent `sqlite3 .backup` snapshot of each database. State that lives outside the rcrsync directory (`liveDir` such as `/var/lib/vikunja`, limited to `include` paths) is staged into it first.
 - bitd targets: `backup_freshness` fails when a backup is more than 36 h old, and the `restore_drill` regression (`bitctl run restore_drill --wait`) downloads every database backup and checks its integrity.
 
+### Cloud Directory Drift
+
+Each `machines.base.cloudDirs` entry gets a bitd health check, `sync_<name>`, that compares it with the cloud every 30 minutes, or every 6 hours for Box, whose request limit a frequent check would use up. It warns (yellow in bitctl and Nexus) when the two differ, naming the files and the `rcrsync` command that loses nothing, if there is one. It never transfers anything. Set `syncCheck = false` for a directory that is not meant to match as a whole, and list the parts that are in `syncCheckSubdirs`; each becomes its own check.
+
+`home_coverage` warns about files in the home directory that no `cloudDirs` entry covers, totalled per top-level entry. Paths that are fine to lose or kept safe elsewhere go in the machine's ignore list, `~/configs/home-coverage/<hostname>/ignore.txt` (one path per line, relative to the home directory). Edit it in that machine's RCRSync UI, which also pushes it to the cloud; the check rereads it on every run, so nothing needs redeploying. `services.bitd.plugins.home_coverage.settings.ignore` holds the entries every machine shares (default: `dev` and `sources`).
+
 ### Setting up a new machine
 
 Restores run by themselves once `~/.config/rclone/rclone.conf` exists: before that they fail, holding their apps back, and `anix-state-retry.path` starts them (and the apps) as soon as `anix-init` writes the config. `anix-init` itself never deletes an existing directory; `rcrsync init` only adds the cloud files a directory is missing.

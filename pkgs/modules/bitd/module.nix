@@ -24,24 +24,29 @@ let
   known = builtins.attrNames cfg.plugins;
   selected = lib.unique cfg.checks;
   valid = builtins.filter (name: builtins.hasAttr name cfg.plugins) selected;
-  configuration = json.generate "bitd.json" {
-    listen = "127.0.0.1:${toString cfg.port}";
-    checks = map (
-      name:
-      let
-        plugin = cfg.plugins.${name};
-      in
-      {
-        inherit name;
-        inherit (plugin) kind command;
-        timeout_ms = plugin.timeoutMs;
-        config = plugin.settings;
-      }
-      // lib.optionalAttrs (plugin.kind == "health") { rate_hz = plugin.rateHz; }
-      // lib.optionalAttrs plugin.exclusive { exclusive = true; }
-      // lib.optionalAttrs (plugin.failAfter > 1) { fail_after = plugin.failAfter; }
-    ) valid;
-  };
+  configuration = json.generate "bitd.json" (
+    {
+      listen = "127.0.0.1:${toString cfg.port}";
+      checks = map (
+        name:
+        let
+          plugin = cfg.plugins.${name};
+        in
+        {
+          inherit name;
+          inherit (plugin) kind command;
+          timeout_ms = plugin.timeoutMs;
+          config = plugin.settings;
+        }
+        // lib.optionalAttrs (plugin.kind == "health") { rate_hz = plugin.rateHz; }
+        // lib.optionalAttrs plugin.exclusive { exclusive = true; }
+        // lib.optionalAttrs (plugin.failAfter > 1) { fail_after = plugin.failAfter; }
+      ) valid;
+    }
+    // lib.optionalAttrs (cfg.statsdPort != null) {
+      statsd = "127.0.0.1:${toString cfg.statsdPort}";
+    }
+  );
 in
 {
   options.services.bitd = {
@@ -54,6 +59,11 @@ in
     port = lib.mkOption {
       type = lib.types.port;
       default = ports.bitd;
+    };
+    statsdPort = lib.mkOption {
+      type = lib.types.nullOr lib.types.port;
+      default = null;
+      description = "Local statsd port that receives each health check's state as the gauge bitd_check_state.";
     };
     user = lib.mkOption {
       type = lib.types.str;
@@ -384,7 +394,7 @@ in
         ProtectSystem = "strict";
         ProtectHome = "read-only";
         ReadWritePaths = map (path: "-${path}") (
-          lib.concatMap (name: cfg.plugins.${name}.writablePaths) valid
+          lib.unique (lib.concatMap (name: cfg.plugins.${name}.writablePaths) valid)
         );
         PrivateTmp = true;
         StandardOutput = "journal";

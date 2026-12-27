@@ -206,6 +206,16 @@ in
               default = [ ];
               description = "rclone --exclude patterns, relative to the dir root, applied to every rcrsync operation";
             };
+            syncCheck = lib.mkOption {
+              type = lib.types.bool;
+              default = true;
+              description = "Whether bitd warns when the whole directory differs from the cloud (check sync_<name>).";
+            };
+            syncCheckSubdirs = lib.mkOption {
+              type = lib.types.listOf lib.types.str;
+              default = [ ];
+              description = "Subdirectories bitd compares with the cloud one by one (checks sync_<name>_<subdir>), for a directory that is only partly synced.";
+            };
           };
         }
       );
@@ -228,6 +238,7 @@ in
     ./installation-base.nix
     ./features/options.nix
     ./app-state.nix
+    ./cloud-sync-checks.nix
     ./features/services.nix
     ./features/notebooks.nix
     ./features/orchestrator.nix
