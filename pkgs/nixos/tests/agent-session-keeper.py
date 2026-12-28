@@ -79,7 +79,7 @@ os.execv(os.environ["KEEPER_RUN"], [os.environ["KEEPER_RUN"], sys.argv[2]])
         self.record = self.state / (self.name + ".json")
         args = ["new-session", "-d", "-s", self.name,
                 "-e", "AGENT_FORK_ID=" + SOURCE, "-e", "AGENT_FORK_PARENT=main",
-                "-e", "AGENT_FORK_TITLE=Costs", "-e", "AGENT_FORK_PROMPT=Explore costs"]
+                "-e", "AGENT_FORK_TITLE=Costs\\;", "-e", "AGENT_FORK_PROMPT=Explore costs"]
         if fail:
             args += ["-e", "TEST_FAIL=1"]
         self.tmux(*args, self.launcher, str(self.root), agent)
@@ -91,6 +91,7 @@ os.execv(os.environ["KEEPER_RUN"], [os.environ["KEEPER_RUN"], sys.argv[2]])
                 record = self.wait_for(lambda: json.loads(self.record.read_text()))
                 self.assertEqual(record["agent_id"], CHILD)
                 self.assertEqual(record["options"]["@parent"], "main")
+                self.assertEqual(record["options"]["@title"], "Costs;")
                 self.assertEqual(record["options"]["@fork_state"], "ready")
                 call = json.loads((self.root / "calls.jsonl").read_text().splitlines()[-1])
                 if agent == "claude":
@@ -105,6 +106,8 @@ os.execv(os.environ["KEEPER_RUN"], [os.environ["KEEPER_RUN"], sys.argv[2]])
                 call = json.loads((self.root / "calls.jsonl").read_text().splitlines()[-1])
                 self.assertEqual(call[:2], ["--resume" if agent == "claude" else "resume", CHILD])
                 self.assertNotIn("--fork-session", call)
+                title = lambda: self.tmux("show-option", "-v", "-t", self.name, "@title").stdout.strip()
+                self.wait_for(lambda: title() == "Costs;")
                 self.assertNotIn(SOURCE, call)
                 self.tmux("kill-session", "-t", self.name)
                 self.record.unlink(missing_ok=True)

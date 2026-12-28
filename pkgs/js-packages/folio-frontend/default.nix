@@ -1,6 +1,7 @@
 {
   buildNpmPackage,
   pkg-src,
+  agent-shared-src,
 }:
 buildNpmPackage {
   pname = "folio-frontend";
@@ -10,6 +11,25 @@ buildNpmPackage {
   # Deps are pinned by the committed package-lock.json; the generated
   # schema.d.ts / openapi.json are committed too, so the build needs no backend.
   npmDepsHash = "sha256-IY945uFHCjGnhvFz3X147o86wGptN6oJrPYhxbzXq30=";
+
+  # The agent terminal code is owned by flasks/shared. Folio commits a copy for
+  # standalone development; always ship the current version, so a flasks fix
+  # reaches Folio without being ported.
+  postPatch = ''
+    for f in src/agent/shared/*.js; do
+      new="${agent-shared-src}/$(basename "$f")"
+      cmp "$new" "$f" || echo "folio's copy of $(basename "$f") is behind flasks; run: npm run sync-shared"
+      cp "$new" "$f"
+    done
+  '';
+
+  # Folio's own tests must pass against the flasks version it is built with.
+  doCheck = true;
+  checkPhase = ''
+    runHook preCheck
+    npx vitest run src/agent
+    runHook postCheck
+  '';
 
   # `npm run build` = `tsc -b && vite build` -> dist/ (static SPA assets).
   installPhase = ''
