@@ -90,7 +90,10 @@ let
       fork_parent="''${AGENT_FORK_PARENT:-}"
       fork_title="''${AGENT_FORK_TITLE:-}"
       strict_resume="''${AGENT_STRICT_RESUME:-}"
-      unset AGENT_FORK_ID AGENT_FORK_PROMPT AGENT_FORK_PARENT AGENT_FORK_TITLE AGENT_STRICT_RESUME
+      # Opening message of a new conversation. Not recorded: a restore resumes the
+      # conversation that already contains it.
+      start_prompt="''${AGENT_START_PROMPT:-}"
+      unset AGENT_FORK_ID AGENT_FORK_PROMPT AGENT_FORK_PARENT AGENT_FORK_TITLE AGENT_STRICT_RESUME AGENT_START_PROMPT
       session_args="''${AGENT_SESSION_ARGS:-}"
       unset AGENT_SESSION_ARGS
 
@@ -102,6 +105,8 @@ let
       name="$(tmux display-message -p -t "$TMUX_PANE" '#{session_name}')"
       if [ -n "$fork_id" ]; then
         tmux set-option -t "$name" @parent "$fork_parent"
+        # tmux reads a trailing ";" on an argument as a command separator.
+        [[ "$fork_title" != *\; ]] || fork_title="''${fork_title%;}\\;"
         tmux set-option -t "$name" @title "$fork_title"
         tmux set-option -t "$name" @fork_state starting
       fi
@@ -148,6 +153,8 @@ let
         esac
         if [ -n "$fork_id" ]; then
           cmd+=("$fork_prompt")
+        elif [ -n "$start_prompt" ] && [ -z "$1" ]; then
+          cmd+=("$start_prompt")
         fi
       }
 
@@ -311,7 +318,10 @@ let
           continue
         fi
         while IFS= read -r opt; do
-          tmux -L "$socket" set-option -t "$name" "$opt" "$(jq -r --arg k "$opt" '.options[$k]' <<<"$rec")" || true
+          val="$(jq -r --arg k "$opt" '.options[$k]' <<<"$rec")"
+          # tmux reads a trailing ";" on an argument as a command separator.
+          [[ "$val" != *\; ]] || val="''${val%;}\\;"
+          tmux -L "$socket" set-option -t "$name" "$opt" "$val" || true
         done < <(jq -r '.options // {} | keys[]' <<<"$rec")
         echo "agent-session-restore: restored $name''${id:+ (resuming $id)}"
         # Stagger launches: each agent costs ~1 GB once up.

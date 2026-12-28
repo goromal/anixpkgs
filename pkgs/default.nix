@@ -532,7 +532,14 @@ rec {
   folio-backend = final.python313.pkgs.folio-backend;
   folio-mcp = final.python313.pkgs.folio-mcp;
   folio-frontend = addDoc (
-    final.callPackage ./js-packages/folio-frontend { pkg-src = flakeInputs.folio; }
+    final.callPackage ./js-packages/folio-frontend {
+      pkg-src = flakeInputs.folio;
+      # Its own store path, so other flasks changes don't rebuild the frontend.
+      agent-shared-src = builtins.path {
+        name = "flasks-agent-shared";
+        path = "${flakeInputs.flasks}/shared";
+      };
+    }
   );
   folio-desktop = addDoc (
     final.callPackage ./js-packages/folio-desktop {

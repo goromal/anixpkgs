@@ -19,12 +19,11 @@ buildPythonPackage rec {
   src = "${pkg-src}/assistant_ui";
   prePatch = ''
     # The source symlinks the shared JS to ../../shared, which is outside src.
-    cp --remove-destination ${pkg-src}/shared/agent_composer.js static/agent_composer.js
-    cp --remove-destination ${pkg-src}/shared/agent_terminal.js static/agent_terminal.js
+    cp --remove-destination ${pkg-src}/shared/*.js static/
     mkdir -p $out/${pythonLibDir}/templates
     cp main.html $out/${pythonLibDir}/templates/main.html
     mkdir -p $out/${pythonLibDir}/static
-    cp assistant.js assistant.css static/agent_composer.js static/agent_terminal.js $out/${pythonLibDir}/static/
+    cp assistant.js assistant.css static/*.js $out/${pythonLibDir}/static/
   '';
   propagatedBuildInputs = [
     flask
