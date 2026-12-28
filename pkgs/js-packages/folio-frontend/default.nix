@@ -9,7 +9,7 @@ buildNpmPackage {
 
   # Deps are pinned by the committed package-lock.json; the generated
   # schema.d.ts / openapi.json are committed too, so the build needs no backend.
-  npmDepsHash = "sha256-WUQ7IltSEIzWGwqt2Bz2Dq8VKq1e4oN9Qsw5ma7K+7k=";
+  npmDepsHash = "sha256-IY945uFHCjGnhvFz3X147o86wGptN6oJrPYhxbzXq30=";
 
   # `npm run build` = `tsc -b && vite build` -> dist/ (static SPA assets).
   installPhase = ''
