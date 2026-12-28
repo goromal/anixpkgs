@@ -51,16 +51,15 @@
     "anixdata": {
       "flake": false,
       "locked": {
-        "lastModified": 1798440688,
+        "lastModified": 1798441944,
         "narHash": "sha256-s/gsRfg16r7x7Ldt3abH721usDywt1yN+CirWD1xkH4=",
         "owner": "goromal",
         "repo": "anixdata",
-        "rev": "998c1029e3c2f2514439b7706f752c1ce23f2a39",
+        "rev": "7a1beaae537308774426bc556dc986ab7df8a7c8",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/wallpaper-coastal-sunset",
         "repo": "anixdata",
         "type": "github"
       }
