@@ -502,16 +502,16 @@
     "folio": {
       "flake": false,
       "locked": {
-        "lastModified": 1798438117,
+        "lastModified": 1798439183,
         "narHash": "sha256-aAGZnozmhLCp9aQRpP2KmmxR1q+KTMLOrH4z4BDR+k8=",
         "owner": "goromal",
         "repo": "folio",
-        "rev": "6f7e1adbaedee43b3f49e9a4540b1fc2957d9a09",
+        "rev": "3838fac25da0816625ed9e464b85fd52e8dfc14c",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/reader-fonts",
+        "ref": "refs/heads/main",
         "repo": "folio",
         "type": "github"
       }
