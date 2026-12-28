@@ -485,16 +485,16 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1798492316,
-        "narHash": "sha256-fehAmqN3XOQpC2IKBWdHMbRvahRlQ0a7USlEcMljhxA=",
+        "lastModified": 1798493641,
+        "narHash": "sha256-rUWZeq0l7XGp9lyVPa6wzu6y0hvVPqAhitYUwliyS88=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "849897dfb1c0fac6d6b1bf18d47203fce9911eb8",
+        "rev": "8fccf0ff2ec77cf08b1b8d1268988ad8147ed73d",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/master",
+        "ref": "refs/heads/dev/cozy-queue-thumbnails",
         "repo": "flasks",
         "type": "github"
       }
