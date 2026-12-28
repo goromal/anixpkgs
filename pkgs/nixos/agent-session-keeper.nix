@@ -90,7 +90,10 @@ let
       fork_parent="''${AGENT_FORK_PARENT:-}"
       fork_title="''${AGENT_FORK_TITLE:-}"
       strict_resume="''${AGENT_STRICT_RESUME:-}"
-      unset AGENT_FORK_ID AGENT_FORK_PROMPT AGENT_FORK_PARENT AGENT_FORK_TITLE AGENT_STRICT_RESUME
+      # Opening message of a new conversation. Not recorded: a restore resumes the
+      # conversation that already contains it.
+      start_prompt="''${AGENT_START_PROMPT:-}"
+      unset AGENT_FORK_ID AGENT_FORK_PROMPT AGENT_FORK_PARENT AGENT_FORK_TITLE AGENT_STRICT_RESUME AGENT_START_PROMPT
       session_args="''${AGENT_SESSION_ARGS:-}"
       unset AGENT_SESSION_ARGS
 
@@ -148,6 +151,8 @@ let
         esac
         if [ -n "$fork_id" ]; then
           cmd+=("$fork_prompt")
+        elif [ -n "$start_prompt" ] && [ -z "$1" ]; then
+          cmd+=("$start_prompt")
         fi
       }
 

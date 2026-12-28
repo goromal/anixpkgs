@@ -502,16 +502,16 @@
     "folio": {
       "flake": false,
       "locked": {
-        "lastModified": 1798439183,
-        "narHash": "sha256-aAGZnozmhLCp9aQRpP2KmmxR1q+KTMLOrH4z4BDR+k8=",
+        "lastModified": 1798484693,
+        "narHash": "sha256-+NByjwMTeTJJibvFm85XBUsX2rSWEdS9dZ3GSwGmbKI=",
         "owner": "goromal",
         "repo": "folio",
-        "rev": "3838fac25da0816625ed9e464b85fd52e8dfc14c",
+        "rev": "d459334ca846826dabca639a3be2c7ae21ee12a3",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/main",
+        "ref": "refs/heads/dev/folio-sessions",
         "repo": "folio",
         "type": "github"
       }
