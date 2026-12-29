@@ -21,7 +21,7 @@
     # llm-agents' as upstream wires them, so the build is identical to the
     # floating lock.
     bun2nix.url = "github:Mic92/bun2nix/3dd3c3385f34f20f597bb284916f5691c17e6cc5";
-    bun2nix.inputs.nixpkgs.follows = "llm-agents/nixpkgs";
+    bun2nix.inputs.nixpkgs.follows = "llm-agents/nixpkgs"; 
     bun2nix.inputs.flake-parts.follows = "llm-agents/flake-parts";
     bun2nix.inputs.systems.follows = "llm-agents/systems";
 
