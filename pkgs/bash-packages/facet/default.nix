@@ -13,6 +13,7 @@
   gtk3,
   gtk4,
   nordic,
+  nordzy-icon-theme,
   grim,
   jq,
   libnotify,
@@ -76,8 +77,8 @@ stdenvNoCC.mkDerivation {
     # The Facet-cursors-* pointer themes, rendered from cursor/make_cursor.py, with
     # the other shapes copied from Adwaita so each theme is self-contained.
     python3 cursor/make_cursor.py $out/share/icons ${adwaita-icon-theme}/share/icons/Adwaita/cursors
-    # The system's GTK theme in facet's green and red, and as it is for cyan.
-    python3 gtk/recolor.py ${nordic}/share/themes/Nordic $out/share/themes
+    # The system's GTK theme and folder icons in facet's colors; for cyan, as they are.
+    python3 gtk/recolor.py ${nordic}/share/themes/Nordic ${nordzy-icon-theme}/share/icons/Nordzy $out/share
     ln -s ${nordic}/share/themes/Nordic $out/share/themes/Facet-cyan
     install -Dm755 bin/facet $out/bin/facet
     # Files finds its extensions in the system profile.
