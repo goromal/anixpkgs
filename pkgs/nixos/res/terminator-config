@@ -2,6 +2,7 @@
     suppress_multiple_term_dialog = True
     borderless = False
     handle_size = 4
+    enabled_plugins = LaunchpadBugURLHandler, LaunchpadCodeURLHandler, APTURLHandler, FacetTheme
 [keybindings]
     broadcast_all = <Alt>a
     broadcast_off = <Alt>o

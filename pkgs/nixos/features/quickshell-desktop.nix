@@ -39,6 +39,10 @@ in
       @import url("file://${config.users.users.andrew.home}/.local/state/facet/gtk4-menus.css");
     '';
 
+    # Terminal colors in the Facet session (enabled in res/terminator-config).
+    home-manager.users.andrew.home.file.".config/terminator/plugins/facet.py".source =
+      "${anixpkgs.facet}/share/facet/terminator/facet.py";
+
     environment.systemPackages = [
       anixpkgs.facet
       pkgs.brightnessctl
