@@ -48,8 +48,8 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
     mkdir -p $out/share/facet $out/share/wayland-sessions
     cp -r shell hypr gtk lib $out/share/facet/
-    # The Facet-cursors pointer theme, rendered from cursor/make_cursor.py, with
-    # the other shapes copied from Adwaita so the theme is self-contained.
+    # The Facet-cursors-* pointer themes, rendered from cursor/make_cursor.py, with
+    # the other shapes copied from Adwaita so each theme is self-contained.
     python3 cursor/make_cursor.py $out/share/icons ${adwaita-icon-theme}/share/icons/Adwaita/cursors
     install -Dm755 bin/facet $out/bin/facet
     # Facet-only "Settings" launcher (GNOME Settings run as if under GNOME).
