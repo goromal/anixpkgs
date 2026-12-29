@@ -16,11 +16,15 @@ checkout to iterate on the shell with live reload.
 usage: facet <command> [args]
 
   session          start Hyprland with the facet config (used by the login session)
-  run [DIR]        (re)start the shell from DIR (default: /nix/store/zycs448yhqaic058mdrv5cap0xw78mnz-facet-0.1.0/share/facet/shell)
+  run [DIR]        (re)start the shell from DIR (default: /nix/store/lnlsyg5syrwq5hx99cld4swhv0k3kjzx-facet-0.1.0/share/facet/shell)
   dev [DIR]        like run, but from a checkout; edits to its QML reload live
                    (default: ./shell if present)
   restart          restart the shell from the directory it last ran from
   kill             stop the shell
+  theme [NAME]     switch the color theme: cyan, green, red, gold or white (default: the next one).
+                   Kept across logins
+  wallpaper [N]    show wallpaper N of those 'wallpaper-regen --list' names (default:
+                   render the current one again); kept across logins
   portals          restart the desktop portals for this session (run at login)
   windows save     remember the open windows (the bar's capture button), replacing
                    what was remembered before
