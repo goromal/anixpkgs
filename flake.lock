@@ -327,16 +327,15 @@
     "facet": {
       "flake": false,
       "locked": {
-        "lastModified": 1798519732,
+        "lastModified": 1798522438,
         "narHash": "sha256-DQ84gsVRO0M+RrcpoWBENegUfUzwHsbQllT8KRRZzDY=",
         "owner": "goromal",
         "repo": "facet",
-        "rev": "75d85f4ed81a67930b9b7b8ceb88996ed7e9f693",
+        "rev": "20d61fc3a8b224ad421e7c71ef9004aec7001daa",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/theme-switch",
         "repo": "facet",
         "type": "github"
       }
