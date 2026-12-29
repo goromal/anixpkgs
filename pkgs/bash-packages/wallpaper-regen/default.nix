@@ -1,4 +1,5 @@
 {
+  runCommand,
   writeShellScriptBin,
   imagemagick,
   pkgData,
@@ -9,14 +10,40 @@ let
   minWpIdx = pkgData.img.wallpapers.minWallpaperIdx;
   maxWpIdx = pkgData.img.wallpapers.maxWallpaperIdx;
 
+  # Small previews for wallpaper pickers, cropped like the real thing.
+  thumbnails = runCommand "wallpaper-thumbnails" { nativeBuildInputs = [ imagemagick ]; } ''
+    mkdir $out
+    ${builtins.concatStringsSep "\n" (
+      builtins.genList (
+        i:
+        let
+          idx = toString (i + 1);
+        in
+        "magick ${
+          pkgData.img.wallpapers."wallpaper${idx}".data
+        } -resize 416x234^ -gravity west -extent 416x234 -strip -quality 85 $out/${idx}.jpg"
+      ) maxWpIdx
+    )}
+  '';
+
   script = writeShellScriptBin "wallpaper-regen" ''
     set -euo pipefail
 
-    # Generate random wallpaper index
-    RANDOM_IDX=$((${toString minWpIdx} + RANDOM % ${toString maxWpIdx}))
+    # wallpaper-regen                 random wallpaper to ~/.background-image
+    # wallpaper-regen INDEX OUTPUT    that wallpaper to OUTPUT
+    # wallpaper-regen --list          "INDEX<TAB>THUMBNAIL" for each wallpaper
+    if [[ "''${1:-}" == --list ]]; then
+      for ((i = ${toString minWpIdx}; i <= ${toString maxWpIdx}; i++)); do
+        printf '%s\t%s\n' "$i" "${thumbnails}/$i.jpg"
+      done
+      exit 0
+    fi
 
-    # Determine source image based on random index
-    case $RANDOM_IDX in
+    # Use the given index, or a random one
+    IDX=''${1:-$((${toString minWpIdx} + RANDOM % ${toString maxWpIdx}))}
+
+    # Determine source image based on the index
+    case $IDX in
       ${builtins.concatStringsSep "\n" (
         builtins.genList (
           i:
@@ -26,6 +53,7 @@ let
           "  ${toString idx}) SOURCE_IMAGE=\"${pkgData.img.wallpapers."wallpaper${toString idx}".data}\" ;;"
         ) maxWpIdx
       )}
+      *) echo "wallpaper-regen: no wallpaper '$IDX'" >&2; exit 1 ;;
     esac
 
     # Parse screen resolution
@@ -47,7 +75,7 @@ let
     ANIX_Y=$((HEIGHT - ANIX_H))
 
     # Output path
-    OUTPUT="$HOME/.background-image"
+    OUTPUT="''${2:-$HOME/.background-image}"
     TEMP_OUTPUT="$OUTPUT.tmp"
 
     # Generate wallpaper
@@ -59,12 +87,12 @@ let
       \( ${pkgData.img.anix-logo-white-bmp.data} -resize ''${ANIX_W}x''${ANIX_H}! \) \
         -geometry +''${ANIX_X}+''${ANIX_Y} -composite \
       -draw "text ''${LABEL_X},''${LABEL_Y} \"${label}\"" \
-      "$TEMP_OUTPUT"
+      "png:$TEMP_OUTPUT"
 
     # Atomically replace the wallpaper
     mv "$TEMP_OUTPUT" "$OUTPUT"
 
-    echo "Wallpaper regenerated (index: $RANDOM_IDX)"
+    echo "Wallpaper regenerated (index: $IDX)"
   '';
 in
 script

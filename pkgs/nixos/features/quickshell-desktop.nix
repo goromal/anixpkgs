@@ -30,14 +30,18 @@ in
     # Facet is the default session; GNOME stays available at the login screen.
     services.displayManager.defaultSession = lib.mkDefault "facet";
 
-    # GTK 3/4 menus in the Facet session: `facet session` creates these files at
-    # login and removes them at logout, so GNOME keeps its own menus.
+    # GTK 3/4 colors in the Facet session: `facet session` creates these files at
+    # login and removes them at logout, so GNOME keeps its own look.
     home-manager.users.andrew.gtk.gtk3.extraCss = ''
       @import url("file://${config.users.users.andrew.home}/.local/state/facet/gtk3-menus.css");
     '';
     home-manager.users.andrew.gtk.gtk4.extraCss = ''
       @import url("file://${config.users.users.andrew.home}/.local/state/facet/gtk4-menus.css");
     '';
+
+    # Terminal colors in the Facet session (enabled in res/terminator-config).
+    home-manager.users.andrew.home.file.".config/terminator/plugins/facet.py".source =
+      "${anixpkgs.facet}/share/facet/terminator/facet.py";
 
     environment.systemPackages = [
       anixpkgs.facet

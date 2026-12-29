@@ -105,6 +105,7 @@ in
   home.packages =
     with pkgs;
     [
+      wallpaper-regen
       typora
       terminator
       anixpkgs.getres
