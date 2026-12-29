@@ -26,11 +26,6 @@ in
           dirname = "secrets";
         }
         {
-          name = "games";
-          cloudname = "dropbox:games";
-          dirname = "games";
-        }
-        {
           name = "data";
           cloudname = "box:data";
           dirname = "data";
