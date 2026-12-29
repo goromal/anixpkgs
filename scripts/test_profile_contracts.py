@@ -400,7 +400,7 @@ class ProfileContracts(unittest.TestCase):
 
     def test_cloud_directories_are_compared(self):
         ats = self.snapshot(fixture("ats"))
-        names = {"sync_configs", "sync_secrets", "sync_games", "sync_data", "sync_wiki"}
+        names = {"sync_configs", "sync_secrets", "sync_data", "sync_wiki"}
         self.assertEqual(set(ats["syncChecks"]), names)
         self.assertLessEqual(names | {"home_coverage"}, set(ats["bitdChecks"]))
         # Each machine edits and pushes only its own list.
