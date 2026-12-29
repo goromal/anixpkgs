@@ -48,34 +48,16 @@ jobs:
         else
           echo "release=none" >> "$GITHUB_OUTPUT"
         fi
-  bump-version:
-    name: Version Bump
+  release:
+    name: Bump, Generate Docs, and Tag
     needs: resolve
     if: ${{ needs.resolve.outputs.run == 'true' }}
     runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v5
-      with:
-        ref: master
-        ssh-key: ${{ secrets.ANIXBOT_DEPLOY_KEY }}
-    - env:
-        RELEASE: ${{ needs.resolve.outputs.release }}
-      run: |
-        git config user.name "goromal (bot)"
-        git config user.email "goromal.bot@gmail.com"
-        git checkout master
-        if [[ "$RELEASE" != "none" ]]; then
-            python scripts/increment_anix.py "$RELEASE"
-            git pull origin master
-            git add .
-            git commit -m "Bump $RELEASE ANIX_VERSION -> $(cat ANIX_VERSION)"
-            git push origin master
-        fi
-  generate-docs:
-    name: Generate Docs
-    needs: [resolve, bump-version]
-    if: ${{ needs.resolve.outputs.run == 'true' }}
-    runs-on: ubuntu-latest
+    # The version is read from master at checkout and pushed only once the docs
+    # are built, so releases must not overlap.
+    concurrency:
+      group: release-master
+      cancel-in-progress: false
     steps:
     - uses: actions/checkout@v5
       with:
@@ -88,24 +70,40 @@ jobs:
       with:
         name: github-public
         authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
-    - run: |
+    # Master must never carry a version whose tag does not exist yet: generated
+    # shells (and the regression tests) fetch the v$ANIX_VERSION tarball. Push
+    # the bump, docs, and tag together.
+    - env:
+        RELEASE: ${{ needs.resolve.outputs.release }}
+      run: |
         git config user.name "goromal (bot)"
         git config user.email "goromal.bot@gmail.com"
         git checkout master
-        git pull origin master
+        if [[ "$RELEASE" != "none" ]]; then
+          python scripts/increment_anix.py "$RELEASE"
+          git add ANIX_VERSION
+          git commit -m "Bump $RELEASE ANIX_VERSION -> $(cat ANIX_VERSION)"
+        fi
         NIXPKGS_ALLOW_UNFREE=1 python scripts/generate_docs.py
         num_changes=$(git status --porcelain=v1 2>/dev/null | wc -l)
         if [[ $num_changes -ge 1 ]]; then
           echo "Committing changes to $num_changes docs"
           git add .
           git commit -m "Generate updated docs"
-          git push origin master
         else
           echo "No docs changes to commit"
         fi
+        git pull --rebase origin master
+        refs=(master)
+        if [[ "$RELEASE" != "none" ]]; then
+          tag="v$(cat ANIX_VERSION)"
+          git tag "$tag" HEAD
+          refs+=("refs/tags/$tag")
+        fi
+        git push --atomic origin "${refs[@]}"
   publish-docs:
     name: Publish Docs
-    needs: [resolve, generate-docs]
+    needs: [resolve, release]
     if: ${{ needs.resolve.outputs.run == 'true' }}
     runs-on: ubuntu-latest
     permissions:
@@ -143,20 +141,3 @@ jobs:
         git add .
         git commit -m "Deploy $GITHUB_SHA to gh-pages"
         git push --force --set-upstream origin gh-pages
-  tag-release:
-    name: Tag Release
-    needs: [resolve, generate-docs]
-    if: ${{ needs.resolve.outputs.run == 'true' && needs.resolve.outputs.release != 'none' }}
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v5
-      with:
-        ref: master
-        ssh-key: ${{ secrets.ANIXBOT_DEPLOY_KEY }}
-    - run: |
-        git config user.name "goromal (bot)"
-        git config user.email "goromal.bot@gmail.com"
-        git checkout master
-        git pull origin master
-        git tag v$(cat ANIX_VERSION) HEAD
-        git push --tags
