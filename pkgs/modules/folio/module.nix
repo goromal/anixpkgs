@@ -134,27 +134,70 @@ in
       };
     };
 
-    # No --check-origin here (unlike agent-ui on :443): folio runs on a
-    # non-default port, so the browser Origin carries ":6869" while nginx
-    # forwards Host without it, and ttyd would refuse every websocket. The WS
-    # is already protected by the nginx auth_request gate + the SameSite=strict
-    # session cookie (a cross-site WS can't carry the cookie), so the origin
-    # check is redundant here. Forwarding Host with the port ($http_host) is
-    # rejected by gixy as host-spoofing, hence dropping the check instead.
+    # No --check-origin (unlike agent-ui): the backend also proxies this terminal for
+    # the Electron desktop, whose Origin is the backend's own port. The WS is already
+    # protected by the nginx auth_request gate + the SameSite=strict session cookie
+    # (a cross-site WS can't carry the cookie), so the origin check is redundant.
     systemd.services.folio-agent-terminal = lib.mkIf companion folioCompanion.terminalService;
 
-    # ---- web: nginx serves folio (SPA at /folio + API) on the dedicated public
-    # port; the backend itself binds localhost only. Mirrors the vikunja pattern. ----
+    # ---- web: nginx serves folio at /folio/ on the machine's main site, like every
+    # other UI; the backend itself binds localhost only. It used to be opened on its
+    # own port, which made iOS home-screen web apps (Nexus) lose their place. ----
     machines.base.runWebServer = true;
+    services.nginx.virtualHosts."${config.networking.hostName}.local" = {
+      locations."/folio/" = {
+        proxyPass = "http://127.0.0.1:${toString service-ports.folio.internal}";
+        # The companion's session cookie is HTTPS-only.
+        extraConfig = ''
+          if ($scheme = http) {
+            return 301 https://$host:${toString globalCfg.webServerSecurePort}$request_uri;
+          }
+          client_max_body_size 512m;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        '';
+      };
+      # SSE (agent view-follow F + live sync G) must not be buffered.
+      locations."= /folio/api/view/stream" = {
+        proxyPass = "http://127.0.0.1:${toString service-ports.folio.internal}";
+        extraConfig = ''
+          proxy_set_header Host $host;
+          proxy_buffering off;
+          proxy_cache off;
+          proxy_read_timeout 3600s;
+        '';
+      };
+      locations."= /folio/agent/auth-check" = lib.mkIf companion {
+        proxyPass = "http://127.0.0.1:${toString service-ports.folio.internal}/agent/auth-check";
+        extraConfig = ''
+          internal;
+          proxy_pass_request_body off;
+          proxy_set_header Content-Length "";
+        '';
+      };
+      locations."/folio/agent/terminal/" = lib.mkIf companion {
+        proxyPass = "http://127.0.0.1:${toString service-ports.folio.agentTerminal}";
+        proxyWebsockets = true;
+        extraConfig = ''
+          auth_request /folio/agent/auth-check;
+          proxy_set_header X-Folio-Agent-Authenticated yes;
+          proxy_set_header Host $host;
+          proxy_read_timeout 86400;
+          proxy_send_timeout 86400;
+        '';
+      };
+    };
+
+    # The dedicated port stays for other machines' folios (the hub's lease and DB
+    # transfer) and sends old bookmarks to the main site.
     services.nginx.virtualHosts."${config.networking.hostName}.local:${toString service-ports.folio.public}" =
       {
         onlySSL = true;
         sslCertificateKey = "${globalCfg.homeDir}/secrets/vpn/key.pem";
         sslCertificate = "${globalCfg.homeDir}/secrets/vpn/chain.pem";
-        # The landing-page card follows the landing page's own scheme, so opening it
-        # over http:// sends a plain-HTTP request to this SSL-only port. Redirect it
-        # (nginx's 497) to HTTPS instead of failing with "plain HTTP request was
-        # sent to HTTPS port".
+        # Plain HTTP sent to this SSL-only port (nginx's 497) goes to HTTPS.
         extraConfig = ''
           client_max_body_size 512m;
           error_page 497 =301 https://$host:$server_port$request_uri;
@@ -166,14 +209,11 @@ in
             ssl = true;
           }
         ];
-        # Port root -> the SPA. The landing page's dedicated-port card sends the browser
-        # to https://<current-host>:6667/ ; redirect that to the SPA at /folio/.
-        locations."= /" = {
-          return = "302 /folio/";
+        locations."~ ^/(folio/?)?$" = {
+          return = "302 https://$host:${toString globalCfg.webServerSecurePort}/folio/";
         };
         locations."/" = {
           proxyPass = "http://127.0.0.1:${toString service-ports.folio.internal}";
-          proxyWebsockets = true;
           extraConfig = ''
             proxy_set_header Host $host;
             proxy_set_header X-Real-IP $remote_addr;
@@ -181,45 +221,15 @@ in
             proxy_set_header X-Forwarded-Proto $scheme;
           '';
         };
-        # SSE (agent view-follow F + live sync G) must not be buffered.
-        locations."/view/stream" = {
-          proxyPass = "http://127.0.0.1:${toString service-ports.folio.internal}";
-          extraConfig = ''
-            proxy_set_header Host $host;
-            proxy_buffering off;
-            proxy_cache off;
-            proxy_read_timeout 3600s;
-          '';
-        };
-        locations."= /folio/agent/auth-check" = lib.mkIf companion {
-          proxyPass = "http://127.0.0.1:${toString service-ports.folio.internal}/agent/auth-check";
-          extraConfig = ''
-            internal;
-            proxy_pass_request_body off;
-            proxy_set_header Content-Length "";
-          '';
-        };
-        locations."/folio/agent/terminal/" = lib.mkIf companion {
-          proxyPass = "http://127.0.0.1:${toString service-ports.folio.agentTerminal}";
-          proxyWebsockets = true;
-          extraConfig = ''
-            auth_request /folio/agent/auth-check;
-            proxy_set_header X-Folio-Agent-Authenticated yes;
-            proxy_set_header Host $host;
-            proxy_read_timeout 86400;
-            proxy_send_timeout 86400;
-          '';
-        };
       };
-    # Dedicated public port is registered structurally for the landing page.
     machines.base.webServices = [
       {
         name = "folio";
         tag = "Aspiration";
-        path = "#";
-        port = service-ports.folio.public;
-        description = "Book Study Companion (port ${toString service-ports.folio.public})";
+        path = "/folio/";
+        description = "Book Study Companion";
         icon = "book-open";
+        faviconSvg = anixpkgs.pkgData.icons.fa6-solid."book-open".data;
       }
     ];
 
