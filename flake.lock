@@ -51,16 +51,15 @@
     "anixdata": {
       "flake": false,
       "locked": {
-        "lastModified": 1798612802,
+        "lastModified": 1798613232,
         "narHash": "sha256-NZi2WnhC/98FdF8ZWFkFKd5wnglD0emIETGbxACYpVU=",
         "owner": "goromal",
         "repo": "anixdata",
-        "rev": "c5986ca8f7a9416a839c801453c0c5e71ae8989d",
+        "rev": "272c69ec7cd7e1f29111f3cd5bc68abda575811e",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/dev/z-pages",
         "repo": "anixdata",
         "type": "github"
       }
