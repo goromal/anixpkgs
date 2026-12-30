@@ -38,6 +38,7 @@ let
     s:
     lib.optionalString config.services.metricsNode.enable ''<script>(function(){if(!navigator.sendBeacon)return;function now(){return Date.now();}var last=now(),mark=last,acc=0,vis=document.visibilityState==="visible";var d=window.matchMedia&&window.matchMedia("(hover: none) and (pointer: coarse)").matches?"mobile":"desktop";["pointerdown","pointermove","keydown","wheel","scroll","touchstart"].forEach(function(e){window.addEventListener(e,function(){last=now();},{passive:true,capture:true});});function send(n){navigator.sendBeacon("/anix-usage",JSON.stringify({service:${builtins.toJSON s.name},category:${builtins.toJSON s.tag},device:d,seconds:n}));}function accrue(){var n=now();if(vis&&n-last<=90000)acc+=n-mark;mark=n;vis=document.visibilityState==="visible";}function flush(){accrue();var n=Math.floor(acc/1000);acc-=n*1000;while(n>0){var c=Math.min(n,30);send(c);n-=c;}}setInterval(function(){accrue();while(acc>=30000){acc-=30000;send(30);}},5000);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flush();else accrue();});window.addEventListener("pagehide",flush);})();</script>'';
   pageControlsMain = pageControls ''"/"'' true;
+  pageControlsMainHomeOnly = pageControls ''"/"'' false;
   pageControlsOwnPort = pageControls ''window.location.protocol+"//"+window.location.hostname+":${toString cfg.webServerSecurePort}/"'' true;
   pageControlsOwnPortHomeOnly = pageControls ''window.location.protocol+"//"+window.location.hostname+":${toString cfg.webServerSecurePort}/"'' false;
   ownPortPageControlVhosts = lib.listToAttrs (
@@ -227,6 +228,15 @@ in
                       proxy_set_header Accept-Encoding "";
                     '';
                   }
+                  ++ map (path: {
+                    name = path;
+                    value.extraConfig = ''
+                      sub_filter </head> '${pageControlsHead}';
+                      sub_filter </body> '${usageScript s}${pageControlsMainHomeOnly s.homeButton}';
+                      sub_filter_once on;
+                      proxy_set_header Accept-Encoding "";
+                    '';
+                  }) s.unthemedPaths
                 ) services
               );
               rootFaviconLocation = {

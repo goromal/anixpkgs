@@ -102,6 +102,8 @@ in
       enable = features.disciple.enable;
     };
 
+    services.z-pages.enable = features.zPages.enable;
+
     services.tasks_ui = {
       enable = features.tasks.enable;
       rcrsync = machine-rcrsync;

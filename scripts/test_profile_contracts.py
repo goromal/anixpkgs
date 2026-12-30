@@ -54,6 +54,7 @@ ATS = COMMON | {
     "tester",
     "vdlserver",
     "vikunja-ats",
+    "z-pages",
 }
 JETPACK = COMMON | {"brom", "comfyui", "launchpad", "vdlserver"}
 

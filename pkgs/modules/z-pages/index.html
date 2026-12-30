@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Z-Pages</title>
+  <link rel="stylesheet" href="/anix-landing.css">
+  <style>
+    .search-row { position: sticky; top: 0; z-index: 1; padding: 10px 0; background: var(--anix-surface, #fff); }
+    #search { width: 100%; padding: 12px 15px; border: 1px solid #dce5ec; border-radius: 10px; font: inherit; font-size: 16px; }
+    #result-count { margin: 6px 0 12px; font-size: 0.9em; }
+    .service-info { min-width: 0; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1><img src="/icons/file-lines.svg" class="title-icon" alt="">Z-Pages</h1>
+    <div class="search-row">
+      <input id="search" type="search" placeholder="Search pages" aria-label="Search pages" autocomplete="off" spellcheck="false">
+    </div>
+    <p id="result-count" class="muted" role="status"></p>
+    <ul id="pages">
+@ITEMS@
+    </ul>
+  </div>
+  <script>
+    (function () {
+      var input = document.getElementById("search");
+      var status = document.getElementById("result-count");
+      // Ignore case and accents, so "resume" finds "Résumé".
+      function normalize(text) {
+        return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      }
+      var items = Array.from(document.querySelectorAll("#pages > li")).map(function (el) {
+        return { el: el, text: normalize(el.dataset.search) };
+      });
+      // A page matches when it contains every word typed, in any order.
+      function filter() {
+        var words = normalize(input.value).split(/\s+/).filter(Boolean);
+        var shown = 0;
+        items.forEach(function (item) {
+          var match = words.every(function (word) { return item.text.includes(word); });
+          item.el.hidden = !match;
+          if (match) shown++;
+        });
+        var total = items.length + (items.length === 1 ? " page" : " pages");
+        if (!items.length) status.textContent = "No pages yet.";
+        else if (!words.length) status.textContent = total;
+        else if (!shown) status.textContent = "No pages match your search.";
+        else status.textContent = shown + " of " + total;
+      }
+      // Keep the search in the URL so it survives opening a page and going back.
+      input.addEventListener("input", function () {
+        var query = input.value ? "?q=" + encodeURIComponent(input.value) : location.pathname;
+        history.replaceState(null, "", query);
+        filter();
+      });
+      input.value = new URLSearchParams(location.search).get("q") || "";
+      filter();
+    })();
+  </script>
+</body>
+</html>

@@ -52,6 +52,7 @@
       music.enable = false;
       tester.enable = false;
       disciple.enable = false;
+      zPages.enable = false;
       tasks.enable = false;
       videoDownload.enable = false;
       brom.enable = false;
