@@ -37,25 +37,24 @@ let
   usageScript =
     s:
     lib.optionalString config.services.metricsNode.enable ''<script>(function(){if(!navigator.sendBeacon)return;function now(){return Date.now();}var last=now(),mark=last,acc=0,vis=document.visibilityState==="visible";var d=window.matchMedia&&window.matchMedia("(hover: none) and (pointer: coarse)").matches?"mobile":"desktop";["pointerdown","pointermove","keydown","wheel","scroll","touchstart"].forEach(function(e){window.addEventListener(e,function(){last=now();},{passive:true,capture:true});});function send(n){navigator.sendBeacon("/anix-usage",JSON.stringify({service:${builtins.toJSON s.name},category:${builtins.toJSON s.tag},device:d,seconds:n}));}function accrue(){var n=now();if(vis&&n-last<=90000)acc+=n-mark;mark=n;vis=document.visibilityState==="visible";}function flush(){accrue();var n=Math.floor(acc/1000);acc-=n*1000;while(n>0){var c=Math.min(n,30);send(c);n-=c;}}setInterval(function(){accrue();while(acc>=30000){acc-=30000;send(30);}},5000);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flush();else accrue();});window.addEventListener("pagehide",flush);})();</script>'';
-  pageControlsMain = pageControls ''"/"'' true;
+  # folio has its own themes, so it gets neither the shared one nor its toggle.
+  ownTheme = s: s.name == "folio";
+  pageControlsMain = s: pageControls ''"/"'' (!ownTheme s) s.homeButton;
   pageControlsMainHomeOnly = pageControls ''"/"'' false;
   pageControlsOwnPort = pageControls ''window.location.protocol+"//"+window.location.hostname+":${toString cfg.webServerSecurePort}/"'' true;
-  pageControlsOwnPortHomeOnly = pageControls ''window.location.protocol+"//"+window.location.hostname+":${toString cfg.webServerSecurePort}/"'' false;
   ownPortPageControlVhosts = lib.listToAttrs (
     map (s: {
       name = "${config.networking.hostName}.local:${toString s.port}";
       value.extraConfig = ''
-        sub_filter </head> '${if s.name == "folio" then pageControlsHead else themeHead}';
-        sub_filter </body> '${usageScript s}${
-          (if s.name == "folio" then pageControlsOwnPortHomeOnly else pageControlsOwnPort) s.homeButton
-        }';
+        sub_filter </head> '${themeHead}';
+        sub_filter </body> '${usageScript s}${pageControlsOwnPort s.homeButton}';
         sub_filter_once on;
         proxy_set_header Accept-Encoding "";
       '';
       value.locations = {
         "= /anix-page-controls.css" = pageControlsCssLocation;
-      }
-      // lib.optionalAttrs (s.name != "folio") { "= /anix-theme.css" = themeCssLocation; };
+        "= /anix-theme.css" = themeCssLocation;
+      };
     }) (lib.filter (s: s.port != null) cfg.webServices)
   );
 in
@@ -77,7 +76,7 @@ in
           # define their own sub_filter, which takes precedence per nginx inheritance rules.
           extraConfig = ''
             sub_filter </head> '${themeHead}';
-            sub_filter </body> '${pageControlsMain true}';
+            sub_filter </body> '${pageControls ''"/"'' true true}';
             sub_filter_once on;
           '';
           listen = [
@@ -222,8 +221,8 @@ in
                         lib.optionalString (
                           s.faviconSvg != null
                         ) ''<link rel="icon" type="image/svg+xml" href="${s.path}favicon.svg">''
-                      }${themeHead}';
-                      sub_filter </body> '${usageScript s}${pageControlsMain s.homeButton}';
+                      }${if ownTheme s then pageControlsHead else themeHead}';
+                      sub_filter </body> '${usageScript s}${pageControlsMain s}';
                       sub_filter_once on;
                       proxy_set_header Accept-Encoding "";
                     '';
