@@ -40,6 +40,7 @@ let
     "tester"
     "vdlserver"
     "vikunja-ats"
+    "z-pages"
   ];
 in
 {

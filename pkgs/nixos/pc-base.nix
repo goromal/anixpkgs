@@ -163,6 +163,11 @@ in
               description = "Path to SVG file served and linked at {path}favicon.svg; null disables";
               default = null;
             };
+            unthemedPaths = lib.mkOption {
+              type = lib.types.listOf lib.types.str;
+              description = "URL paths under this service whose pages keep their own styling: they get the Home button but not the shared theme";
+              default = [ ];
+            };
             homeButton = lib.mkOption {
               type = lib.types.bool;
               description = "Inject the floating Home button into this service's pages";
@@ -289,6 +294,7 @@ in
     ../python-packages/flasks/tester/module.nix
     ../python-packages/flasks/disciple/module.nix
     ../modules/launchpad/module.nix
+    ../modules/z-pages/module.nix
     ../python-packages/flasks/tasks_ui/module.nix
     ../python-packages/flasks/chat_ui/module.nix
     ../python-packages/flasks/videodl/module.nix

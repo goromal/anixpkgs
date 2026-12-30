@@ -73,6 +73,7 @@ in
       music.enable = true;
       tester.enable = true;
       disciple.enable = true;
+      zPages.enable = true;
       tasks.enable = true;
       videoDownload.enable = true;
       brom.enable = false;

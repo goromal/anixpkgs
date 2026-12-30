@@ -25,6 +25,7 @@
   music = "Navidrome music server";
   tester = "tester web application";
   disciple = "disciple web application";
+  zPages = "Z-Pages, a searchable list of the HTML pages kept in anixdata";
   tasks = "tasks web UI";
   tactical = "Daily Tactical service";
   videoDownload = "video download web application";

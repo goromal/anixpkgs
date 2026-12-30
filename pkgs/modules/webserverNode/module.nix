@@ -40,6 +40,7 @@ let
   # folio has its own themes, so it gets neither the shared one nor its toggle.
   ownTheme = s: s.name == "folio";
   pageControlsMain = s: pageControls ''"/"'' (!ownTheme s) s.homeButton;
+  pageControlsMainHomeOnly = pageControls ''"/"'' false;
   pageControlsOwnPort = pageControls ''window.location.protocol+"//"+window.location.hostname+":${toString cfg.webServerSecurePort}/"'' true;
   ownPortPageControlVhosts = lib.listToAttrs (
     map (s: {
@@ -226,6 +227,15 @@ in
                       proxy_set_header Accept-Encoding "";
                     '';
                   }
+                  ++ map (path: {
+                    name = path;
+                    value.extraConfig = ''
+                      sub_filter </head> '${pageControlsHead}';
+                      sub_filter </body> '${usageScript s}${pageControlsMainHomeOnly s.homeButton}';
+                      sub_filter_once on;
+                      proxy_set_header Accept-Encoding "";
+                    '';
+                  }) s.unthemedPaths
                 ) services
               );
               rootFaviconLocation = {
