@@ -10,6 +10,10 @@ let
   globalCfg = config.machines.base;
   cfg = config.services.folio-backend;
 
+  # Links to passages point at the hub from every machine, so they open anywhere.
+  publicHost = if cfg.isHub then "${config.networking.hostName}.local" else cfg.hubHost;
+  publicUrl = optionalString (publicHost != "") "https://${publicHost}/folio/";
+
   agents = config.machines.features.agents.frameworks;
   companion = cfg.agentCompanion && agents != [ ];
 
@@ -114,6 +118,7 @@ in
           "FOLIO_IS_HUB=${if cfg.isHub then "true" else "false"}"
           "FOLIO_HUB_HOST=${cfg.hubHost}"
           "FOLIO_HUB_PORT=${toString service-ports.folio.public}"
+          "FOLIO_PUBLIC_URL=${publicUrl}"
         ]
         ++ lib.optionals companion [
           # Comma-joined, not space: a space in a systemd Environment= value is
@@ -235,7 +240,9 @@ in
 
     networking.firewall.allowedTCPPorts = [ service-ports.folio.public ];
 
-    environment.systemPackages = mkIf cfg.desktop [ anixpkgs.folio-desktop ];
+    environment.systemPackages = mkIf cfg.desktop [
+      (anixpkgs.folio-desktop.override { publicUrl = publicUrl; })
+    ];
 
     services.folio-mcp.enable = mkDefault (!cfg.isHub);
   };
