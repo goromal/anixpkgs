@@ -5,6 +5,8 @@
   pkgData,
   pkg-src,
   folioPort,
+  # The hub's folio (ending in a slash), where links go that this machine can't open.
+  publicUrl ? "",
 }:
 stdenvNoCC.mkDerivation {
   pname = "folio-desktop";
@@ -23,10 +25,11 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
 
     mkdir -p $out/share/folio-desktop
-    cp main.js package.json $out/share/folio-desktop/
+    cp main.js links.js package.json $out/share/folio-desktop/
 
     makeWrapper ${electron}/bin/electron $out/bin/folio-desktop \
       --set FOLIO_PORT ${toString folioPort} \
+      --set FOLIO_PUBLIC_URL "${publicUrl}" \
       --add-flags $out/share/folio-desktop
 
     mkdir -p $out/share/applications
@@ -37,10 +40,11 @@ stdenvNoCC.mkDerivation {
     Type=Application
     Name=folio
     Comment=Book Study Companion
-    Exec=$out/bin/folio-desktop
+    Exec=$out/bin/folio-desktop %u
     Icon=folio
     StartupWMClass=folio-desktop
     Terminal=false
+    MimeType=x-scheme-handler/folio;
     Categories=Office;Education;
     EOF
 
@@ -67,6 +71,10 @@ stdenvNoCC.mkDerivation {
       a normal "folio" application in the desktop menu. On NixOS it is added to
       `environment.systemPackages` when the folio module's `desktop` option is
       enabled.
+
+      It also handles `folio://passage/<id>` and `folio://block/<id>` links: they
+      open in the running window (or start the app), or on the hub's folio in the
+      browser when this machine's folio is down or doesn't have the passage.
     '';
     mainProgram = "folio-desktop";
   };
