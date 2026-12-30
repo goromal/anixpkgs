@@ -20,3 +20,7 @@ a normal "folio" application in the desktop menu. On NixOS it is added to
 `environment.systemPackages` when the folio module's `desktop` option is
 enabled.
 
+It also handles `folio://passage/<id>` and `folio://block/<id>` links: they
+open in the running window (or start the app), or on the hub's folio in the
+browser when this machine's folio is down or doesn't have the passage.
+
