@@ -41,7 +41,7 @@
     anixdata.url = "github:goromal/anixdata";
     anixdata.flake = false;
 
-    agent-skills.url = "github:goromal/agent-skills";
+    agent-skills.url = "github:goromal/agent-skills?ref=refs/heads/dev/folio-live-refresh";
     agent-skills.flake = false;
 
     aapis.url = "github:goromal/aapis";
