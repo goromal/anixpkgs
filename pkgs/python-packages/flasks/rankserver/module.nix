@@ -77,7 +77,6 @@ in
         proxyPass = "http://127.0.0.1:${builtins.toString service-ports.rankserver}/rank/";
         proxyWebsockets = true;
         extraConfig = ''
-          # Request URLs carry media file names; keep them out of the log.
           access_log off;
           proxy_set_header Host $host;
           proxy_set_header X-Real-IP $remote_addr;
