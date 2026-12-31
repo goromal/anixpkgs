@@ -51,15 +51,16 @@
     "anixdata": {
       "flake": false,
       "locked": {
-        "lastModified": 1798613232,
-        "narHash": "sha256-NZi2WnhC/98FdF8ZWFkFKd5wnglD0emIETGbxACYpVU=",
+        "lastModified": 1798690024,
+        "narHash": "sha256-AYNE+ecKMQiIUxxdsGs1N6mKrZVbqOodE1Wl0KpfNNs=",
         "owner": "goromal",
         "repo": "anixdata",
-        "rev": "272c69ec7cd7e1f29111f3cd5bc68abda575811e",
+        "rev": "131a86fa4231e6ea53c1b39ee905ffd6bdb9aaf4",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
+        "ref": "refs/heads/dev/nexus-polish",
         "repo": "anixdata",
         "type": "github"
       }
@@ -485,16 +486,16 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1798652683,
-        "narHash": "sha256-gUWEoTTZhnx1poKxeft5RzDAra3ryXN3zDxOJC5YZBA=",
+        "lastModified": 1798690024,
+        "narHash": "sha256-nglxIlgCjnmyS513pI8IxRniw4PHpWog+CzrBWNF97Q=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "78dfc29c99c5e0d7e52f5fcf7518852e3a3f4df7",
+        "rev": "bbf137f4727e63aa8cad3b2607389c9b42436954",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/master",
+        "ref": "refs/heads/dev/nexus-polish",
         "repo": "flasks",
         "type": "github"
       }

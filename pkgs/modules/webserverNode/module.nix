@@ -26,7 +26,7 @@ let
   pageControlsHead = ''<link rel="stylesheet" href="/anix-page-controls.css"></head>'';
   pageControls =
     homeBase: showThemeToggle: showHome:
-    ''<script>(function(){if(!document.querySelector("meta[name=viewport]")){var mv=document.createElement("meta");mv.name="viewport";mv.content="width=device-width,initial-scale=1";(document.head||document.documentElement).appendChild(mv);}if(!document.body)return;var b=${homeBase};var h=document.createElement("div");h.setAttribute("aria-label","Page controls");h.className="anix-page-controls";${lib.optionalString showThemeToggle ''var t=document.createElement("button");t.type="button";t.className="anix-page-control";function u(){var d=document.documentElement.dataset.anixTheme==="dark";t.textContent=d?"☀":"☾";t.title=d?"Use light theme":"Use dark theme";t.setAttribute("aria-label",t.title);t.setAttribute("aria-pressed",String(d));}t.addEventListener("click",function(){var n=document.documentElement.dataset.anixTheme==="dark"?"light":"dark";document.documentElement.dataset.anixTheme=n;document.documentElement.setAttribute("data-bs-theme",n);document.cookie="anix-theme="+n+"; Path=/; Max-Age=31536000; SameSite=Lax";try{localStorage.setItem("anix-theme",n);}catch(e){}u();});u();h.appendChild(t);''}${lib.optionalString showHome ''var a=document.createElement("a");a.href=b;a.title="Home";a.setAttribute("aria-label","Home");a.className="anix-page-control";var i=document.createElement("img");i.src=b+"icons/house.svg";i.alt="";a.appendChild(i);h.appendChild(a);''}document.body.appendChild(h);})();</script></body>'';
+    ''<script>(function(){if(!document.querySelector("meta[name=viewport]")){var mv=document.createElement("meta");mv.name="viewport";mv.content="width=device-width,initial-scale=1";(document.head||document.documentElement).appendChild(mv);}if(!document.body)return;var b=${homeBase};var h=document.createElement("div");h.setAttribute("aria-label","Page controls");h.className="anix-page-controls";${lib.optionalString showThemeToggle ''var t=document.createElement("button");t.type="button";t.className="anix-page-control";function u(){var d=document.documentElement.dataset.anixTheme==="dark";t.textContent=d?"☀":"☾";t.title=d?"Use light theme":"Use dark theme";t.setAttribute("aria-label",t.title);t.setAttribute("aria-pressed",String(d));}t.addEventListener("click",function(){var n=document.documentElement.dataset.anixTheme==="dark"?"light":"dark";document.documentElement.dataset.anixTheme=n;document.documentElement.setAttribute("data-bs-theme",n);document.cookie="anix-theme="+n+"; Path=/; Max-Age=31536000; SameSite=Lax";try{localStorage.setItem("anix-theme",n);}catch(e){}u();});u();h.appendChild(t);''}${lib.optionalString showHome ''var a=document.createElement("a");a.href=b;a.title="Home";a.setAttribute("aria-label","Home");a.className="anix-page-control";var i=document.createElement("img");i.src=b+"icons/house.svg";i.alt="";a.appendChild(i);h.appendChild(a);''}(document.querySelector("body.anix-console nav.shell")||document.body).appendChild(h);})();</script></body>'';
   # UI usage heartbeat, injected only where metricsNode runs to receive it. Every
   # 5s it accrues the time since the last tick, counting only while the page is
   # visible and was used in the last 90s; it reports every 30s accrued, and
@@ -102,7 +102,7 @@ in
               serviceIcon =
                 s:
                 if s.icon != "" then
-                  ''<img src="/icons/${s.icon}.svg" class="service-icon" alt="${s.icon}">''
+                  ''<span class="service-icon"><img src="/icons/${s.icon}.svg" alt=""></span>''
                 else
                   "";
               serviceLinks =
@@ -124,7 +124,7 @@ in
               '') tags;
               nexusLink =
                 lib.optionalString (cfg.nexusUrl != null)
-                  ''<a href="${cfg.nexusUrl}" class="nexus-link" title="All LAN machines"><img src="/icons/network-wired.svg" class="service-icon" alt="">Nexus</a>'';
+                  ''<a href="${cfg.nexusUrl}" class="nexus-link" title="All LAN machines">Nexus</a><i>/</i>'';
               # Build one directory containing index.html and per-service favicon.svg files
               staticRoot = pkgs.runCommand "nginx-static-${hostname}" { } (
                 ''
@@ -139,14 +139,40 @@ in
                     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
                     <link rel="stylesheet" href="/anix-landing.css">
                   </head>
-                  <body>
-                    <div class="container">
-                      <div class="title-row">
-                        <h1><img src="/icons/server.svg" class="title-icon" alt="server">${hostname} Services</h1>
-                        ${nexusLink}
+                  <body class="anix-console">
+                    <header><nav class="shell"><b>ANIX</b><i>/</i>${nexusLink}${hostname}</nav></header>
+                    <main id="directory" class="shell">
+                      <div class="intro">
+                        <div><h1>${hostname}</h1><p>${toString (builtins.length services)} services on ${hostname}.local</p></div>
+                        <label class="search">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+                          <input type="search" placeholder="Find a service" aria-label="Find a service"><kbd>/</kbd>
+                        </label>
                       </div>
-                  ${serviceGroups}
-                    </div>
+                      ${serviceGroups}
+                      <p id="empty" role="status" hidden>No matching services</p>
+                    </main>
+                    <script>
+                      const search = document.querySelector('.search input');
+                      search.oninput = () => {
+                        const query = search.value.toLowerCase().trim();
+                        for (const group of document.querySelectorAll('.service-group')) {
+                          for (const item of group.querySelectorAll('li')) {
+                            item.hidden = !Array.from(item.querySelectorAll('.service-info span'), el => el.textContent).join(' ').toLowerCase().includes(query);
+                          }
+                          group.hidden = !group.querySelector('li:not([hidden])');
+                        }
+                        document.getElementById('empty').hidden = !!document.querySelector('li:not([hidden])');
+                      };
+                      document.addEventListener('keydown', event => {
+                        if (event.key === '/' && document.activeElement !== search) {
+                          event.preventDefault();
+                          search.focus();
+                        } else if (event.key === 'Enter' && document.activeElement === search) {
+                          document.querySelector('li:not([hidden]) a')?.click();
+                        }
+                      });
+                    </script>
                   </body>
                   </html>
                   HTMLEOF
@@ -185,6 +211,10 @@ in
                 extraConfig = "add_header Content-Type text/html;";
               };
               iconsLocation = {
+                "= /icons/ajt.png" = {
+                  alias = "${pkgs.pkgData.img.ajt-logo-white.data}";
+                  extraConfig = "default_type image/png;";
+                };
                 "/icons/" = {
                   root = "${staticRoot}";
                   tryFiles = "$uri =404";
