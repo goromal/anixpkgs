@@ -28,6 +28,9 @@ NUTRITION_SENDERS = ("loseit.com",)
 # Senders allowed to issue the full command set (journal, keywords, tasks, ITNS).
 OWNER_SENDERS = (MAIL_EMAIL, TEXT_EMAIL, INTAKE_EMAIL)
 
+# Keywords whose Notion entries are stamped with the time as well as the date.
+TIMESTAMPED_KEYWORDS = ("log",)
+
 
 class PostfixMessage:
     def __init__(self, maildir, key, msg):
@@ -162,9 +165,16 @@ def handle_nutrition_message(msg, date, tactical_port, dry_run, log):
     return True
 
 
+def keyword_datestr(keyword, date):
+    """Format the stamp that prefixes a keyword's Notion entries."""
+    if keyword.lower() in TIMESTAMPED_KEYWORDS:
+        return date.strftime("%m/%d/%Y %H:%M")
+    return date.strftime("%m/%d/%Y")
+
+
 def process_keyword(
     text,
-    datestr,
+    date,
     keyword,
     notion,
     notion_page_id,
@@ -172,6 +182,7 @@ def process_keyword(
     dry_run=False,
     logfile=None,
 ):
+    datestr = keyword_datestr(keyword, date)
     n = len(keyword)
     if text[: (n + 1)].lower() == f"{keyword}:":
         matter = text[(n + 1) :].strip()
@@ -701,7 +712,7 @@ def postfix(ctx: click.Context, categories_csv, tactical_port, dry_run):
                         )
                         matched = process_keyword(
                             text,
-                            date.strftime("%m/%d/%Y"),
+                            date,
                             keyword,
                             notion,
                             notion_page_id,
@@ -839,7 +850,7 @@ def bot(ctx: click.Context, categories_csv, dry_run):
                         )
                         matched = process_keyword(
                             text,
-                            date.strftime("%m/%d/%Y"),
+                            date,
                             keyword,
                             notion,
                             notion_page_id,
@@ -927,7 +938,7 @@ def itns_nudge(ctx: click.Context, categories_csv, dry_run):
     chosen_keyword, chosen_page_id = random.choice(notion_pages)
     if not process_keyword(
         text=f"{chosen_keyword}: action: Notice me!",
-        datestr=datetime.today().strftime("%m/%d/%Y"),
+        date=datetime.today(),
         keyword=chosen_keyword,
         notion=notion,
         notion_page_id=chosen_page_id,
