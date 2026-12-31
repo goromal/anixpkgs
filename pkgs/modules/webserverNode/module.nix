@@ -122,9 +122,9 @@ in
                   </ul>
                 </section>
               '') tags;
-              nexusLink =
-                lib.optionalString (cfg.nexusUrl != null)
-                  ''<a href="${cfg.nexusUrl}" class="nexus-link" title="All LAN machines">Nexus</a><i>/</i>'';
+              nexusLink = lib.optionalString (
+                cfg.nexusUrl != null
+              ) ''<a href="${cfg.nexusUrl}" class="nexus-link" title="All LAN machines">Nexus</a><i>/</i>'';
               # Build one directory containing index.html and per-service favicon.svg files
               staticRoot = pkgs.runCommand "nginx-static-${hostname}" { } (
                 ''
