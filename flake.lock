@@ -51,11 +51,11 @@
     "anixdata": {
       "flake": false,
       "locked": {
-        "lastModified": 1798613232,
-        "narHash": "sha256-NZi2WnhC/98FdF8ZWFkFKd5wnglD0emIETGbxACYpVU=",
+        "lastModified": 1798690897,
+        "narHash": "sha256-AYNE+ecKMQiIUxxdsGs1N6mKrZVbqOodE1Wl0KpfNNs=",
         "owner": "goromal",
         "repo": "anixdata",
-        "rev": "272c69ec7cd7e1f29111f3cd5bc68abda575811e",
+        "rev": "3a84eaf8c9af72c4a722e146190745c7f17bd42f",
         "type": "github"
       },
       "original": {
@@ -485,11 +485,11 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1798652683,
-        "narHash": "sha256-gUWEoTTZhnx1poKxeft5RzDAra3ryXN3zDxOJC5YZBA=",
+        "lastModified": 1798690900,
+        "narHash": "sha256-nglxIlgCjnmyS513pI8IxRniw4PHpWog+CzrBWNF97Q=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "78dfc29c99c5e0d7e52f5fcf7518852e3a3f4df7",
+        "rev": "c14f5e059539ac2a1a266942e8bba099e1ea388f",
         "type": "github"
       },
       "original": {
