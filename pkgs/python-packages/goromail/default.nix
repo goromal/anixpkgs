@@ -46,6 +46,7 @@ callPackage ../pythonPkgFromScript.nix {
     - Keyword matchers for routing to specific Wiki pages, which are configurable via a CSV file passed to the `bot` command:
       - `KEYWORD: [P0-1:] ...`
       - `Sort KEYWORD. [P0-1:] ...`
+      - Entries are stamped with the date the message was sent; `LOG` entries also include the time (`mm/dd/yyyy HH:MM`)
     - ITNS additions via any other pattern
 
     **Journal (*goromal.journal@gmail.com*):**
