@@ -89,7 +89,7 @@ in
           kernelModules = mkOption {
             type = types.listOf types.str;
             default = [ ];
-            description = "NIC driver modules the initrd needs to reach the network.";
+            description = "Extra initrd modules, such as NIC, fan, and thermal drivers the initrd needs.";
           };
           hostKeyPath = mkOption {
             type = types.str;
