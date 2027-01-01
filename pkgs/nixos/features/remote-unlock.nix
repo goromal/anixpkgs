@@ -80,6 +80,17 @@ let
         ${config.programs.ssh.package}/bin/ssh-keygen -q -t ed25519 -N "" \
           -C "initrd-${host}" -f ${cfg.hostKeyPath}
       fi
+      # Record the public key in the synced secrets so anix-unlock on other
+      # machines can pin it.
+      secrets=${homeDir}/secrets/${host}
+      if [ -d "$secrets" ]; then
+        pub=$(${config.programs.ssh.package}/bin/ssh-keygen -y -f ${cfg.hostKeyPath})
+        if [ "$(cat "$secrets/initrd_ssh_host_ed25519_key.pub" 2>/dev/null)" != "$pub" ]; then
+          printf '%s\n' "$pub" > "$secrets/initrd_ssh_host_ed25519_key.pub"
+          chown --reference="$secrets" "$secrets/initrd_ssh_host_ed25519_key.pub"
+          chmod 0644 "$secrets/initrd_ssh_host_ed25519_key.pub"
+        fi
+      fi
     ''
     + lib.optionalString https.enable ''
       # The bootloader's secret copy cannot follow symlinks.
@@ -98,6 +109,18 @@ let
   );
 in
 {
+  # Every encrypted device waits at its prompt indefinitely, whatever the number
+  # of wrong passphrases: systemd-cryptsetup's default is 3 tries (a wrong
+  # passphrase also uses one more when it retries the cached value), after which
+  # the boot fails and only a power cycle brings the prompt back.
+  options.boot.initrd.luks.devices = lib.mkOption {
+    type = lib.types.attrsOf (
+      lib.types.submodule {
+        config.crypttabExtraOpts = [ "tries=0" ];
+      }
+    );
+  };
+
   config = lib.mkIf cfg.enable (
     lib.mkMerge [
       {

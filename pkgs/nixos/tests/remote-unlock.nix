@@ -188,10 +188,15 @@ pkgs.testers.runNixOSTest (
             assert foreign == "403", foreign
             assert prompt_pending(None), "a refused origin must leave the prompt untouched"
             post = f"{curl} -H 'Content-Type: application/json' https://server/api/unlock -d @/etc/"
-            wrong = client.succeed(post + "unlock-wrong.json")
-            print(wrong)
-            assert '"result":"rejected"' in wrong
-            retry(prompt_pending)
+            # Three wrong passphrases: with systemd's default of 3 tries (the
+            # cached retry counts too) the boot would fail; tries=0 keeps waiting.
+            for attempt in range(3):
+                wrong = client.succeed(post + "unlock-wrong.json")
+                print(wrong)
+                assert '"result":"rejected"' in wrong, (attempt, wrong)
+                retry(prompt_pending)
+            failed = client.succeed("${ssh} 'systemctl --failed --no-legend'")
+            assert "systemd-cryptsetup" not in failed, failed
             ok = client.succeed(post + "unlock-right.json")
             print(ok)
             assert '"result":"accepted"' in ok

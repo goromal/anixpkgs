@@ -250,6 +250,7 @@ in
     ./features/orchestrator.nix
     ./features/game-streaming.nix
     ./features/remote-unlock.nix
+    ./features/anix-unlock.nix
     ./features/fde-maintenance.nix
     ./features/quickshell-desktop.nix
     ./features/drone.nix

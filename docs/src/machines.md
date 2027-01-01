@@ -247,15 +247,22 @@ With `y`:
 
 1. Enter and repeat the disk passphrase at the installer console. It is needed at every boot, so store it somewhere that does not depend on this machine (or ATS) being up.
 2. The installer creates a LUKS2 volume (AES-XTS-512, Argon2id with 1 GiB memory, 4 iterations, 4 threads) and refuses to continue if the header does not record exactly those parameters. The ext4 filesystem inside keeps the `NixOS` label, and `nixos-generate-config` writes the `boot.initrd.luks.devices` entry into the hardware file.
-3. On each boot the machine waits for the passphrase. Without `machines.features.remoteUnlock`, type it at the local console. With it, unlock over the network:
-   ```bash
-   ssh -p 2222 root@<machine> -t systemd-tty-ask-password-agent
-   ```
-   The initrd has its own SSH host key, so clients see a different key on port 2222 than on port 22.
+3. On each boot the machine waits for the passphrase. Without `machines.features.remoteUnlock`, type it at the local console. With it, unlock over the network (see [Unlocking a locked machine](#unlocking-a-locked-machine)). The initrd has its own SSH host key, so clients see a different key on port 2222 than on port 22.
 4. After the first boot, back up the LUKS header to storage off the machine:
    ```bash
    sudo cryptsetup luksHeaderBackup /dev/<root-partition> --header-backup-file <file>
    ```
+
+### Unlocking a locked machine
+
+A machine with `machines.features.remoteUnlock` (plus `https.enable` for the browser routes) waits at its unlock prompt indefinitely after any boot, including a power cut. Any of these unlocks it:
+
+- **Nexus:** a locked machine shows **awaiting unlock** with an **Unlock** button. Clicking **Reboot** on it offers **Reboot and unlock**, so one passphrase entry covers the whole reboot. The passphrase stays in that browser tab and goes straight to the machine's early-boot page, never through the hub. Nexus must be open over HTTPS, for example `https://192.168.50.194/nexus/`.
+- **If the Nexus hub itself is locked:** an already-open Nexus tab notices that the hub stopped answering, checks the encrypted machines' unlock pages directly, and still offers **Unlock** for the hub. A fresh or reloaded tab can't load Nexus then, so use one of the next two routes.
+- **Browser:** open the machine's own address, `https://<its IP>/`. While locked, it serves the unlock page (`anix-unlock <host> --url` prints the address). Any device that trusts the local CA works, including phones.
+- **SSH:** `anix-unlock <host>` from any anixpkgs machine. It reads the address from `~/secrets/<host>/i.txt` and pins the initrd's host key from `~/secrets/<host>/initrd_ssh_host_ed25519_key.pub`, which the machine records there on every switch. It then runs `systemd-tty-ask-password-agent --query` in the initrd.
+
+Wrong passphrases count against a limit of 5 per 10 minutes on the unlock page; after that it refuses attempts until the window passes. SSH and the console are unaffected.
 
 Every install also creates the initrd SSH host key at `/etc/secrets/initrd/ssh_host_ed25519_key`. `remoteUnlock` needs it whenever a machine's bootloader is installed; machines installed earlier generate it on their next activation (`anix-upgrade` without `--boot`).
 
