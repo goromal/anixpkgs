@@ -244,6 +244,7 @@ in
     ./features/options.nix
     ./app-state.nix
     ./cloud-sync-checks.nix
+    ./wifi-recovery.nix
     ./features/services.nix
     ./features/notebooks.nix
     ./features/orchestrator.nix
