@@ -58,6 +58,8 @@ let
   prepareSecrets = pkgs.writeShellScript "remote-unlock-prepare-secrets" (
     ''
       set -eu
+      # Pre-switch checks run with a minimal PATH.
+      export PATH=${lib.makeBinPath [ pkgs.coreutils ]}:$PATH
       if [ ! -e ${cfg.hostKeyPath} ]; then
         install -d -m 0700 "$(dirname ${cfg.hostKeyPath})"
         ${config.programs.ssh.package}/bin/ssh-keygen -q -t ed25519 -N "" \
