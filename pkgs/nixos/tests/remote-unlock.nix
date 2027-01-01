@@ -179,6 +179,14 @@ pkgs.testers.runNixOSTest (
             page = client.succeed(f"{curl} https://server/")
             assert 'id="pass"' in page
             assert "301" in client.succeed("curl -s -o /dev/null -w '%{http_code}' http://server/")
+            # Nexus (the hub's HTTPS page) may call the API cross-origin; other pages may not.
+            preflight = client.succeed(curl + " -o /dev/null -D - -X OPTIONS -H 'Origin: https://ats.local'"
+                + " -H 'Access-Control-Request-Method: POST' https://server/api/unlock").lower()
+            assert " 204" in preflight and "access-control-allow-origin: https://ats.local" in preflight, preflight
+            foreign = client.succeed(curl + " -o /dev/null -w '%{http_code}' -H 'Origin: https://evil.example'"
+                + " -H 'Content-Type: application/json' https://server/api/unlock -d @/etc/unlock-right.json")
+            assert foreign == "403", foreign
+            assert prompt_pending(None), "a refused origin must leave the prompt untouched"
             post = f"{curl} -H 'Content-Type: application/json' https://server/api/unlock -d @/etc/"
             wrong = client.succeed(post + "unlock-wrong.json")
             print(wrong)
