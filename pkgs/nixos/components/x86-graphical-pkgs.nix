@@ -113,7 +113,7 @@ in
     ++ (
       if cfg.standalone == false then
         [
-          kooha # wayland-compatible screen recorder
+          gpu-screen-recorder-gtk
           gnome-tweaks
           gnomeExtensions.vitals
           sqlitebrowser
@@ -123,7 +123,6 @@ in
           xclip
           graphviz
           gimp
-          simplescreenrecorder
           pinta
           pandoc
           texlive.combined.scheme-full

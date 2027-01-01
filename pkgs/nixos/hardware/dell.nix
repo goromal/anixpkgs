@@ -54,6 +54,7 @@
   nixpkgs.config.cudaCapabilities = [ "8.9" ];
 
   services.xserver.videoDrivers = [ "nvidia" ];
+  hardware.graphics.extraPackages = [ pkgs.intel-media-driver ];
   hardware.nvidia = {
     modesetting.enable = true;
     open = true;
