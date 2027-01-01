@@ -520,6 +520,8 @@ in
 
       services.printing.enable = (cfg.machineType == "x86_linux" && features.desktop.enable);
 
+      programs.gpu-screen-recorder.enable = (cfg.machineType == "x86_linux" && features.desktop.enable);
+
       services.avahi = {
         enable = true;
         nssmdns4 = true;
