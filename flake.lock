@@ -485,16 +485,16 @@
     "flasks": {
       "flake": false,
       "locked": {
-        "lastModified": 1798735513,
-        "narHash": "sha256-Oj8KxOUacqz3HEe2QpgI4U81jyX/apY1RH38XCRips8=",
+        "lastModified": 1798831474,
+        "narHash": "sha256-XSnoHMjSRIZ183n92ftRCILCs+Ytx2LBAW7spkzCGPo=",
         "owner": "goromal",
         "repo": "flasks",
-        "rev": "ff934107e65bdc0d47c8c73b9829e945ac83a505",
+        "rev": "377339de644546db7409f975d006207395c47648",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
-        "ref": "refs/heads/master",
+        "ref": "refs/heads/dev/fde-remote-unlock",
         "repo": "flasks",
         "type": "github"
       }
