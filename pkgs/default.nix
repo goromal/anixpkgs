@@ -908,6 +908,7 @@ rec {
       pkg-src = flakeInputs.rtk;
     }
   );
+  fde-unlockd = addDoc (prev.callPackage ./go-packages/fde-unlockd { });
 
   nixos-machines = rec {
     personal = makeMachines "personal";

@@ -20,7 +20,7 @@ import sys
 
 ANIXDIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TARGETS_NIX = os.path.join(ANIXDIR, "scripts", "ci_targets.nix")
-CATEGORIES = ["cpp", "rust", "python", "bash", "java", "js"]
+CATEGORIES = ["cpp", "rust", "python", "bash", "java", "js", "go"]
 # nix-eval-jobs restarts a worker that exceeds this after its current job.
 WORKER_MEMORY_MIB = 3072
 NIX_ENV = dict(os.environ, NIXPKGS_ALLOW_UNFREE="1")

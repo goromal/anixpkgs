@@ -30,6 +30,7 @@ langs = [
     ("bash", "Bash Packages", "Packages written (or glued together) in Bash."),
     ("java", "Java Packages", "(Toy) Packages written in Java."),
     ("js", "JavaScript Packages", "Packages written (or bundled) in JavaScript."),
+    ("go", "Go Packages", "Packages written in Go."),
 ]
 
 summaryfile = open(os.path.join(ANIXDIR, "docs", "src", "SUMMARY.md"), "w")

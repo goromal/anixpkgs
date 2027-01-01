@@ -102,6 +102,28 @@ in
             defaultText = lib.literalExpression "config.users.users.andrew.openssh.authorizedKeys.keys";
             description = "Public keys allowed to log in to the initrd as root.";
           };
+          https = {
+            enable = mkOption {
+              type = types.bool;
+              default = false;
+              description = "Serve the early-boot HTTPS unlock page and API (fde-unlockd) alongside initrd SSH.";
+            };
+            port = mkOption {
+              type = types.port;
+              default = 443;
+              description = "HTTPS port of the unlock page; port 80 redirects to it.";
+            };
+            certFile = mkOption {
+              type = types.str;
+              default = "/etc/secrets/initrd/unlock-https.crt";
+              description = "Certificate copied into the initrd; create a local-CA-signed one with fde-unlock-cert.";
+            };
+            keyFile = mkOption {
+              type = types.str;
+              default = "/etc/secrets/initrd/unlock-https.key";
+              description = "Private key for certFile, copied into the initrd (on the unencrypted ESP).";
+            };
+          };
         };
         nexus = {
           role = mkOption {

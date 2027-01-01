@@ -191,7 +191,8 @@ jobs:
         authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
     - run: >
         git config --global url."https://github.com/".insteadOf ssh://git@github.com/
-    - run: ./scripts/build_pkgs.sh rust
+    # Go packages build in seconds, so they share the Rust job.
+    - run: ./scripts/build_pkgs.sh rust go
   python:
     name: Python Packages
     runs-on: ubuntu-latest

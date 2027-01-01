@@ -10,7 +10,10 @@ let
     url = "https://github.com/NixOS/nixpkgs/archive/${nixpkgsLock.rev}.tar.gz";
     sha256 = nixpkgsLock.narHash;
   };
-  pkgs = import nixpkgs { system = "x86_64-linux"; };
+  pkgs = import nixpkgs {
+    system = "x86_64-linux";
+    overlays = [ (final: _: { fde-unlockd = final.callPackage ../../go-packages/fde-unlockd { }; }) ];
+  };
   keys = ./remote-unlock-keys;
   passphrase = "correct horse battery staple";
   catalog = import ../features/catalog.nix;
@@ -33,16 +36,31 @@ pkgs.testers.runNixOSTest (
             type = lib.types.str;
             default = "x86_linux";
           };
+          options.machines.base.homeDir = lib.mkOption {
+            type = lib.types.str;
+            default = "/root";
+          };
           config = {
             machines.features = lib.mapAttrs (_: _: { enable = lib.mkDefault false; }) catalog // {
               agents.frameworks = [ ];
               remoteUnlock = {
                 enable = true;
                 authorizedKeys = [ (lib.readFile (keys + "/id_ed25519.pub")) ];
+                https.enable = true;
               };
             };
             environment.etc."secrets/initrd/ssh_host_ed25519_key" = {
               source = keys + "/ssh_host_ed25519_key";
+              mode = "0600";
+            };
+            # Real files, as fde-unlock-cert writes them: the bootloader's secret
+            # copy cannot follow /etc symlinks.
+            environment.etc."secrets/initrd/unlock-https.crt" = {
+              source = keys + "/unlock-https.crt";
+              mode = "0644";
+            };
+            environment.etc."secrets/initrd/unlock-https.key" = {
+              source = keys + "/unlock-https.key";
               mode = "0600";
             };
 
@@ -67,15 +85,21 @@ pkgs.testers.runNixOSTest (
           };
         };
 
-      client = {
-        environment.etc = {
-          knownHosts.text = "[server]:2222 ${lib.readFile (keys + "/ssh_host_ed25519_key.pub")}";
-          sshKey = {
-            source = keys + "/id_ed25519";
-            mode = "0600";
+      client =
+        { pkgs, ... }:
+        {
+          environment.systemPackages = [ pkgs.curl ];
+          environment.etc = {
+            knownHosts.text = "[server]:2222 ${lib.readFile (keys + "/ssh_host_ed25519_key.pub")}";
+            sshKey = {
+              source = keys + "/id_ed25519";
+              mode = "0600";
+            };
+            "unlock-ca.crt".source = keys + "/test-ca.crt";
+            "unlock-wrong.json".text = builtins.toJSON { passphrase = "wrong horse"; };
+            "unlock-right.json".text = builtins.toJSON { inherit passphrase; };
           };
         };
-      };
     };
 
     testScript =
@@ -139,6 +163,36 @@ pkgs.testers.runNixOSTest (
                 server.succeed("mount | grep -q '/dev/mapper/cryptroot on / type ext4'")
                 server.succeed("grep -qx canary /canary")
                 client.fail("nc -z -w 3 server 2222")
+
+        curl = "curl -sS --max-time 90 --cacert /etc/unlock-ca.crt"
+
+        with subtest("HTTPS unlock page: PQ-only TLS, wrong then correct passphrase"):
+            server.crash()
+            server.start()
+            retry(lambda _: client.execute("nc -z server 443")[0] == 0)
+            retry(prompt_pending)
+            status = client.succeed(f"{curl} --curves X25519MLKEM768 https://server/api/status")
+            print(status)
+            assert '"state":"awaiting"' in status and '"host":"server"' in status
+            # Classical-only clients are refused: X25519MLKEM768 is the only group.
+            client.fail(f"{curl} --curves x25519 https://server/api/status")
+            page = client.succeed(f"{curl} https://server/")
+            assert 'id="pass"' in page
+            assert "301" in client.succeed("curl -s -o /dev/null -w '%{http_code}' http://server/")
+            post = f"{curl} -H 'Content-Type: application/json' https://server/api/unlock -d @/etc/"
+            wrong = client.succeed(post + "unlock-wrong.json")
+            print(wrong)
+            assert '"result":"rejected"' in wrong
+            retry(prompt_pending)
+            ok = client.succeed(post + "unlock-right.json")
+            print(ok)
+            assert '"result":"accepted"' in ok
+            server.wait_for_unit("multi-user.target")
+            server.succeed("grep -qx canary /canary")
+            client.fail("nc -z -w 3 server 443")
+            # The passphrase never reaches the journal (initrd logs included).
+            server.fail("journalctl -b --no-pager | grep -F '${passphrase}'")
+            server.fail("journalctl -b --no-pager | grep -F 'wrong horse'")
 
         with subtest("initrd SSH negotiates hybrid post-quantum key exchange"):
             server.crash()
