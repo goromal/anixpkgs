@@ -64,6 +64,7 @@ for lang, title, desc in langs:
         if pkg["docs"]
     ]
     lang_dir = os.path.join(ANIXDIR, "docs", "src", lang)
+    os.makedirs(lang_dir, exist_ok=True)
     for filename in os.listdir(lang_dir):
         file_path = os.path.join(lang_dir, filename)
         if os.path.isfile(file_path) or os.path.islink(file_path):
