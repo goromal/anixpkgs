@@ -81,6 +81,11 @@ in
           </service>
         </service-group>
       '';
+      # avahi misses the /etc/static swap on a switch, so a changed record
+      # would otherwise stay unadvertised until the next reboot.
+      systemd.services.avahi-daemon.restartTriggers = [
+        config.services.avahi.extraServiceFiles.anix-nexus
+      ];
     })
 
     (lib.mkIf cfg.enable {
