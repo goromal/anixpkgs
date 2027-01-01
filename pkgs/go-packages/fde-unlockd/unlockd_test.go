@@ -181,3 +181,80 @@ func TestPageAndHeaders(t *testing.T) {
 		t.Fatalf("unexpected page body")
 	}
 }
+
+func TestOriginPolicy(t *testing.T) {
+	p := originPolicy{hosts: map[string]bool{"ats": true, "ats.local": true}, privateIP: true}
+	for _, c := range []struct {
+		origin string
+		want   bool
+	}{
+		{"https://ats.local", true},
+		{"https://ATS", true},
+		{"https://ats.local:8443", true},
+		{"https://192.168.50.194", true},
+		{"https://[fe80::1]", true},
+		{"https://unlock.example", true}, // same origin as the request below
+		{"http://ats.local", false},      // never plain HTTP
+		{"https://evil.example", false},
+		{"https://8.8.8.8", false},
+		{"null", false},
+		{"https://user@ats.local", false},
+	} {
+		if got := p.allows(c.origin, "unlock.example"); got != c.want {
+			t.Errorf("allows(%q) = %v, want %v", c.origin, got, c.want)
+		}
+	}
+	if (originPolicy{}).allows("https://192.168.50.194", "x") {
+		t.Error("private IP origins must be opt-in")
+	}
+}
+
+func TestCORSPreflightAndCrossOriginUnlock(t *testing.T) {
+	u, fs, srv := newTestServer(t, 5)
+	u.cfg.origins = originPolicy{hosts: map[string]bool{"ats.local": true}}
+	fs.newAsk()
+
+	req, _ := http.NewRequest(http.MethodOptions, srv.URL+"/api/unlock", nil)
+	req.Header.Set("Origin", "https://ats.local")
+	req.Header.Set("Access-Control-Request-Method", "POST")
+	req.Header.Set("Access-Control-Request-Private-Network", "true")
+	res, _ := http.DefaultClient.Do(req)
+	if res.StatusCode != http.StatusNoContent || res.Header.Get("Access-Control-Allow-Origin") != "https://ats.local" ||
+		res.Header.Get("Access-Control-Allow-Private-Network") != "true" || !strings.Contains(res.Header.Get("Access-Control-Allow-Headers"), "Content-Type") {
+		t.Fatalf("allowed preflight: %d %v", res.StatusCode, res.Header)
+	}
+	req.Header.Set("Origin", "https://evil.example")
+	if res, _ = http.DefaultClient.Do(req); res.StatusCode != http.StatusForbidden || res.Header.Get("Access-Control-Allow-Origin") != "" {
+		t.Fatalf("disallowed preflight: %d %v", res.StatusCode, res.Header)
+	}
+
+	unlock := func(origin string) (int, map[string]any) {
+		req, _ := http.NewRequest(http.MethodPost, srv.URL+"/api/unlock", strings.NewReader(`{"passphrase":"right"}`))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Origin", origin)
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		var m map[string]any
+		json.NewDecoder(res.Body).Decode(&m)
+		return res.StatusCode, m
+	}
+	if code, _ := unlock("https://evil.example"); code != http.StatusForbidden {
+		t.Fatalf("disallowed origin unlock: %d", code)
+	}
+	if _, err := os.Stat(filepath.Join(fs.mapper, "cryptroot")); err == nil {
+		t.Fatal("a refused origin must not reach the password agent")
+	}
+	if code, m := unlock("https://ats.local"); code != 200 || m["result"] != "accepted" {
+		t.Fatalf("allowed origin unlock: %d %v", code, m)
+	}
+
+	// Status stays readable only by allowed origins (no ACAO otherwise).
+	req, _ = http.NewRequest(http.MethodGet, srv.URL+"/api/status", nil)
+	req.Header.Set("Origin", "https://evil.example")
+	if res, _ = http.DefaultClient.Do(req); res.StatusCode != 200 || res.Header.Get("Access-Control-Allow-Origin") != "" {
+		t.Fatalf("status from a disallowed origin: %d %v", res.StatusCode, res.Header)
+	}
+}

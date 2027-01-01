@@ -9,6 +9,21 @@ let
   https = cfg.https;
   host = config.networking.hostName;
   homeDir = config.machines.base.homeDir;
+  # Pages allowed to call the unlock API cross-origin: this machine (a hub's own
+  # Nexus tab during its self-reboot) and the Nexus hub.
+  bareName = lib.removeSuffix ".local";
+  originHosts = lib.unique (
+    lib.concatMap
+      (n: [
+        (bareName n)
+        "${bareName n}.local"
+      ])
+      [
+        host
+        config.machines.features.nexus.hubHost
+      ]
+    ++ https.allowedOriginHosts
+  );
   openssl = "${pkgs.openssl}/bin/openssl";
   # Sign the unlock page's certificate with the local CA so trusted browsers
   # (and Nexus) can verify the early-boot server without warnings.
@@ -134,14 +149,18 @@ in
           conflicts = [ "shutdown.target" ];
           unitConfig.DefaultDependencies = false;
           serviceConfig = {
-            ExecStart = lib.concatStringsSep " " [
-              "${pkgs.fde-unlockd}/bin/fde-unlockd"
-              "-listen :${toString https.port}"
-              "-redirect :80"
-              "-host ${host}"
-              "-cert ${https.certFile}"
-              "-key ${https.keyFile}"
-            ];
+            ExecStart = lib.concatStringsSep " " (
+              [
+                "${pkgs.fde-unlockd}/bin/fde-unlockd"
+                "-listen :${toString https.port}"
+                "-redirect :80"
+                "-host ${host}"
+                "-cert ${https.certFile}"
+                "-key ${https.keyFile}"
+                "-allow-origin-hosts ${lib.concatStringsSep "," originHosts}"
+              ]
+              ++ lib.optional https.allowPrivateIpOrigins "-allow-private-ip-origins"
+            );
             Restart = "always";
             RestartSec = 2;
           };

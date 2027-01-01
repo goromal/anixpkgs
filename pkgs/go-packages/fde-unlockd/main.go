@@ -15,7 +15,9 @@ import (
 	"flag"
 	"io"
 	"log"
+	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -33,6 +35,71 @@ type config struct {
 	maxFailures int
 	window      time.Duration
 	settle      time.Duration // how long to wait for a verdict after replying
+	origins     originPolicy
+}
+
+// originPolicy decides which other HTTPS pages (the Nexus hub) may call the
+// API from a browser. Same-origin requests from this server's own page are
+// always allowed. Plain-HTTP origins never are: a passphrase typed into an
+// HTTP page is exposed before it is ever sent here.
+type originPolicy struct {
+	hosts     map[string]bool // lowercase host names
+	privateIP bool            // also allow private, link-local and loopback IP literals
+}
+
+func (p originPolicy) allows(origin, requestHost string) bool {
+	u, err := url.Parse(origin)
+	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || (u.Path != "" && u.Path != "/") {
+		return false
+	}
+	if strings.EqualFold(u.Host, requestHost) {
+		return true
+	}
+	h := strings.ToLower(u.Hostname())
+	if p.hosts[h] {
+		return true
+	}
+	ip := net.ParseIP(h)
+	return p.privateIP && ip != nil && (ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLoopback())
+}
+
+// cors answers preflights and tags responses for allowed origins. A
+// cross-origin unlock from anywhere else is refused outright, not just left
+// unreadable.
+func (u *unlocker) cors(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		origin := r.Header.Get("Origin")
+		if origin == "" {
+			h.ServeHTTP(w, r)
+			return
+		}
+		allowed := u.cfg.origins.allows(origin, r.Host)
+		if allowed {
+			hd := w.Header()
+			hd.Set("Access-Control-Allow-Origin", origin)
+			hd.Add("Vary", "Origin")
+			if r.Header.Get("Access-Control-Request-Private-Network") == "true" {
+				hd.Set("Access-Control-Allow-Private-Network", "true")
+			}
+		}
+		if r.Method == http.MethodOptions {
+			if !allowed || !strings.HasPrefix(r.URL.Path, "/api/") {
+				w.WriteHeader(http.StatusForbidden)
+				return
+			}
+			hd := w.Header()
+			hd.Set("Access-Control-Allow-Methods", "GET, POST")
+			hd.Set("Access-Control-Allow-Headers", "Content-Type")
+			hd.Set("Access-Control-Max-Age", "600")
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		if !allowed && r.Method != http.MethodGet {
+			writeJSON(w, http.StatusForbidden, map[string]string{"error": "origin not allowed"})
+			return
+		}
+		h.ServeHTTP(w, r)
+	})
 }
 
 type unlocker struct {
@@ -225,7 +292,7 @@ func (u *unlocker) routes() http.Handler {
 			writeJSON(w, http.StatusOK, map[string]string{"result": result})
 		}
 	})
-	return securityHeaders(mux)
+	return securityHeaders(u.cors(mux))
 }
 
 func itoa(n int) string {
@@ -243,7 +310,16 @@ func main() {
 	mapperDir := flag.String("mapper-dir", "/dev/mapper", "device-mapper directory")
 	maxFailures := flag.Int("max-failures", 5, "wrong passphrases allowed per window before refusing attempts")
 	window := flag.Duration("window", 10*time.Minute, "failure counting window and lockout length")
+	originHosts := flag.String("allow-origin-hosts", "", "comma-separated host names whose HTTPS pages (Nexus) may call the API")
+	privateIP := flag.Bool("allow-private-ip-origins", false, "also allow HTTPS pages served from private, link-local or loopback IP addresses")
 	flag.Parse()
+
+	origins := originPolicy{hosts: map[string]bool{}, privateIP: *privateIP}
+	for _, h := range strings.Split(*originHosts, ",") {
+		if h = strings.ToLower(strings.TrimSpace(h)); h != "" {
+			origins.hosts[h] = true
+		}
+	}
 
 	if *host == "" {
 		*host, _ = os.Hostname()
@@ -259,6 +335,7 @@ func main() {
 		maxFailures: *maxFailures,
 		window:      *window,
 		settle:      60 * time.Second,
+		origins:     origins,
 	})
 
 	quiet := log.New(io.Discard, "", 0) // TLS/HTTP error details stay out of the journal

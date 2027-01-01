@@ -123,6 +123,20 @@ in
               default = "/etc/secrets/initrd/unlock-https.key";
               description = "Private key for certFile, copied into the initrd (on the unencrypted ESP).";
             };
+            allowedOriginHosts = mkOption {
+              type = types.listOf types.str;
+              default = [ ];
+              description = ''
+                Extra host names whose HTTPS pages may call the unlock API from a browser,
+                in addition to this machine's and the Nexus hub's names (with and without .local).
+                Nexus delivers a passphrase entered at Reboot this way.
+              '';
+            };
+            allowPrivateIpOrigins = mkOption {
+              type = types.bool;
+              default = true;
+              description = "Also allow HTTPS pages served from private, link-local or loopback IP addresses (Nexus reached by IP).";
+            };
           };
         };
         nexus = {
