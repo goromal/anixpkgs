@@ -51,6 +51,34 @@ let
     ${openssl} x509 -in ${https.certFile} -noout -subject -enddate -ext subjectAltName -fingerprint -sha256
     echo "Redeploy (anix-upgrade) so the new certificate reaches the initrd."
   '';
+  # Create the initrd secrets if missing. boot.initrd.secrets are copied when
+  # the bootloader is installed, which switch-to-configuration does *before*
+  # activation scripts run, and one missing or unreadable secret aborts the
+  # install (dropping every secret). So this runs as a pre-switch check.
+  prepareSecrets = pkgs.writeShellScript "remote-unlock-prepare-secrets" (
+    ''
+      set -eu
+      if [ ! -e ${cfg.hostKeyPath} ]; then
+        install -d -m 0700 "$(dirname ${cfg.hostKeyPath})"
+        ${config.programs.ssh.package}/bin/ssh-keygen -q -t ed25519 -N "" \
+          -C "initrd-${host}" -f ${cfg.hostKeyPath}
+      fi
+    ''
+    + lib.optionalString https.enable ''
+      # The bootloader's secret copy cannot follow symlinks.
+      for f in ${https.certFile} ${https.keyFile}; do
+        if [ -L "$f" ]; then cp --remove-destination "$(readlink -f "$f")" "$f"; fi
+      done
+      if [ ! -s ${https.keyFile} ] || [ ! -s ${https.certFile} ]; then
+        install -d -m 0700 "$(dirname ${https.keyFile})"
+        ${openssl} req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 825 \
+          -subj "/CN=${host} (self-signed placeholder)" -addext "subjectAltName=DNS:${host},DNS:${host}.local" \
+          -keyout ${https.keyFile} -out ${https.certFile} 2>/dev/null
+        chmod 0600 ${https.keyFile}
+        echo "remoteUnlock: created a self-signed unlock certificate; run fde-unlock-cert to replace it." >&2
+      fi
+    ''
+  );
 in
 {
   config = lib.mkIf cfg.enable (
@@ -82,35 +110,12 @@ in
           inherit (cfg) port authorizedKeys;
           hostKeys = [ cfg.hostKeyPath ];
         };
-        system.activationScripts.remoteUnlockHostKey = ''
-          if [ ! -e ${cfg.hostKeyPath} ]; then
-            install -d -m 0700 "$(dirname ${cfg.hostKeyPath})"
-            ${config.programs.ssh.package}/bin/ssh-keygen -q -t ed25519 -N "" \
-              -C "initrd-${host}" -f ${cfg.hostKeyPath}
-          fi
-        '';
+        system.preSwitchChecks.remoteUnlockSecrets = "${prepareSecrets}";
+        system.activationScripts.remoteUnlockSecrets = "${prepareSecrets}";
       }
 
       (lib.mkIf https.enable {
         environment.systemPackages = [ unlockCert ];
-        # Like the host key, the certificate must exist before the bootloader is
-        # installed. A self-signed placeholder keeps deploys working until
-        # fde-unlock-cert replaces it (browsers then warn instead of failing).
-        system.activationScripts.remoteUnlockHttpsCert = ''
-          # The bootloader's secret copy cannot follow symlinks, and one bad
-          # secret drops them all (including the SSH host key), so keep real files.
-          for f in ${https.certFile} ${https.keyFile}; do
-            if [ -L "$f" ]; then cp --remove-destination "$(readlink -f "$f")" "$f"; fi
-          done
-          if [ ! -s ${https.keyFile} ] || [ ! -s ${https.certFile} ]; then
-            install -d -m 0700 "$(dirname ${https.keyFile})"
-            ${openssl} req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 825 \
-              -subj "/CN=${host} (self-signed placeholder)" -addext "subjectAltName=DNS:${host},DNS:${host}.local" \
-              -keyout ${https.keyFile} -out ${https.certFile} 2>/dev/null
-            chmod 0600 ${https.keyFile}
-            echo "remoteUnlock: created a self-signed unlock certificate; run fde-unlock-cert to replace it." >&2
-          fi
-        '';
         boot.initrd.secrets = {
           ${https.certFile} = https.certFile;
           ${https.keyFile} = https.keyFile;
