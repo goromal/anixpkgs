@@ -73,7 +73,7 @@ def render_item(page):
     return (
         f'<li data-search="{html.escape(search)}">'
         f'<a href="{html.escape(page["href"])}" class="service-card">'
-        '<img src="/icons/file-lines.svg" class="service-icon" alt="">'
+        '<span class="service-icon"><img src="/icons/file-lines.svg" width="20" height="20" alt=""></span>'
         '<span class="service-info">'
         f'<span class="service-name">{html.escape(page["title"])}</span>'
         f"{description}</span></a></li>"
