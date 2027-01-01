@@ -39,7 +39,7 @@ services. Profiles do not set `runWebServer`. A landing-page service with a
 dedicated public port sets `webServices.*.port`; descriptions are display text.
 
 The deliberately shared baseline includes primary-user setup, SSH,
-NetworkManager, Avahi discovery, core shell/system tools, fonts, journald policy,
+NetworkManager with Wi-Fi recovery (wifi-recovery.nix), Avahi discovery, core shell/system tools, fonts, journald policy,
 and the existing TCP 4444 firewall allowance. Hardware-specific boot and Jetson
 power-management setup follows machine type. Application servers never do.
 

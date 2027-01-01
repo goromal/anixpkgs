@@ -327,15 +327,16 @@
     "facet": {
       "flake": false,
       "locked": {
-        "lastModified": 1798522438,
-        "narHash": "sha256-DQ84gsVRO0M+RrcpoWBENegUfUzwHsbQllT8KRRZzDY=",
+        "lastModified": 1798787385,
+        "narHash": "sha256-HpPz5V7coeYSeprj5acgl/9G8sfHbQO56xdgrKkEwDk=",
         "owner": "goromal",
         "repo": "facet",
-        "rev": "20d61fc3a8b224ad421e7c71ef9004aec7001daa",
+        "rev": "c8437d531b0595583fdf24075a54264d33dfbb0b",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
+        "ref": "refs/heads/fix/wifi",
         "repo": "facet",
         "type": "github"
       }
