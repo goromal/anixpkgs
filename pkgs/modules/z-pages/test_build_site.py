@@ -43,14 +43,14 @@ class BuildSiteTest(unittest.TestCase):
         self.assertEqual(page["href"], "view/some%20notes.html")
 
     def test_build_escapes_titles_and_copies_assets(self):
-        self.write("a.html", "<title>&lt;b&gt; \"x\"</title>")
+        self.write("a.html", "<title>&lt;em&gt; \"x\"</title>")
         self.write("trip/index.html", "<title>Trip</title>")
         self.write("trip/photo.svg", "<svg/>")
         self.write("README.md", "")
         build(self.source, TEMPLATE, self.out)
         index = (self.out / "index.html").read_text(encoding="utf-8")
-        self.assertIn("&lt;b&gt; &quot;x&quot;", index)
-        self.assertNotIn("<b>", index)
+        self.assertIn("&lt;em&gt; &quot;x&quot;", index)
+        self.assertNotIn("<em>", index)
         self.assertNotIn("@ITEMS@", index)
         self.assertTrue((self.out / "view/trip/photo.svg").is_file())
         self.assertFalse((self.out / "view/README.md").exists())

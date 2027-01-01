@@ -51,15 +51,16 @@
     "anixdata": {
       "flake": false,
       "locked": {
-        "lastModified": 1798690897,
-        "narHash": "sha256-AYNE+ecKMQiIUxxdsGs1N6mKrZVbqOodE1Wl0KpfNNs=",
+        "lastModified": 1798790156,
+        "narHash": "sha256-ZAk3NVYaeTLHVFVCRNe55OGAwsdjIJee7KkMYSyhaYI=",
         "owner": "goromal",
         "repo": "anixdata",
-        "rev": "3a84eaf8c9af72c4a722e146190745c7f17bd42f",
+        "rev": "f3890d86285a57ae1b68f71583ae2c8f06c1a78e",
         "type": "github"
       },
       "original": {
         "owner": "goromal",
+        "ref": "refs/heads/dev/world-empires",
         "repo": "anixdata",
         "type": "github"
       }
