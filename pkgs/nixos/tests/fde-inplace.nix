@@ -36,6 +36,10 @@ pkgs.testers.runNixOSTest (
             type = lib.types.str;
             default = "x86_linux";
           };
+          options.machines.base.homeDir = lib.mkOption {
+            type = lib.types.str;
+            default = "/root";
+          };
           config = {
             machines.features = lib.mapAttrs (_: _: { enable = lib.mkDefault false; }) catalog // {
               agents.frameworks = [ ];
