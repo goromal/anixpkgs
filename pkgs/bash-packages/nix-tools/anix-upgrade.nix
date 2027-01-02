@@ -227,36 +227,74 @@ in
     ${
       if standalone == false then
         ''
-          # A machine booted from an encrypted root must not be switched to a
-          # configuration without that LUKS device: its next boot could not
-          # find the root filesystem (for example, an FDE machine upgraded to a
-          # release that predates its encryption).
+          # Every LUKS device the target boots from must already exist on this
+          # machine, or its next boot waits forever for a missing disk:
+          # - a machine booted from an encrypted root must keep that LUKS device
+          #   (for example, not be upgraded to a release predating its encryption);
+          # - an unencrypted machine must not get a LUKS root it does not have,
+          #   unless the target's fdeMaintenance entry is set up to create it.
           root_src=$(findmnt -nvo SOURCE / 2>/dev/null || true)
-          if [[ -n "$root_src" ]] && lsblk -nso TYPE "$root_src" 2>/dev/null | grep -qx crypt \
-            && [[ "''${ANIX_UPGRADE_ALLOW_NO_LUKS:-0}" != "1" ]]; then
-            luks_uuid=$(lsblk -nspo FSTYPE,UUID "$root_src" 2>/dev/null | awk '$1 == "crypto_LUKS" { print $2; exit }')
-            luks_refusal=""
-            if [[ "$rebuild_mode" != "flake" ]]; then
+          encrypted_root=0
+          if [[ -n "$root_src" ]] && lsblk -nso TYPE "$root_src" 2>/dev/null | grep -qx crypt; then
+            encrypted_root=1
+          fi
+          luks_refusal=""
+          target_luks=""
+          maint_uuid=""
+          if [[ "$rebuild_mode" != "flake" ]]; then
+            if [[ "$encrypted_root" == 1 ]]; then
               luks_refusal="the selected source tree predates encrypted-root support."
-            elif ! target_luks=$(
-              NIXPKGS_ALLOW_UNFREE=1 nix eval --impure --raw \
-                "$HOME/sources/anixpkgs#nixosConfigurations.$(hostname).config.boot.initrd.luks.devices" \
-                --apply 'ds: builtins.concatStringsSep "\n" (map (d: d.device) (builtins.attrValues ds))'
-            ); then
+            fi
+          elif ! target_info=$(
+            NIXPKGS_ALLOW_UNFREE=1 nix eval --impure --raw \
+              "$HOME/sources/anixpkgs#nixosConfigurations.$(hostname).config" \
+              --apply 'c: let m = (c.machines or { }).fdeMaintenance or { }; in builtins.concatStringsSep "\n" ([ (if m.enable or false then m.luksUuid else "-") ] ++ map (d: d.device) (builtins.attrValues c.boot.initrd.luks.devices))'
+          ); then
+            if [[ "$encrypted_root" == 1 ]]; then
               luks_refusal="could not evaluate the target's boot.initrd.luks.devices."
-            elif [[ -z "$target_luks" ]]; then
-              luks_refusal="the target configuration declares no boot.initrd.luks.devices."
-            elif [[ -n "$luks_uuid" ]] && ! grep -qF "$luks_uuid" <<<"$target_luks"; then
-              ${printYellow} "Warning: the target's LUKS devices do not mention the current root's LUKS UUID $luks_uuid:"
-              echo "$target_luks"
+            else
+              ${printYellow} "Warning: could not evaluate the target's LUKS devices; skipping the encrypted-root check."
             fi
-            if [[ -n "$luks_refusal" ]]; then
-              ${printError} "Refusing to upgrade: this machine boots from an encrypted root ($root_src), but $luks_refusal"
-              ${printError} "Its next boot would not find the root filesystem. Set ANIX_UPGRADE_ALLOW_NO_LUKS=1 to override."
-              restore_source
-              rm -rf "$tmpdir"
-              exit 1
+          else
+            maint_uuid=$(head -n1 <<<"$target_info")
+            [[ "$maint_uuid" != "-" ]] || maint_uuid=""
+            target_luks=$(tail -n +2 <<<"$target_info")
+            if [[ "$encrypted_root" == 1 ]]; then
+              luks_uuid=$(lsblk -nspo FSTYPE,UUID "$root_src" 2>/dev/null | awk '$1 == "crypto_LUKS" { print $2; exit }')
+              if [[ -z "$target_luks" ]]; then
+                luks_refusal="the target configuration declares no boot.initrd.luks.devices."
+              elif [[ -n "$luks_uuid" ]] && ! grep -qF "$luks_uuid" <<<"$target_luks"; then
+                ${printYellow} "Warning: the target's LUKS devices do not mention the current root's LUKS UUID $luks_uuid:"
+                echo "$target_luks"
+              fi
             fi
+          fi
+          if [[ -n "$luks_refusal" && "''${ANIX_UPGRADE_ALLOW_NO_LUKS:-0}" != "1" ]]; then
+            ${printError} "Refusing to upgrade: this machine boots from an encrypted root ($root_src), but $luks_refusal"
+            ${printError} "Its next boot would not find the root filesystem. Set ANIX_UPGRADE_ALLOW_NO_LUKS=1 to override."
+            restore_source
+            rm -rf "$tmpdir"
+            exit 1
+          fi
+          missing_luks=""
+          while IFS= read -r dev; do
+            [[ -n "$dev" ]] || continue
+            if [[ "$(lsblk -ndo FSTYPE "$dev" 2>/dev/null)" == crypto_LUKS ]]; then
+              continue
+            elif [[ -n "$maint_uuid" ]] && [[ "$dev" == *"$maint_uuid"* ]]; then
+              ${printYellow} "Note: $dev does not exist yet; the target's fde-maintenance boot entry creates it."
+            else
+              missing_luks+="  $dev"$'\n'
+            fi
+          done <<<"$target_luks"
+          if [[ -n "$missing_luks" && "''${ANIX_UPGRADE_ALLOW_MISSING_LUKS:-0}" != "1" ]]; then
+            ${printError} "Refusing to upgrade: the target configuration boots from LUKS devices that do not exist on this machine:"
+            printf '%s' "$missing_luks"
+            ${printError} "Its next boot would wait for them forever. Encrypt in place with machines.fdeMaintenance,"
+            ${printError} "fix the device in the hardware file, or set ANIX_UPGRADE_ALLOW_MISSING_LUKS=1 to override."
+            restore_source
+            rm -rf "$tmpdir"
+            exit 1
           fi
           if [[ "$rebuild_mode" == "channels" ]]; then
             nixos_curr=$(nixos-version 2>/dev/null | cut -d'.' -f1,2 || echo "")

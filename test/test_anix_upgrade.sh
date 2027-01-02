@@ -31,9 +31,11 @@ if [[ "$*" == "eval --impure --raw --expr builtins.currentSystem" ]]; then
   printf 'x86_64-linux'
 elif [[ "$*" == eval\ --raw\ *legacyPackages.x86_64-linux.path ]]; then
   printf '/nix/store/mock-nixpkgs'
-elif [[ "$*" == eval\ --impure\ --raw\ *#nixosConfigurations.test-host.config.boot.initrd.luks.devices\ --apply\ * ]]; then
+elif [[ "$*" == eval\ --impure\ --raw\ *#nixosConfigurations.test-host.config\ --apply\ * ]]; then
+  # First line: the pending fdeMaintenance LUKS UUID ("-" for none); then devices.
   [[ "${ANIX_UPGRADE_TEST_LUKS_EVAL_FAIL:-0}" != "1" ]] || exit 1
-  printf '%s' "${ANIX_UPGRADE_TEST_LUKS_DEVICES:-}"
+  printf '%s' "${ANIX_UPGRADE_TEST_MAINT_UUID:--}"
+  [[ -z "${ANIX_UPGRADE_TEST_LUKS_DEVICES:-}" ]] || printf '\n%s' "$ANIX_UPGRADE_TEST_LUKS_DEVICES"
 elif [[ "$*" == run\ *#home-manager\ --\ switch\ -f\ * ]]; then
   [[ "${ANIX_UPGRADE_FAIL_HOME:-0}" != "1" ]]
 else
@@ -51,6 +53,12 @@ crypt="${ANIX_UPGRADE_TEST_CRYPT_ROOT:-0}"
 case "$*" in
   "-nso TYPE "*) if [[ "$crypt" == "1" ]]; then printf 'crypt\npart\ndisk\n'; else printf 'part\ndisk\n'; fi ;;
   "-nspo FSTYPE,UUID "*) if [[ "$crypt" == "1" ]]; then printf 'ext4 1111-root\ncrypto_LUKS 2222-luks\n\n'; fi ;;
+  "-ndo FSTYPE "*)
+    # LUKS devices present on the mock machine: the encrypted root's, plus extras.
+    present="${ANIX_UPGRADE_TEST_PRESENT_LUKS:-}"
+    [[ "$crypt" != "1" ]] || present="/dev/disk/by-uuid/2222-luks $present"
+    for d in $present; do [[ "$d" == "${*: -1}" ]] && { echo crypto_LUKS; exit 0; }; done
+    exit 32 ;;
   *) echo "Unexpected lsblk invocation: $*" >&2; exit 1 ;;
 esac
 EOF
@@ -202,9 +210,29 @@ if grep -Fq 'Warning' "$test_root/luks-match/output.log"; then
   echo "matching LUKS device unexpectedly warned" >&2
   exit 1
 fi
-expect_rebuilt luks-mismatch "$flake_source" ANIX_UPGRADE_TEST_LUKS_DEVICES=/dev/disk/by-uuid/9999-other
-grep -Fq 'do not mention the current root' "$test_root/luks-mismatch/output.log"
+# A target naming another LUKS device: refused when it does not exist here,
+# only warned about when it does.
+expect_refused luks-mismatch "$flake_source" ANIX_UPGRADE_TEST_LUKS_DEVICES=/dev/disk/by-uuid/9999-other
+expect_rebuilt luks-mismatch-present "$flake_source" ANIX_UPGRADE_TEST_LUKS_DEVICES=/dev/disk/by-uuid/9999-other ANIX_UPGRADE_TEST_PRESENT_LUKS=/dev/disk/by-uuid/9999-other
+grep -Fq 'do not mention the current root' "$test_root/luks-mismatch-present/output.log"
 expect_rebuilt luks-override "$flake_source" ANIX_UPGRADE_TEST_LUKS_DEVICES= ANIX_UPGRADE_ALLOW_NO_LUKS=1
+# An encrypted machine whose target also needs a LUKS device it does not have.
+expect_refused luks-extra-missing "$flake_source" ANIX_UPGRADE_TEST_LUKS_DEVICES=$'/dev/disk/by-uuid/2222-luks\n/dev/disk/by-uuid/7777-gone'
+grep -Fq '/dev/disk/by-uuid/7777-gone' "$test_root/luks-extra-missing/output.log"
+
+# Unencrypted machines: a target booting from a LUKS device this machine does
+# not have is refused, unless fdeMaintenance is set up to create it.
+plain=(ANIX_UPGRADE_TEST_CRYPT_ROOT=0)
+expect_rebuilt plain-no-luks "$flake_source" "${plain[@]}"
+expect_refused plain-missing "$flake_source" "${plain[@]}" ANIX_UPGRADE_TEST_LUKS_DEVICES=/dev/disk/by-uuid/5555-new
+grep -Fq 'do not exist on this machine' "$test_root/plain-missing/output.log"
+expect_rebuilt plain-maintenance "$flake_source" "${plain[@]}" ANIX_UPGRADE_TEST_LUKS_DEVICES=/dev/disk/by-uuid/5555-new ANIX_UPGRADE_TEST_MAINT_UUID=5555-new
+grep -Fq 'fde-maintenance boot entry creates it' "$test_root/plain-maintenance/output.log"
+expect_refused plain-other-maintenance "$flake_source" "${plain[@]}" ANIX_UPGRADE_TEST_LUKS_DEVICES=/dev/disk/by-uuid/5555-new ANIX_UPGRADE_TEST_MAINT_UUID=8888-else
+expect_rebuilt plain-present-data "$flake_source" "${plain[@]}" ANIX_UPGRADE_TEST_LUKS_DEVICES=/dev/disk/by-uuid/6666-data ANIX_UPGRADE_TEST_PRESENT_LUKS=/dev/disk/by-uuid/6666-data
+expect_rebuilt plain-override "$flake_source" "${plain[@]}" ANIX_UPGRADE_TEST_LUKS_DEVICES=/dev/disk/by-uuid/5555-new ANIX_UPGRADE_ALLOW_MISSING_LUKS=1
+expect_rebuilt plain-eval-fail "$flake_source" "${plain[@]}" ANIX_UPGRADE_TEST_LUKS_EVAL_FAIL=1
+grep -Fq 'skipping the encrypted-root check' "$test_root/plain-eval-fail/output.log"
 
 if [[ -z "${ANIX_UPGRADE_STANDALONE_BIN:-}" ]]; then
   echo "ANIX_UPGRADE_STANDALONE_BIN is required" >&2
