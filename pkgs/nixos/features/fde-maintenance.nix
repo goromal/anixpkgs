@@ -26,6 +26,12 @@ in
       default = "/dev/disk/by-label/NixOS";
       description = "The unencrypted root filesystem, mounted if maintenance is aborted.";
     };
+    inMaintenanceBoot = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      internal = true;
+      description = "Set inside the fde-maintenance specialisation, which opens no LUKS devices.";
+    };
     consoleTty = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = "/dev/tty1";
@@ -36,9 +42,10 @@ in
   config = lib.mkIf cfg.enable {
     assertions = [
       {
-        assertion = lib.any (d: lib.hasInfix cfg.luksUuid d.device) (
-          lib.attrValues config.boot.initrd.luks.devices
-        );
+        # The maintenance boot itself inherits this module but opens no LUKS devices.
+        assertion =
+          cfg.inMaintenanceBoot
+          || lib.any (d: lib.hasInfix cfg.luksUuid d.device) (lib.attrValues config.boot.initrd.luks.devices);
         message = "machines.fdeMaintenance.luksUuid must match a boot.initrd.luks.devices entry.";
       }
     ];
@@ -118,6 +125,7 @@ in
         # The maintenance boot mounts the root as the plain partition it was.
         # Once encryption has started that partition never appears, so wait
         # without a timeout instead of dropping to emergency mode.
+        machines.fdeMaintenance.inMaintenanceBoot = true;
         boot.initrd.luks.devices = lib.mkForce { };
         fileSystems."/" = {
           device = lib.mkForce cfg.plainRootDevice;
