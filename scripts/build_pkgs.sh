@@ -2,7 +2,7 @@
 
 set -eo pipefail
 
-pkgstype=$1
+pkgstypes=("$@")
 
 SOURCE="${BASH_SOURCE[0]}"
 while [ -h "$SOURCE" ]; do
@@ -13,6 +13,6 @@ done
 DIR="$( cd -P "$( dirname "$SOURCE" )" && pwd )"
 cd "$DIR/.."
 
-echo "Building $pkgstype packages..."
+echo "Building ${pkgstypes[*]} packages..."
 
-python3 scripts/ci_build.py "$pkgstype"
+python3 scripts/ci_build.py "${pkgstypes[@]}"

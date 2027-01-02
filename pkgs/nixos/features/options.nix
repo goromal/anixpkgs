@@ -75,6 +75,70 @@ in
             description = "Host-local directory of job-name marker files that block those jobs from running.";
           };
         };
+        remoteUnlock = {
+          port = mkOption {
+            type = types.port;
+            default = 2222;
+            description = "Initrd SSH port; distinct from stage-2 SSH so clients keep separate host keys.";
+          };
+          macAddress = mkOption {
+            type = types.nullOr types.str;
+            default = null;
+            description = "Wired interface to configure with DHCP in the initrd; null configures every Ethernet interface.";
+          };
+          kernelModules = mkOption {
+            type = types.listOf types.str;
+            default = [ ];
+            description = "Extra initrd modules, such as NIC, fan, and thermal drivers the initrd needs.";
+          };
+          hostKeyPath = mkOption {
+            type = types.str;
+            default = "/etc/secrets/initrd/ssh_host_ed25519_key";
+            description = "Initrd SSH host key, copied into the initrd at bootloader installation.";
+          };
+          authorizedKeys = mkOption {
+            type = types.listOf types.str;
+            default = config.users.users.andrew.openssh.authorizedKeys.keys;
+            defaultText = lib.literalExpression "config.users.users.andrew.openssh.authorizedKeys.keys";
+            description = "Public keys allowed to log in to the initrd as root.";
+          };
+          https = {
+            enable = mkOption {
+              type = types.bool;
+              default = false;
+              description = "Serve the early-boot HTTPS unlock page and API (fde-unlockd) alongside initrd SSH.";
+            };
+            port = mkOption {
+              type = types.port;
+              default = 443;
+              description = "HTTPS port of the unlock page; port 80 redirects to it.";
+            };
+            certFile = mkOption {
+              type = types.str;
+              default = "/etc/secrets/initrd/unlock-https.crt";
+              description = "Certificate copied into the initrd; create a local-CA-signed one with fde-unlock-cert.";
+            };
+            keyFile = mkOption {
+              type = types.str;
+              default = "/etc/secrets/initrd/unlock-https.key";
+              description = "Private key for certFile, copied into the initrd (on the unencrypted ESP).";
+            };
+            allowedOriginHosts = mkOption {
+              type = types.listOf types.str;
+              default = [ ];
+              description = ''
+                Extra host names whose HTTPS pages may call the unlock API from a browser,
+                in addition to this machine's and the Nexus hub's names (with and without .local).
+                Nexus delivers a passphrase entered at Reboot this way.
+              '';
+            };
+            allowPrivateIpOrigins = mkOption {
+              type = types.bool;
+              default = true;
+              description = "Also allow HTTPS pages served from private, link-local or loopback IP addresses (Nexus reached by IP).";
+            };
+          };
+        };
         nexus = {
           role = mkOption {
             type = types.enum [

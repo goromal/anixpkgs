@@ -886,6 +886,13 @@
                 "ci": true,
                 "docs": true
             }
+        ],
+        "go": [
+            {
+                "attr": "fde-unlockd",
+                "ci": true,
+                "docs": true
+            }
         ]
     },
     "rfcs": [

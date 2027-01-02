@@ -14,6 +14,12 @@
   hardware.nvidia-jetpack.som = "orin-agx";
   hardware.nvidia-jetpack.carrierBoard = "devkit";
   networking.hostName = "jetson-orin-agx";
+  # Encrypted root (hardware/orin-agx.nix); unlocked over initrd SSH on port
+  # 2222 or at https://192.168.50.56/ (fde-unlock-cert).
+  machines.features.remoteUnlock = {
+    enable = lib.mkForce true;
+    https.enable = true;
+  };
 
   services.comfyui.cozy.workflows = [
     "imggen-quantized"

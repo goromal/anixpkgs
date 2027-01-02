@@ -15,8 +15,12 @@
   boot.kernelModules = [ ];
   boot.extraModulePackages = [ ];
 
+  boot.initrd.luks.devices.cryptroot = {
+    device = "/dev/disk/by-uuid/2b17107f-0116-466a-9839-1e1454bf777b";
+    allowDiscards = true;
+  };
   fileSystems."/" = {
-    device = "/dev/disk/by-label/NixOS";
+    device = "/dev/mapper/cryptroot";
     fsType = "ext4";
   };
 

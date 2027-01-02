@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unlock</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f6f7f9; --fg: #15181d; --muted: #5c6470; --card: #fff; --line: #d6dae0; --ok: #1a7f37; --bad: #c62828; --accent: #2457c5; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #111418; --fg: #e8eaed; --muted: #9aa3ad; --card: #1b2026; --line: #323a44; --ok: #3fb950; --bad: #f85149; --accent: #6e9cff; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 16px; }
+  main { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+  h1 { font-size: 1.25rem; margin: 0 0 4px; }
+  .host { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  #state { color: var(--muted); margin: 0 0 20px; min-height: 1.5em; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); }
+  button { margin-top: 12px; width: 100%; font: inherit; font-weight: 600; padding: 10px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  #result { margin: 16px 0 0; min-height: 1.5em; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  footer { margin-top: 20px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Unlock <span class="host" id="host">this machine</span></h1>
+  <p id="state">Checking status…</p>
+  <form id="form" autocomplete="off">
+    <label for="pass">Disk passphrase</label>
+    <input id="pass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+    <button id="submit" type="submit">Unlock</button>
+  </form>
+  <p id="result" role="status" aria-live="polite"></p>
+  <footer>Served from early boot. SSH on port 2222 remains available.</footer>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -26,6 +26,20 @@ Examples:
   Notebooks register their sync job automatically; it runs only when the
   orchestrator is enabled.
 - `gameStreaming.enable` selects Sunshine and Sunset together.
+- `remoteUnlock.enable` switches to a systemd initrd with DHCP networking and
+  an SSH server (port 2222) for unlocking a LUKS root after a reboot. It does
+  not encrypt anything; the LUKS device comes from the hardware file that
+  `anix-install` generates. The initrd host key lives at
+  `/etc/secrets/initrd/ssh_host_ed25519_key` and must exist before the
+  bootloader is installed. The Jetson profile adds the R36 devkit NIC driver
+  through `remoteUnlock.kernelModules`, together with the fan and SoC thermal
+  drivers (without the fan, long initrd work tripped a thermal power-off).
+- `machines.fdeMaintenance` (not a catalog feature; enable it only while
+  converting a machine) adds a one-shot `fde-maintenance` boot entry for
+  encrypting an existing root in place. Its initrd holds before mounting root
+  and runs `fde-session`, a tmux session for `fde-encrypt-root`, on the local
+  console and over `remoteUnlock` SSH. `fde-maint-reboot` returns to it.
+  See `pkgs/nixos/tests/fde-inplace.nix` for the whole flow.
 - `orchestrator.enable` controls the daemon, UI, trigger command, scheduled
   jobs, timers, and blacklist directory. Jobs may remain configured while off.
 - `folio.enable` selects the backend. Its role defaults to spoke; the ATS

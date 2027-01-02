@@ -18,8 +18,15 @@
   boot.kernelModules = [ ];
   boot.extraModulePackages = [ ];
 
+  # Root encrypted in place (FDE pilot). The LUKS UUID was chosen up front and
+  # passed to `cryptsetup reencrypt --uuid`; the ext4 inside keeps its label.
+  boot.initrd.luks.devices.cryptroot = {
+    device = "/dev/disk/by-uuid/4d905855-538f-444f-851d-1c9df0da0664";
+    allowDiscards = true;
+  };
+
   fileSystems."/" = {
-    device = "/dev/disk/by-label/NixOS";
+    device = "/dev/mapper/cryptroot";
     fsType = "ext4";
   };
 

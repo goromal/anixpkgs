@@ -57,6 +57,7 @@
       rcrsyncUi.enable = true;
       healthUi.enable = true;
       nexus.enable = true;
+      remoteUnlock.enable = false;
       fileServers.enable = true;
       metrics.enable = true;
       notesWiki.enable = false;

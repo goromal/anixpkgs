@@ -239,6 +239,86 @@ sudo anix-state restore tester --force
 
 This stops the app's units, moves the current data aside to `<liveDir>.pre-restore-<time>`, restores the latest backup, and starts the units again. To roll back, stop the units and move the saved directory back.
 
+## Optional: Encrypted Root Disk
+
+Both `anix-install` scripts ask `Encrypt the root disk with LUKS? [y/N]` after partitioning. Answering anything but `y` keeps the plain ext4 root described above.
+
+With `y`:
+
+1. Enter and repeat the disk passphrase at the installer console. It is needed at every boot, so store it somewhere that does not depend on this machine (or ATS) being up.
+2. The installer creates a LUKS2 volume (AES-XTS-512, Argon2id with 1 GiB memory, 4 iterations, 4 threads) and refuses to continue if the header does not record exactly those parameters. The ext4 filesystem inside keeps the `NixOS` label, and `nixos-generate-config` writes the `boot.initrd.luks.devices` entry into the hardware file.
+3. On each boot the machine waits for the passphrase. Without `machines.features.remoteUnlock`, type it at the local console. With it, unlock over the network (see [Unlocking a locked machine](#unlocking-a-locked-machine)). The initrd has its own SSH host key, so clients see a different key on port 2222 than on port 22.
+4. After the first boot, back up the LUKS header to storage off the machine:
+   ```bash
+   sudo cryptsetup luksHeaderBackup /dev/<root-partition> --header-backup-file <file>
+   ```
+
+### Making an encrypted machine remotely unlockable
+
+A freshly encrypted machine unlocks only at its console until it gets `machines.features.remoteUnlock`. To unlock it over the network (Nexus, browser, or SSH):
+
+1. Reserve its wired MAC address in the router's DHCP settings, and put the reserved address in `~/secrets/<host>/i.txt` (synced). The initrd gets its address by DHCPv4, and the unlock certificate names this address.
+2. In the machine's configuration (`pkgs/nixos/configurations/<machine>.nix`):
+   ```nix
+   machines.features.remoteUnlock = {
+     enable = lib.mkForce true;
+     https.enable = true; # browser and Nexus unlock; SSH works without it
+   };
+   ```
+   If its wired network card needs a driver that is not built into the kernel, add it to `remoteUnlock.kernelModules` (the Jetson profile already lists the Orin NX and AGX drivers).
+3. Deploy (`anix-upgrade --local`). The first deploy creates the initrd SSH host key and a self-signed placeholder certificate, and records the initrd's public key in `~/secrets/<host>/`.
+4. Sign the unlock page's certificate with the local CA: `sudo fde-unlock-cert`. Then deploy again so the new certificate reaches the initrd.
+5. Reboot and unlock it once each way: from Nexus or `https://<its IP>/`, and with `anix-unlock <host>`.
+
+On Jetsons, use remote unlock: their console is the serial port (`ttyTCU0`), so a keyboard and monitor never see the passphrase prompt.
+
+### Encrypting an existing machine in place
+
+An installed machine's root partition can be encrypted without reinstalling, from a one-shot maintenance boot (`machines.fdeMaintenance`). The whole partition is rewritten, used or not, at roughly 200–500 MiB/s. Back up first: an interruption is resumable, but a failing disk is not.
+
+1. Generate a LUKS UUID (`uuidgen`). In the machine's hardware file, add the LUKS device and move root onto it:
+   ```nix
+   boot.initrd.luks.devices.cryptroot = {
+     device = "/dev/disk/by-uuid/<new-uuid>";
+     allowDiscards = true;
+   };
+   fileSystems."/".device = "/dev/mapper/cryptroot";
+   ```
+2. In its configuration, enable the maintenance entry (and `remoteUnlock` to run the session over SSH; otherwise it runs on `consoleTty`):
+   ```nix
+   machines.fdeMaintenance = {
+     enable = true;
+     device = "/dev/disk/by-id/<root-partition>"; # ls -l /dev/disk/by-id
+     luksUuid = "<new-uuid>";
+     consoleTty = "/dev/tty1"; # "/dev/ttyTCU0" on Jetsons
+   };
+   ```
+3. In one sitting, since an unplanned reboot in between waits for a disk that is not encrypted yet: run `anix-upgrade --local --boot`, set up remote unlock (see above) if wanted, run `sudo bootctl set-oneshot <entry>` with the entry ID of the `fde-maintenance` entry from `bootctl list`, and reboot.
+4. In the maintenance initrd, run `ssh -t -p 2222 root@<ip> fde-session` (or use the console). It checks the filesystem read-only, asks for `ENCRYPT`, shrinks the filesystem by 64 MiB, asks for the passphrase twice, and encrypts with a progress line. Detach with `Ctrl-b d`; `Ctrl-C` pauses, and rerunning `fde-session` resumes after asking for the passphrase once. When it finishes, it verifies the header and reboots into the encrypted system.
+5. Unlock it, then remove the `machines.fdeMaintenance` block, deploy, and back up the LUKS header to `~/secrets/<host>/` (step 4 of the list above).
+
+### Unlocking a locked machine
+
+A machine with `machines.features.remoteUnlock` (plus `https.enable` for the browser routes) waits at its unlock prompt indefinitely after any boot, including a power cut. Any of these unlocks it:
+
+- **Nexus:** a locked machine shows **awaiting unlock** with an **Unlock** button. Clicking **Reboot** on it offers **Reboot and unlock**, so one passphrase entry covers the whole reboot. The passphrase stays in that browser tab and goes straight to the machine's early-boot page, never through the hub. Nexus must be open over HTTPS, for example `https://192.168.50.194/nexus/`.
+- **If the Nexus hub itself is locked:** an already-open Nexus tab notices that the hub stopped answering, checks the encrypted machines' unlock pages directly, and still offers **Unlock** for the hub. A fresh or reloaded tab can't load Nexus then, so use one of the next two routes.
+- **Browser:** open the machine's own address, `https://<its IP>/`. While locked, it serves the unlock page (`anix-unlock <host> --url` prints the address). Any device that trusts the local CA works, including phones.
+- **SSH:** `anix-unlock <host>` from any anixpkgs machine. It reads the address from `~/secrets/<host>/i.txt` and pins the initrd's host key from `~/secrets/<host>/initrd_ssh_host_ed25519_key.pub`, which the machine records there on every switch. It then runs `systemd-tty-ask-password-agent --query` in the initrd.
+
+Wrong passphrases count against a limit of 5 per 10 minutes on the unlock page; after that it refuses attempts until the window passes. SSH and the console are unaffected.
+
+### Safeguards
+
+`anix-upgrade` refuses an upgrade whose next boot would wait for a disk that is not there:
+
+- A machine booted from an encrypted root is not switched to a configuration without that LUKS device, for example a release that predates its encryption. Override with `ANIX_UPGRADE_ALLOW_NO_LUKS=1`.
+- A machine is not switched to a configuration that boots from a LUKS device it does not have, for example a LUKS entry added to an unencrypted machine's hardware file by mistake. The exception is the device that the configuration's `machines.fdeMaintenance` entry is set up to create during an in-place encryption. Override with `ANIX_UPGRADE_ALLOW_MISSING_LUKS=1`.
+
+Each machine always builds its own configuration (`nixosConfigurations.<hostname>`), so one machine never receives another's system.
+
+Every install also creates the initrd SSH host key at `/etc/secrets/initrd/ssh_host_ed25519_key`. `remoteUnlock` needs it whenever a machine's bootloader is installed; machines installed earlier generate it on their next activation (`anix-upgrade` without `--boot`).
+
 ## Upgrading NixOS versions with `anixpkgs`
 
 NixOS machines managed via the flake do not require channel updates. The flake's locked inputs (pinned nixpkgs, home-manager) handle all version management automatically.
