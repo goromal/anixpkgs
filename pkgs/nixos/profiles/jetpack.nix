@@ -72,11 +72,14 @@ in
       remoteUnlock = {
         enable = false;
         # jetpack-nixos adds these to the initrd only for L4T >= 38; JetPack 6
-        # (R36) needs them explicitly: the Orin NX devkit's Realtek NIC, and
-        # the fan and SoC thermal drivers. Without the fan, sustained work in
-        # the initrd (in-place encryption) tripped the thermal power-off.
+        # (R36) needs them explicitly: the Orin NX devkit's Realtek NIC, the
+        # Orin AGX devkit's on-SoC Ethernet (nvethernet; its Aquantia PHY
+        # driver is built in), and the fan and SoC thermal drivers. Without
+        # the fan, sustained work in the initrd (in-place encryption) tripped
+        # the thermal power-off.
         kernelModules = [
           "r8168"
+          "nvethernet"
           "pwm-tegra"
           "pwm-fan"
           "tegra-bpmp-thermal"
