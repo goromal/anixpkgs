@@ -21,7 +21,6 @@
     https.enable = true;
   };
 
-
   services.comfyui.cozy.workflows = [
     "imggen-quantized"
     "imggen2-quantized"
