@@ -4,7 +4,7 @@
 
 ![](https://raw.githubusercontent.com/goromal/anixdata/master/data/img/anixpkgs.png "anixpkgs")
 
-**LATEST RELEASE: [v9.37.7](https://github.com/goromal/anixpkgs/tree/v9.37.7)**
+**LATEST RELEASE: [v9.38.0](https://github.com/goromal/anixpkgs/tree/v9.38.0)**
 
 **[Docs Website](https://goromal.github.io/anixpkgs/)**
 

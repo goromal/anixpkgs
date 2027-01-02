@@ -8,6 +8,7 @@ Discovers opted-in LAN machines over mDNS, links to each machine's landing page,
 ```bash
 usage: nexus-ui [-h] [--port PORT] [--subdomain SUBDOMAIN]
                 [--state-dir STATE_DIR] [--avahi-browse-bin AVAHI_BROWSE_BIN]
+                [--unlock-ca UNLOCK_CA]
 
 options:
   -h, --help            show this help message and exit
@@ -17,5 +18,8 @@ options:
                         Directory for the persisted machine roster
   --avahi-browse-bin AVAHI_BROWSE_BIN
                         avahi-browse command used for mDNS discovery
+  --unlock-ca UNLOCK_CA
+                        CA certificate that signs machines' early-boot unlock
+                        endpoints
 ```
 

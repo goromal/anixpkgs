@@ -137,3 +137,5 @@
 - [JavaScript Packages](./js/js.md)
   - [folio-frontend](./js/folio-frontend.md)
   - [folio-desktop](./js/folio-desktop.md)
+- [Go Packages](./go/go.md)
+  - [fde-unlockd](./go/fde-unlockd.md)
